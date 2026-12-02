@@ -36,3 +36,15 @@ success or failure.
 
 Host-specific profile paths, extension identifiers and versions belong in a
 private host overlay. Do not publish or copy browser profiles or credentials.
+
+
+## ChatGPT parent session coordination
+
+For explicitly selected cloud-browser Chat/Work orchestration, use the
+currently documented browser tool and its visible controls. Follow
+[CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md) for tab ownership, exact
+multiline dispatch, permanent URL readback, settings observations and
+uncertain-delivery reconciliation. The cloud surface is separate from a local
+extension session. A control click does not prove its postcondition. Reopening
+a saved conversation and creating a new parent are distinct effects; use a
+fresh tab only when a new assignment or qualified generation requires it.

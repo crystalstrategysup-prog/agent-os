@@ -1,0 +1,76 @@
+"""Typed coordinator commands for an operator using supported native controls."""
+
+import argparse
+import json
+import os
+import re
+import stat
+import sys
+from pathlib import Path
+
+from ..handoff_store import parse
+from ..safeio import GateError
+from .store import MAX_COMMAND, RunStore
+from .validation import fields, require
+
+COMMANDS = ('init', 'plan', 'apply', 'status', 'packet', 'poll', 'history', 'archive')
+
+
+def read_command(path):
+    if str(path) == '-':
+        stream = getattr(sys.stdin, 'buffer', sys.stdin)
+        data = stream.read(MAX_COMMAND + 1)
+        if isinstance(data, str):
+            data = data.encode()
+    else:
+        require(not path.is_symlink() and path.is_file(), 'input_regular_file_required')
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+            require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'input_regular_file_required')
+            data = stream.read(MAX_COMMAND + 1)
+    require(len(data) <= MAX_COMMAND, 'command_bound')
+    return parse(data)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog='agentos sessions', description='Coordinate private ChatGPT parent sessions and native children. Bare sessions lists local Codex sessions.')
+    commands = parser.add_subparsers(dest='action', required=True)
+    for cmd in COMMANDS[:-1]:
+        p = commands.add_parser(cmd)
+        p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
+        p.add_argument('--run', required=True, help='Exact run ID')
+        if cmd in ('init', 'plan', 'apply'):
+            p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
+        if cmd == 'packet':
+            p.add_argument('--task', required=True)
+    from ..session_archive import register_archive_cli
+    register_archive_cli(commands)
+    args = parser.parse_args(argv)
+    try:
+        if args.action == 'archive':
+            from ..session_archive import dispatch_archive
+            result = dispatch_archive(args)
+        else:
+            store = RunStore(args.root, args.run)
+            if args.action == 'packet':
+                result = store.packet(args.task)
+            elif args.action in ('init', 'apply', 'plan'):
+                command = read_command(args.input)
+                if args.action == 'plan':
+                    fields(command, ('event_id', 'expected_revision', 'data'), ('chief_id',))
+                    command = {**command, 'kind': 'plan'}
+                result = store.create(command) if args.action == 'init' else store.apply(command)
+            else:
+                result = getattr(store, args.action)()
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    except (ValueError, OSError, RecursionError, OverflowError) as exc:
+        # I/O failures can include the entire private path. Keep them out of CLI diagnostics.
+        provider_code = getattr(exc, 'code', None)
+        if isinstance(provider_code, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,95}', provider_code):
+            code = provider_code
+        elif isinstance(exc, GateError) and re.fullmatch(r'[A-Za-z0-9_– -]{1,160}', str(exc)):
+            code = str(exc)
+        else:
+            code = type(exc).__name__
+        print(json.dumps({'status': 'REFUSED', 'error': code}), file=sys.stderr)
+        return 2

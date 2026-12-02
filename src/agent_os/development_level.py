@@ -24,7 +24,7 @@ def normalize(value: object) -> dict:
 
 
 def default() -> dict:
-    return {"level": 3, "scope": "task"}
+    return {"level": 1, "scope": "task"}
 
 
 def effective(container: dict, inherited: dict | None = None) -> dict:

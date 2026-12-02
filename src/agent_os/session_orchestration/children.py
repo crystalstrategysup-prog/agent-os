@@ -1,0 +1,105 @@
+"""Record native child intent and parent observations without invoking a provider."""
+
+from ..safeio import digest, identifier
+from .model import active, lookup, supervisor_present, task_receipt
+from .validation import (ROLES, UNKNOWN, child_profile, covered, enum, fields, instant,
+                         observed, overlap, require, scope, string)
+
+
+def child_path(value):
+    string(value, 240)
+    require(value.startswith('/') and all(identifier(part) for part in value[1:].split('/')), 'invalid_child_path')
+    return value
+
+
+def plan_child(state, data, event):
+    fields(data, ('identity', 'path', 'objective', 'write_scope'), ('role', 'settings', 'confirmed_inheritance'))
+    task = task_receipt(state, data)
+    parent = state['parents'][task['parent_id']]
+    active(state, parent, event['at'])
+    require(task['phase'] == 'running' and instant(event['at']) < instant(task['deadline']), 'child_requires_running_task')
+    require(parent['session_id'] is not None, 'child_needs_bound_parent')
+    require(parent['capabilities']['native_children'] != 'unavailable', 'native_children_unavailable')
+    path = child_path(data['path'])
+    role = enum(data.get('role', 'worker'), ROLES)
+    scopes = scope(data['write_scope'])
+    require(covered(scopes, task['write_scope']), 'child_scope_exceeds_parent')
+    if role == 'supervisor':
+        require(not scopes and not supervisor_present(state), 'independent_supervisor_required')
+    siblings = [c for c in state['children'].values() if c['session_id'] == parent['session_id']]
+    for child in siblings:
+        if child['status'] != 'released':
+            require(child['path'] != path and not overlap(scopes, child['write_scope']), 'child_scope_or_path_busy')
+    episode = 1 + sum(c['path'] == path for c in siblings)
+    identity = {'parent_id': parent['parent_id'], 'session_id': parent['session_id'], 'path': path, 'episode': episode}
+    key = digest(identity)
+    require(len(state['children']) < 2048, 'child_bound')
+    requested = child_profile(parent['mode'], data.get('settings', {}))
+    # These names describe fields for the operator, not a fabricated native tool
+    # payload. A missing control is omitted even when the owner prefers a value.
+    applicable = {k: requested[k] for k in ('model', 'effort', 'speed')
+                  if parent['capabilities']['child_' + k] == 'supported' and requested[k] != 'default'}
+    state['children'][key] = {'child_id': key, **identity, 'task_id': task['task_id'], 'role': role,
+        'objective': string(data['objective']), 'write_scope': scopes, 'development_level': 5 if role == 'supervisor' else task['development_level'],
+        'requested': requested, 'applicable_settings': applicable, 'observed': observed({}),
+        'status': 'spawn_unknown', 'activity': UNKNOWN, 'provider_id': None, 'source': None, 'observed_at': None,
+        'operation': {'id': event['event_id'], 'action': 'spawn_agent', 'outcome': 'unknown'}}
+
+    if 'confirmed_inheritance' in data:
+        proof = data['confirmed_inheritance']
+        fields(proof, ('session_id', 'settings', 'evidence', 'checked_at'))
+        fields(proof['settings'], optional=('model', 'effort'))
+        require(proof['settings'] and proof['session_id'] == parent['session_id'], 'unbound_child_inheritance')
+        require(all(v == requested[k] for k, v in proof['settings'].items()), 'child_inheritance_mismatch')
+        checked = instant(proof['checked_at'])
+        require(max(instant(task['dispatch_at']), instant(parent['observed_at'])) <= checked <= instant(event['at']),
+                'child_inheritance_stale')
+        string(proof['evidence'], 500)
+        state['children'][key]['confirmed_inheritance'] = proof
+
+
+def qualify_new_spawn(state, child):
+    """Gate a new external attempt. Old uncertain intents must remain readable and reconcilable."""
+    controls = state['parents'][child['parent_id']]['capabilities']
+    require(controls['native_children'] == 'supported', 'native_child_creation_unconfirmed')
+    inherited = child.get('confirmed_inheritance', {}).get('settings', {})
+    for key in ('model', 'effort'):
+        require(controls['child_' + key] == 'supported' or inherited.get(key) == child['requested'][key],
+                'child_' + key + '_control_or_confirmed_inheritance_required')
+
+
+def control_child(state, data, event):
+    fields(data, ('child_id', 'action', 'instruction'))
+    child = lookup(state['children'], data['child_id'])
+    require(child['status'] == 'bound' and child['operation']['outcome'] != 'unknown', 'child_reconciliation_required')
+    action = enum(data['action'], ('send_message', 'followup_task', 'interrupt_agent'))
+    if action != 'interrupt_agent':
+        task = state['tasks'][child['task_id']]
+        active(state, state['parents'][child['parent_id']], event['at'])
+        require(instant(event['at']) < instant(task['deadline']), 'task_deadline')
+    child['operation'] = {'id': event['event_id'], 'action': action, 'outcome': 'unknown', 'instruction': string(data['instruction'])}
+
+
+def read_child(state, data, at):
+    fields(data, ('child_id', 'operation_id', 'outcome', 'evidence'), ('provider_id', 'activity', 'observed', 'release'))
+    child = lookup(state['children'], data['child_id'])
+    op = child['operation']
+    require(identifier(data['operation_id']) == op['id'] and child['status'] != 'released', 'child_operation_mismatch')
+    outcome = enum(data['outcome'], ('unknown', 'confirmed', 'absent'))
+    if op['outcome'] != 'unknown':
+        require(outcome == op['outcome'], 'child_outcome_regression')
+    if outcome == 'confirmed':
+        provider = string(data.get('provider_id'), 240)
+        previous = child['provider_id']
+        require(previous in {None, provider} or previous.strip().upper() == UNKNOWN, 'child_provider_mismatch')
+        require(not any(c is not child and c['session_id'] == child['session_id'] and c['provider_id'] == provider
+                        and c['status'] != 'released' for c in state['children'].values()), 'child_provider_in_use')
+        child.update(status='bound', provider_id=provider)
+    if outcome == 'absent' and op['action'] == 'spawn_agent':
+        child['status'] = 'released'
+    if 'release' in data:
+        require(data['release'] is True and outcome == 'confirmed', 'child_release_needs_confirmation')
+        child['status'] = 'released'
+    child['activity'] = enum(data.get('activity', UNKNOWN), (UNKNOWN, 'running', 'idle', 'completed', 'interrupted', 'blocked'))
+    child.update(source=string(data['evidence'], 500), observed_at=at, observed=observed(data.get('observed', {})))
+    op['outcome'] = outcome

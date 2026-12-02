@@ -1,0 +1,228 @@
+"""Whole-team planning, age decisions and explicit writer-preserving rotation."""
+
+from ..safeio import digest, identifier
+from .children import control_child, plan_child, read_child
+from .model import (MODES, ROLES, TERMINAL, assign, configure, dispatch, init, lookup, new_parent,
+                    readback, receipt, supervisor_present)
+from .validation import (archive_slug, enum, fields, hex_digest, instant, number, relpath, require, string,
+                         strings, window)
+
+
+def plan(state, data, event):
+    fields(data, ('chat_pro', 'work'), ('lanes',))
+    wanted = {'chat_pro': number(data['chat_pro'], 0, 3), 'work': number(data['work'], 0, 6)}
+    require(sum(wanted.values()) > 0, 'empty_plan')
+    lanes = data.get('lanes', [])
+    require(isinstance(lanes, list) and len(lanes) <= 9, 'invalid_plan_lanes')
+    explicit_supervisor = any(isinstance(lane, dict) and lane.get('role') == 'supervisor' for lane in lanes)
+    preferred_mode = 'chat_pro' if wanted['chat_pro'] else 'work'
+    named = set()
+    for lane in lanes:
+        fields(lane, ('parent_id', 'mode'), ('role', 'task', 'requested', 'agreement'))
+        require('task' not in lane or isinstance(lane['task'], dict), 'invalid_plan_task')
+        key = identifier(lane['parent_id'])
+        require(key not in named, 'duplicate_lane')
+        named.add(key)
+        mode = enum(lane['mode'], MODES)
+        if key in state['parents']:
+            parent = state['parents'][key]
+            require(parent['mode'] == mode and parent['role'] == lane.get('role', parent['role'])
+                    and parent['rotation']['phase'] == 'active' and 'requested' not in lane, 'plan_binding_conflict')
+        else:
+            default_role = 'supervisor' if mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
+            parent = new_parent(state, {k: v for k, v in {**lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
+        if 'task' in lane:
+            require(isinstance(lane['task'], dict) and 'parent_id' not in lane['task'], 'invalid_plan_task')
+            task = {**lane['task'], 'parent_id': key}
+            # Every assignment has an independent nonce even in one bulk command.
+            assign(state, task, {**event, 'token': digest([event['token'], key, task.get('task_id')])})
+    for mode, total in wanted.items():
+        live = [p for p in state['parents'].values() if p['mode'] == mode and p['rotation']['phase'] != 'handed_off']
+        require(len(live) <= total, 'explicit_handoff_needed_to_reduce_team')
+        index = 0
+        while len(live) < total:
+            index += 1
+            key = ('chat' if mode == 'chat_pro' else 'work') + '-' + str(index)
+            if key in state['parents']:
+                continue
+            role = 'supervisor' if mode == preferred_mode and not supervisor_present(state) else 'worker'
+            live.append(new_parent(state, {'parent_id': key, 'mode': mode, 'role': role}, event['at']))
+
+
+def timer_for(state, subject):
+    if subject == state['chief_id']:
+        return state['rotation']
+    return lookup(state['parents'], subject)['rotation']
+
+
+
+def recovery_digest(state, subject):
+    """Bind the archived work view without invalidating it on archive/drain bookkeeping."""
+    parents = {k: {name: value for name, value in p.items() if name != 'rotation'}
+               for k, p in state['parents'].items() if subject == state['chief_id'] or k == subject}
+    tasks = {k: t for k, t in state['tasks'].items() if t['parent_id'] in parents}
+    children = {k: c for k, c in state['children'].items() if c['parent_id'] in parents}
+    return digest([subject, parents, tasks, children])
+
+def rotate(state, kind, data, event):
+    at = event['at']
+    common = ('subject', 'evidence')
+    required = {'checkpoint': ('remaining', 'next_action'), 'drain': (), 'handoff_offer': ('successor_id', 'writers_released'),
+                'handoff_ack': ('successor_id', 'offer_id', 'checkpoint_sha256', 'nonce')}[kind]
+    optional = {'handoff_ack': ('url', 'surface_ref', 'observed'), 'checkpoint': ('supersedes',)}.get(kind, ())
+    fields(data, (*common, *required), optional)
+    subject = identifier(data['subject'])
+    timer = timer_for(state, subject)
+    evidence = string(data['evidence'], 500)
+    require(timer['phase'] != 'handed_off', 'already_handed_off')
+    if kind == 'checkpoint':
+        archive_slug(event['event_id'])
+        if timer['offer']:
+            require(data.get('supersedes') == timer['offer']['offer_id'], 'handoff_offer_pending')
+            timer['offer'] = None
+        else:
+            require('supersedes' not in data, 'unknown_handoff_offer')
+        remaining = string(data['remaining'], 4000)
+        next_action = string(data['next_action'])
+        item = {'subject': subject, 'remaining': remaining, 'next_action': next_action,
+                'evidence': evidence, 'event_id': event['event_id'], 'at': at,
+                'run_revision': state['revision'], 'projection_sha256': digest(state), 'work_sha256': recovery_digest(state, subject)}
+        timer['checkpoint'] = {**item, 'sha256': digest(item)}
+    elif kind == 'drain':
+        require(timer['checkpoint'] is not None and timer['phase'] == 'active', 'checkpoint_required')
+        timer['phase'] = 'draining'
+    elif kind == 'handoff_offer':
+        require(data['writers_released'] is True, 'outgoing_writer_release_required')
+        require(timer['phase'] == 'draining' and not timer['offer'], 'drain_required')
+        require(timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
+        require(any(a['checkpoint_sha256'] == timer['checkpoint']['sha256'] for a in state['archives'].values()), 'durable_archive_receipt_required')
+        successor = identifier(data['successor_id'])
+        used = set(state['parents']) | {state['chief_id']} | {h['subject'] for h in state['handoffs']}
+        require(successor not in used, 'successor_in_use')
+        if subject != state['chief_id']:
+            require(not any(t['parent_id'] == subject and t['phase'] not in TERMINAL for t in state['tasks'].values()), 'parent_assignments_unreleased')
+        timer['offer'] = {'offer_id': event['event_id'], 'successor_id': successor, 'nonce': event['token'],
+                          'checkpoint_sha256': timer['checkpoint']['sha256'], 'evidence': evidence}
+    else:
+        offer = timer['offer']
+        require(offer and all(data[k] == offer[k] for k in ('successor_id', 'offer_id', 'checkpoint_sha256', 'nonce')), 'handoff_receipt_mismatch')
+        require(timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
+        successor = offer['successor_id']
+        require(successor not in state['parents'] and successor != state['chief_id'], 'successor_in_use')
+        timer['phase'] = 'handed_off'
+        state['handoffs'].append({'subject': subject, 'at': at, 'timer': timer, 'ack_evidence': evidence})
+        if subject == state['chief_id']:
+            require(not any(k in data for k in optional), 'unexpected_chief_surface')
+            state.update(chief_id=successor, rotation=window(at))
+        else:
+            old = state['parents'][subject]
+            new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'], **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
+            configure(state, {'parent_id': successor, 'mode': old['mode'], 'url': data.get('url'), 'surface_ref': data.get('surface_ref'),
+                              'observed': data.get('observed', {}), 'evidence': evidence}, at)
+
+
+
+def finish(state, data, at):
+    fields(data, ('summary', 'evidence'))
+    timer = state['rotation']
+    require(not timer['offer'] and not any(p['rotation']['offer'] for p in state['parents'].values()
+                if p['rotation']['phase'] != 'handed_off'), 'handoff_offer_pending')
+    require(all(t['phase'] in TERMINAL for t in state['tasks'].values()), 'unfinished_assignments')
+    require(all(c['status'] == 'released' and c['operation']['outcome'] != 'unknown'
+                for c in state['children'].values()), 'child_release_required')
+    checkpoint = timer['checkpoint']
+    require(checkpoint is not None, 'checkpoint_required')
+    require(checkpoint['work_sha256'] == recovery_digest(state, state['chief_id']), 'checkpoint_work_changed')
+    archive = next((a for a in state['archives'].values() if a['checkpoint_sha256'] == checkpoint['sha256']), None)
+    require(archive is not None, 'durable_archive_receipt_required')
+    state['completion'] = {'summary': string(data['summary'], 4000), 'evidence': string(data['evidence'], 500),
+                           'chief_id': state['chief_id'], 'finished_at': at, 'checkpoint': checkpoint['event_id'],
+                           'checkpoint_sha256': checkpoint['sha256'], 'archive_id': archive['archive_id'],
+                           'archive_sha256': archive['sha256']}
+    timer.update(phase='completed', finished_at=at)
+
+def reduce_event(state, run, event):
+    kind, data, at = event['kind'], event['data'], event['at']
+    require(state is None or state['rotation']['phase'] != 'completed', 'run_completed')
+    if state is None:
+        require(kind == 'init', 'run_not_initialized')
+        state = init(run, data, at)
+    elif kind in ('parent', 'plan'):
+        require(state['rotation']['phase'] == 'active' and instant(at) < instant(state['rotation']['deadline']), 'chief_drain_required')
+        if kind == 'parent':
+            new_parent(state, data, at)
+        else:
+            plan(state, data, event)
+    elif kind == 'configure':
+        configure(state, data, at)
+    elif kind == 'role':
+        fields(data, ('parent_id', 'role', 'reason'))
+        parent = lookup(state['parents'], data['parent_id'])
+        role = enum(data['role'], ROLES)
+        require(parent['rotation']['phase'] == 'active' and parent['role'] != role, 'role_change_invalid')
+        require(all(t['phase'] in TERMINAL for t in state['tasks'].values() if t['parent_id'] == parent['parent_id']), 'parent_assignments_unreleased')
+        require(role != 'supervisor' or not supervisor_present(state), 'supervisor_exists')
+        string(data['reason'])
+        parent['role'] = role
+    elif kind == 'review':
+        fields(data, ('task_id', 'reviewer_task', 'verdict', 'verification', 'evidence'), ('child_id', 'resolves'))
+        target = lookup(state['tasks'], data['task_id'])
+        reviewer = lookup(state['tasks'], data['reviewer_task'])
+        require(target['phase'] in {'running', 'result'} and reviewer['phase'] == 'running', 'review_not_active')
+        if 'child_id' in data:
+            child = lookup(state['children'], data['child_id'])
+            require(child['task_id'] == reviewer['task_id'] and child['role'] == 'supervisor' and child['status'] == 'bound', 'reviewer_not_independent')
+        else:
+            require(reviewer['role'] == 'supervisor' and target['parent_id'] != reviewer['parent_id'], 'reviewer_not_independent')
+        enum(data['verdict'], ('pass', 'fail', 'partial', 'unknown'))
+        string(data['verification'])
+        string(data['evidence'], 500)
+        resolves = strings(data.get('resolves', []))
+        require(not resolves or data['verdict'] == 'pass', 'review_resolution_requires_pass')
+        require(all(key in target['open_reviews'] for key in resolves), 'review_resolution_not_open')
+        target['open_reviews'] = [key for key in target['open_reviews'] if key not in resolves]
+        if data['verdict'] != 'pass':
+            target['open_reviews'].append(event['event_id'])
+        target['reviews'].append({**data, 'event_id': event['event_id'], 'at': at})
+    elif kind == 'assign':
+        assign(state, data, event)
+    elif kind == 'withdraw':
+        fields(data, ('task_id', 'reason'))
+        task = lookup(state['tasks'], data['task_id'])
+        require(task['phase'] == 'planned', 'withdraw_requires_undispatched')
+        string(data['reason'])
+        task['phase'] = 'withdrawn'
+    elif kind == 'dispatch':
+        dispatch(state, data, event)
+    elif kind == 'readback':
+        readback(state, data, at)
+    elif kind in ('ack', 'running', 'result', 'accept', 'return'):
+        receipt(state, kind, data, at)
+    elif kind == 'child_plan':
+        plan_child(state, data, event)
+    elif kind == 'child_control':
+        control_child(state, data, event)
+    elif kind == 'child_readback':
+        read_child(state, data, at)
+    elif kind in ('checkpoint', 'drain', 'handoff_offer', 'handoff_ack'):
+        rotate(state, kind, data, event)
+    elif kind == 'finish':
+        finish(state, data, at)
+    elif kind == 'archive':
+        fields(data, ('checkpoint', 'checkpoint_sha256', 'sha256', 'archive_path', 'archive_id', 'readback'))
+        key = relpath(data['archive_id'])
+        binding = key.split('/')
+        require(len(binding) == 3 and binding[1:] == [state['run_id'], data['checkpoint']], 'archive_identity_mismatch')
+        project, run_id, checkpoint_id = (archive_slug(part) for part in binding)
+        sha256 = hex_digest(data['sha256'])
+        require(data['archive_path'] == f'objects/{project}/{run_id}/{checkpoint_id}--{sha256}.zip', 'archive_path_mismatch')
+        string(data['readback'], 500)
+        require(key not in state['archives'], 'archive_id_conflict')
+        checkpoint = identifier(data['checkpoint'])
+        timers = [state['rotation'], *(p['rotation'] for p in state['parents'].values()), *(h['timer'] for h in state['handoffs'])]
+        require(any(t['checkpoint'] and t['checkpoint']['event_id'] == checkpoint and t['checkpoint']['sha256'] == data['checkpoint_sha256'] for t in timers), 'checkpoint_unknown')
+        state['archives'][key] = {**data, 'at': at}
+    else:
+        require(False, 'unknown_event_kind')
+    state['revision'] = event['revision']
+    return state

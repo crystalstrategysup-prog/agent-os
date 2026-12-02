@@ -95,7 +95,7 @@ directly. Scope names do not imply an automatically inferred hierarchy. A known
 choice stored only in `known_answers.level` or `known_answers.development_level`
 is not a typed selection: supply the saved-task source or the typed choice before
 materializing engineering context. Legacy source-free goals with no such choice
-retain default level 3 with scope `task`. Invalid choices are never defaulted.
+use default level 1 with scope `task`. Invalid choices are never defaulted.
 
 For a portable diagnostic continuation, keep `goal.development` as the current
 saved 1–5 choice and carry this exact optional four-field descriptor:

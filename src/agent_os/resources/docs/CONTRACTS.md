@@ -59,7 +59,8 @@ normalizes to 1. Scope is a nonempty string up to 200 characters. Same-task
 resume preserves an omitted saved choice. `--reuse-answers` permits an explicit
 selection change while still requiring fresh authority and unchanged business
 scope. A new context/session carries the current goal explicitly; there is no
-hidden history lookup. Legacy objects are retained, with effective default 3/task.
+hidden history lookup. Legacy objects are retained without rewriting. Unselected work uses 1/task;
+explicit saved choices, including 3, keep their value across resume.
 
 `workflow guidance` and `workflow route --kind project-change` accept the paired
 `--development-level` and `--development-scope` options and materialize the
@@ -81,7 +82,8 @@ structure from factual proof. Existing project viewers need no forced migration.
 ### Temporary diagnostic level 0
 
 Level 0 is a one-shot diagnostic overlay, not a value of `answers.development`.
-The saved 1–5 choice, scope and balanced default 3 remain unchanged. The normative
+The saved 1–5 choice and scope remain unchanged by diagnostics. The default
+for unselected work is 1; a previously captured return choice is retained. The normative
 audit method is [Project diagnostics](PROCESS.md#project-diagnostics).
 
 `project diagnose status --root P --task T [--run R]` reads the existing task

@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "073160204a36921b4b79d9fb4dc0d676894e60b6a2a169e8b925aa6dcfc9125e"
+          "sha256": "21ce08219b3a8eca6cbdc27fe5e7112eb12da6febd6b27de1ed8dde53c7efa7a"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",
@@ -137,7 +137,7 @@
         },
         {
           "path": "qa/stand/runner.py",
-          "sha256": "c111e0d55fa20da7848db0df5cb22ef01d2c16d0b634595181372f53c657d671"
+          "sha256": "6f2330d6e99a9c78df6df2e36e386a0fe289207a4ce54831cff09fe4918c8ce1"
         },
         {
           "path": "qa/templates/adapter.py",

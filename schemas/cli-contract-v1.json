@@ -368,16 +368,17 @@
         "--development-level",
         "--development-scope"
       ],
-      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 3/task. On route, valid only for a project change. No settings store or authority grant.",
+      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant.",
       "methods": [
         "project-development",
         "causal-debugging",
         "solution-integrity",
         "project-diagnostics",
         "workspace-hygiene",
-        "crystal-microscope"
+        "crystal-microscope",
+        "chatgpt-orchestration"
       ],
-      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers."
+      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
     },
     {
       "effect": "read_only",
@@ -391,7 +392,7 @@
         "--development-level",
         "--development-scope"
       ],
-      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 3/task. On route, valid only for a project change. No settings store or authority grant."
+      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant."
     },
     {
       "effect": "read_only",
@@ -1059,14 +1060,156 @@
         "explicit resource store"
       ],
       "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "sessions init",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+    },
+    {
+      "name": "sessions plan",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+    },
+    {
+      "name": "sessions apply",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+    },
+    {
+      "name": "sessions status",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions poll",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions history",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions packet",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions archive init",
+      "effect": "private_store_init",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive pack",
+      "effect": "selected_archive_create",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive ingest",
+      "effect": "verified_atomic_ingest",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive verify",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive search",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive restore",
+      "effect": "verified_empty_receiver_restore",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive reconcile",
+      "effect": "private_index_reconciliation",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
     }
   ],
-  "distribution_version": "0.8.0rc2072",
+  "distribution_version": "0.8.0rc2073",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2072",
+  "release": "0.8.0rc2073",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

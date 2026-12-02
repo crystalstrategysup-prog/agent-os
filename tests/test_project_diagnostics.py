@@ -115,13 +115,13 @@ def test_default_capture_cancel_and_read_only_status_do_not_invent_saved_choice(
     assert absent["status"] == "NOT_STARTED" and absent["writes"] == []
     assert (filemap(root), filemap(home)) == before
     started = begin(setup, task)
-    assert started["run"]["captured_development"] == {"level": 3, "scope": "task"}
+    assert started["run"]["captured_development"] == {"level": 1, "scope": "task"}
     assert "readiness_required" in project.check_ready(root, task)["errors"]
     assert project.run_check(root, task, "unit")["status"] == "BLOCKED"
     cancelled_result = {**result(), "summary": "Audit cancelled after identifying the current source.",
                         "references": []}
     ended = d.cancel(root, task, result=cancelled_result, **mutation(setup, task))
-    assert ended["status"] == "CANCELLED" and ended["diagnostic"]["effective_level"] == 3
+    assert ended["status"] == "CANCELLED" and ended["diagnostic"]["effective_level"] == 1
     saved = project.load_task(root, task)
     assert "development" not in saved["answers"]
     assert saved["status"] == "INTAKE" and "ready" not in saved
@@ -201,7 +201,7 @@ def test_published_checkpoint_restores_portable_active_diagnosis(setup, tmp_path
     cap = context_gate.build(tmp_path / "absent-recipient-home", portable)
     assert cap["effective_level"] == 0 and not cap["authority_granted"]
     assert cap["diagnostic"] == started["diagnostic"]["active"]
-    assert cap["development"] == (new_development or {"level": 3, "scope": "task"})
+    assert cap["development"] == (new_development or {"level": 1, "scope": "task"})
 
     # Only the current pass travels. A later snapshot cannot reactivate it or alter old bytes.
     d.finish(root, task, result=result(), **mutation(setup, task))

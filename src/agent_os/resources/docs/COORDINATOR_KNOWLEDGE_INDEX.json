@@ -6,13 +6,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "08028c71139455e46a895dfee399fcb9c1c2dc65b3064ef3e5b0e77cb91a422b",
+      "sha256": "0331beab2afe5b7406e32690211568afb206f30957f5e0cf24c41c584d7f43a4",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "f022d25e9e7c5193a52b9b4dcff6ea641f23a5615e0dd333f23cc6193c791a6a",
+      "sha256": "e5f2b1a7c1d9941ee86518638b00e7b35ce0d73bf903790f22e3f83a934a2d70",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -48,7 +48,7 @@
     {
       "id": "model_selection",
       "path": "MODEL_SELECTION.md",
-      "sha256": "1b3730a5d17a4e7e5d458673c045b366e22efd814effe7fdc17bafff42ef7f91",
+      "sha256": "9b1c8decd8b35e31602796be7120758092f3b07154e42e51fbf91fd018df2e5d",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -66,7 +66,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "ba89b3005f8822aded859c2b34688d8f109289f115047e6d00fc1b869e83e6db",
+      "sha256": "35fc00d85f28f2850a3d7ce2c3633ae090265296a5d1a84425ae8b47005a6fe5",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -92,9 +92,33 @@
       "path": "QA_STAND.md",
       "sha256": "9ecf35a7611d7ec176059a8c7ea5a0fc21c005e4d8311e4c05887f091ffd4324",
       "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_orchestration",
+      "path": "CHATGPT_ORCHESTRATION.md",
+      "sha256": "57f6f403edde808a8ace044950cb5e09a5374a92656fdb183af932aa47389ca9",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_sessions_contract",
+      "path": "CHATGPT_SESSIONS_CONTRACT.md",
+      "sha256": "2149178b760e991d182259ce432a6b1350a74ab26c61df07607eed4f5fa4e012",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_orchestration_acceptance",
+      "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
+      "sha256": "fa72fe2eb2f6f7c6c58b45653da14931a2ec42ab569ad0126addd08a6cbbd8aa",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "session_archives",
+      "path": "SESSION_ARCHIVES.md",
+      "sha256": "1117c978251e3913b6675500935cfa4d54f39b274ddfa9ba84780a77b48faab1",
+      "status": "SOURCE_CONTRACT"
     }
   ],
-  "knowledge_version": "1.3.4",
+  "knowledge_version": "1.3.5",
   "live_adoption_proven": false,
   "profile_authority": false,
   "reading": "Resolve only these relative names against this index directory; verify exact bytes before relying on relevant facts. No automatic history, profile dereference or system instruction change.",
@@ -107,5 +131,6 @@
   "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained.",
   "frozen_work_laws_increment": "0.8.0rc2068: owner-approved frozen laws and initial orientation; current document pins, separate installation and behavioral evidence.",
-  "qa_approach_increment": "0.8.0rc2072: scoped QA light/full stand and operational approach review; frozen work laws unchanged; source delivery does not prove adoption."
+  "qa_approach_increment": "0.8.0rc2072: scoped QA light/full stand and operational approach review; frozen work laws unchanged; source delivery does not prove adoption.",
+  "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints."
 }

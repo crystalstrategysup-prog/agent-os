@@ -525,11 +525,11 @@ unchanged inventory. Explicit newer owner level choices prevail on return.
 Diagnostics clarifies the next step; it does not require fixing every finding
 before continuing, replace product acceptance or grant authority.
 
-### Development level: 1–5, default 3
+### Development level: 1–5, default 1
 
 The level sets a development mode, not completion percentage. The user may change
 it anytime for a project, stage or module. Inherit the enclosing level unless a
-narrower choice exists; otherwise use **3**. Briefly state it at start/change and
+narrower choice exists; otherwise use **1**. Briefly state it at start/change and
 record its scope in the current plan. Changes govern subsequent work; do not
 rebuild completed work merely for a level change.
 
@@ -548,12 +548,14 @@ arguments expose the stateless default; they do not replace a choice already
 known from the plan. Without the CLI, retain the choice beside the actual method
 text in that plan; no installation is required merely to read the method.
 
-Only for a new project whose development has not begun, offer a native
-single-choice control with the five options below, in the user's language;
-if unavailable, present one compact five-option choice. Apply an explicit level
-without repeating the choice. Patches, fixes, small changes and continuation
-inherit the level, defaulting to **3**; show no selector. Create no forms,
-standalone storage or imitation buttons.
+For a new project without a saved or explicit selection, use **1** and begin
+the connected stand. An owner request can select any level below or a narrower
+review scope. Explain the five choices when selection is requested; do not
+block an otherwise actionable task with a questionnaire. Patches, fixes and
+continuation inherit the saved level, defaulting to **1** only when absent.
+A supervisor may work at level 5 while workers retain level 1. This does not
+raise the entire project or grant the supervisor product write authority.
+Create no forms, standalone settings register or imitation buttons.
 
 | Level / short button label | Description |
 |---|---|
@@ -743,6 +745,36 @@ unknown behavior. Do not restart work or replay a finished scenario to manufactu
 adoption evidence.
 
 <!-- agentos:project-development:end -->
+
+<!-- agentos:chatgpt-orchestration:start -->
+
+## ChatGPT session orchestration
+
+Use [CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md) when one chief coordinates
+Chat and Work sessions through an available browser and native subagents.
+Normalize the authorized objective, exact parent counts, dependencies, source
+and write scopes into `agentos sessions`; preserve the saved development choice
+or use 1, with a separately scoped independent supervisor at 5 when assigned.
+The operator uses current supported tools; the CLI does not invent a provider
+API, authenticate an ACK or run a background browser daemon.
+
+Record requested, UI-observed and runtime-observed settings separately. Keep
+permanent conversation URLs and child identity within its parent and episode.
+Bind task/nonce/source before write admission; one writer owns each overlapping
+path. Inspect every received result, preserve accepted partial work and select
+the next independent action. An uncertain Send or host operation retains its
+original identity and is reconciled before any repeat. A local HOLD does not
+block independent permitted tasks.
+
+For the owner-selected orchestration profile, checkpoint around minute 100 and
+drain by minute 120 without assuming that a timer stops processes. Follow-ups
+and reconnects retain the original clock. A new generation requires durable
+checkpoint readback and reconciled release of conflicting writes. Store the
+recoverable result through [SESSION_ARCHIVES](SESSION_ARCHIVES.md) on a verified
+persistent volume; preserve unique deltas, evidence and unresolved effects.
+The archive's existence or a child count is not product acceptance.
+
+<!-- agentos:chatgpt-orchestration:end -->
 
 <!-- agentos:causal-debugging:start -->
 

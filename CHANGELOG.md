@@ -1,3 +1,24 @@
+# 0.8.0rc2073 — coordinate Chat and Work with durable recovery
+
+- Add typed parent-session and native-child coordination behind `agentos sessions`.
+  Plan up to three Chat Pro and six Work parents, including scoped level-5 review,
+  preserve distinct model/effort/speed observations, and gate a native child on
+  controls actually exposed by that parent. Bare sessions keeps Codex discovery.
+- Commit delivery and native action intents before external effects. Bind exact
+  task episodes, source ACKs, permanent conversations, nonces and write scopes;
+  reconcile uncertain attempts and independent reviews before accepting results.
+- Retain generation clocks across ordinary continuation. Checkpoint at 100
+  minutes, drain new work at 120, and hand off only from a current verified
+  archive with reconciled writers and the successor's matching receipt.
+- Add bounded private archive packing, atomic intake, indexed search, capacity
+  and mount identity checks, and verified cold restoration with an introduction.
+- Start unselected project work at development level 1 while preserving explicit
+  saved levels and the captured return from temporary diagnostics. Independent
+  supervision stays at level 5 without raising every worker's project level.
+- Connect the operator procedure to Atlas, model/browser routing and packaged
+  contracts. Preserve the frozen work laws, historical evidence and existing
+  production authorization. No autonomous background browser daemon is added.
+
 # 0.8.0rc2072 — integrate the QA stand and reconsider stalled approaches
 
 - Add the existing portable Crystal QA engine as a canonical, pinned module

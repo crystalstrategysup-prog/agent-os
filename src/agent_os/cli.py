@@ -44,7 +44,7 @@ def parser() -> argparse.ArgumentParser:
         "telegram-plan", help="Print Telegram Business onboarding steps"
     )
     commands.add_parser("mcp-config", help="Print an MCP client configuration template")
-    commands.add_parser("sessions", help="List local persisted Codex sessions")
+    commands.add_parser("sessions", help="Coordinate Chat/Work sessions; bare command lists local Codex sessions")
     commands.add_parser(
         "screens", help="List local GNU Screen sessions and Codex bindings"
     )
@@ -105,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
 
     selected_argv = list(sys.argv[1:] if argv is None else argv)
     extension_args = selected_argv[2:] if len(selected_argv) > 2 and selected_argv[0] in ('--home','--user-home') else selected_argv
+    if len(extension_args) > 1 and extension_args[0] == 'sessions':
+        from .session_orchestration.cli import main as sessions_main
+        return sessions_main(extension_args[1:])
     if extension_args and extension_args[0] == 'qa':
         from .qa_module import main as qa_main
         return qa_main(extension_args[1:])

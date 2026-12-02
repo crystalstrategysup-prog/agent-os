@@ -40,7 +40,7 @@ def make_plan(projects, inputs, run_id, mode, retries, hosts=None, level=None, s
         saved = config.get("goal", {}).get("development", {})
         if not isinstance(saved, dict):
             raise Invalid("Invalid project development choice")
-        settings = {"level": level if level is not None else saved.get("level", 3),
+        settings = {"level": level if level is not None else saved.get("level", 1),
                     "scope": scope if scope is not None else saved.get("scope", "qa-stand")}
         if type(settings["level"]) is not int or settings["level"] not in range(1, 6):
             raise Invalid("Development level must be 1–5")
@@ -91,7 +91,7 @@ def make_plan(projects, inputs, run_id, mode, retries, hosts=None, level=None, s
     if extra_inputs:
         raise Invalid("Inputs contain projects outside selected plan")
     plan = dict(schema_version=1, run_id=identifier(run_id), mode=mode, created_at=now(),
-                goal={"development":{"level":3,"scope":"qa-stand"}}, hosts=hosts, jobs=jobs)
+                hosts=hosts, jobs=jobs)
     choices = list(development.values())
     plan["goal"] = ({"development": choices[0]} if all(x == choices[0] for x in choices)
                     else {"project_development": development})

@@ -19,7 +19,7 @@ DIAGNOSTIC_METHOD = "project-diagnostics"
 HYGIENE_METHOD = "workspace-hygiene"
 MICROSCOPE_METHOD = "crystal-microscope"
 METHODS = (DEFAULT_METHOD, "causal-debugging", COMMON_METHOD, DIAGNOSTIC_METHOD,
-           HYGIENE_METHOD, MICROSCOPE_METHOD)
+           HYGIENE_METHOD, MICROSCOPE_METHOD, "chatgpt-orchestration")
 START = "<!-- agentos:project-development:start -->"
 END = "<!-- agentos:project-development:end -->"
 MAX_DOCUMENT_BYTES = 128 * 1024

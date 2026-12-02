@@ -96,7 +96,7 @@ def test_fresh_cli_has_no_user_state_writes(tmp_path):
         r = json.loads(p.stdout)
         assert r['native_hooks'] == 'DISABLED' and r['writes'] == []
         if kind == 'project-change':
-            assert r['foundation_route']['foundation_guidance']['development'] == {'level': 3, 'scope': 'task'}
+            assert r['foundation_route']['foundation_guidance']['development'] == {'level': 1, 'scope': 'task'}
     assert list(tmp_path.iterdir()) == []
 
 

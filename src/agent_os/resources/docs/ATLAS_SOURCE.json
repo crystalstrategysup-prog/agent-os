@@ -449,9 +449,9 @@
       "source_sha256": "e1eb1c798d3a858909ccf30823aaad5829db6857aae2e8da6859b8663df35e18"
     },
     {
-      "bytes": 22185,
+      "bytes": 22577,
       "path": "skills/atlas/SKILL.md",
-      "sha256": "073160204a36921b4b79d9fb4dc0d676894e60b6a2a169e8b925aa6dcfc9125e",
+      "sha256": "21ce08219b3a8eca6cbdc27fe5e7112eb12da6febd6b27de1ed8dde53c7efa7a",
       "source_bytes": 14379,
       "source_sha256": "c5c841e5cdfbd55edad3835840e9c5ce4e36f0cf733855896813040983ca18cf"
     },
@@ -540,9 +540,9 @@
       "source_sha256": "182fe4c346afd45230e87bd40da616564a1afe90f9f16b097a64f0b8a843c465"
     },
     {
-      "bytes": 8223,
+      "bytes": 8161,
       "path": "skills/atlas/references/operating-modes.md",
-      "sha256": "6639b4146d615a98871621f5cc578fd576f912a471a778f0048ecc295874c44e",
+      "sha256": "73147ddf3fa77e9c1bbe9d5a2000d246285f624710adf760f25b340e481396f5",
       "source_bytes": 5700,
       "source_sha256": "6417cdb6e9f4b2372bb86029dfa86b0557a3079aa918039e7ad5422c99b70ba5"
     },
@@ -591,7 +591,7 @@
     {
       "bytes": 14373,
       "path": "skills/atlas/references/workflow.md",
-      "sha256": "cacb858244eab21dd538daabaa4f67071092bd962c8ca137010fd2721aa83aac",
+      "sha256": "34b83e70ba6c44d14d306b140a9032d41e71ceac0cbc1a400e50e0569e842b9f",
       "source_bytes": 15495,
       "source_sha256": "302b4d770a8ea305b62cafbf39a2254a8452e1a7bfb78a93e2d253ee05b4902a"
     },
@@ -1086,7 +1086,20 @@
   },
   "schema": "agent-os.atlas-source/v1",
   "selected_file_count": 74,
-  "selected_tree_sha256": "a4c68fee42b3acbf18298b2fa725f8252c0f5b9137e3893e557b69bdbb68e6c7",
+  "selected_tree_sha256": "5e2be42b67d6b032135cb6da6b066d5af7781f75e812c8854082d9b49d7370bc",
+  "session_orchestration_increment": {
+    "base_commit": "7687578fa72551782f4eee35483966cd7ad3f0de",
+    "changed_files": [
+      "skills/atlas/SKILL.md",
+      "skills/atlas/references/operating-modes.md",
+      "skills/atlas/references/workflow.md"
+    ],
+    "historical_source_pins": "PRESERVED",
+    "previous_selected_tree_sha256": "a4c68fee42b3acbf18298b2fa725f8252c0f5b9137e3893e557b69bdbb68e6c7",
+    "scope": "Carry an explicit development level through handoffs and start new work at level 1 when the owner has not selected a level.",
+    "selected_tree_sha256": "5e2be42b67d6b032135cb6da6b066d5af7781f75e812c8854082d9b49d7370bc",
+    "version": "0.8.0rc2073"
+  },
   "solution_integrity_increment": {
     "previous_selected_tree_sha256": "e1887b6bd01c54c50c98dd9adf1735f0dbbb7adc8db8faef13dc0580d6753eff",
     "scope": "Load the shared Solution integrity section with development/diagnostic guidance and standalone research. Reconcile current selected pins, including prior unchanged modularity and operating-mode sources; historical source provenance is retained. Live adoption needs separate evidence.",

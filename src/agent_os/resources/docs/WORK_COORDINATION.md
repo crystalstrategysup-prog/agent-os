@@ -29,6 +29,18 @@ shared interfaces, available capacity, authority or significant risk. Constant
 global rebuilding wastes context, creates checkpoint barriers and destabilizes
 otherwise valid work. Record why each reassignment is necessary.
 
+## ChatGPT Chat and Work execution
+
+For browser-owned Chat/Work parents, follow
+[CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md). The `agentos sessions`
+commands hold the durable run, exact assignment episodes, guarded transitions,
+operator decisions and verified archive references. The active chief executes
+those decisions through the available browser and collaboration tools; the CLI
+does not create an undocumented ChatGPT API or a persistent browser daemon.
+Preserve provider identity, requested versus observed settings, parent-qualified
+child IDs and one writer. Default unselected development is 1; an independently
+scoped supervisor can use 5. Explicit counts include that supervisor.
+
 ## Terms and ownership
 
 - **Agent / role**: the responsibility, decision rights and acceptance duty.

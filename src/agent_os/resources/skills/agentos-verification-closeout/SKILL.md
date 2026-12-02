@@ -14,7 +14,7 @@ outcomes remain on HOLD. Do not block this task on unrelated old directories.
 Metadata observation and removed names alone do not prove reclaimed capacity.
 
 Use **Project development** in `resources/docs/PROCESS.md` for the declared
-current-level stage and the owner's development level (default 3). A connected
+current-level stage and the owner's development level (default 1). A connected
 running scaffold with explicit stubs may complete its own stage. Select checks
 proportionate to that stage, level and remaining risks; stop when its criteria
 and required checks are satisfied. Do not impose whole-product release criteria

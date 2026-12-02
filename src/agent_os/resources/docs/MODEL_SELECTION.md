@@ -130,3 +130,19 @@ cursors are followed within the shared bounds. Missing actual provider binding,
 incomplete pagination or unresolved aliases remain `UNKNOWN`. The adapter never
 guesses a provider name, changes model/auth/policy settings or substitutes another
 executable to pass.
+
+
+## Scoped ChatGPT orchestration policy
+
+An owner-selected Chat/Work orchestration profile uses
+[CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md#resolve-capabilities-then-select-settings).
+Chat Pro and Work are different surfaces; a Chat UI label does not establish
+an internal runtime model. Chat native children prefer the latest available
+Astra with task-appropriate effort; Work prefers Sol medium, high ceiling, and
+Ultrafast when exposed. Exceptional Work Astra uses Standard speed. The current
+owner's scoped selection is the agreement for these lanes; it does not change
+unrelated Codex or product-model roles. Re-read the actual catalog and controls.
+A native delegation schema without a speed field cannot prove or set child
+speed. Missing runtime metadata remains UNKNOWN. This dedicated operator
+profile does not pass UI-only `ultra` through the generic API planner as an alias
+for `max`, or claim that configuring the UI changes an already running turn.
