@@ -80,7 +80,7 @@ def _lookup(state: Row, key: str) -> Row:
 
 def roadmap_event(state: Row, kind: str, data: Row, event: Row) -> None:
     """Append outcome specifications or record scoped holds and criterion observations."""
-    require(state.get('protocol_version') == 2, 'roadmap_requires_v2')
+    require(state.get('protocol_version') in (2, 3), 'roadmap_requires_v2')
     plan = state.get('roadmap') or {'items': {}, 'blockers': {}, 'unmet': {}}
     if kind == 'roadmap':
         fields(data, ('items',))

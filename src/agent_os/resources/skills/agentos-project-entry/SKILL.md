@@ -31,6 +31,17 @@ instructions do not automatically change already-running chats.
 
 For authorized ChatGPT multi-session development, read the installed
 `resources/docs/CHATGPT_ORCHESTRATION.md` and `CHATGPT_SESSIONS_CONTRACT.md`.
+For a new run use the rc2075 Chief bootstrap as the first message. Read back
+the exact packet, permanent conversation, source digest and Chief ACK. The
+Chat/Pro Chief uses three direct native GPT-6.2 Astra Ultra assistants to
+monitor hired parents and accept their parent-level results. The duties cover
+roadmap/dependencies, technical controls and independent acceptance. Each hired
+Chat or Work session supervises its own native workers. A hired Chat uses
+GPT-6.2 Astra at task-selected effort. A hired Work session uses GPT-6.2 Sol
+at task-selected effort, normally medium or high. Direct controls belong to
+the worker's parent. Route assignments down and results up that lineage. On reopen,
+recover existing handles. For a new generation, reconcile outgoing operations
+and establish the successor’s direct helpers on its bound conversation.
 Bind the current project plan to `sessions roadmap` and use `sessions next`.
 Prepare one successor per busy executor while useful independent work exists.
 On RESULT with released writers, dispatch the next independent task and review
@@ -38,7 +49,7 @@ the returned result in the same active control loop; its scope and consumers
 remain protected until acceptance. ACK alone does not start work: persist and
 observe the bound GO and first activity. Reconcile unknown original attempts,
 continue other eligible lanes, and preserve the exact next action durably.
-These commands require protocol-2 support (rc2074 or later). A completed run
+The roadmap and GO loop requires protocol 2 or later. The Chief bootstrap and direct-helper receipts require protocol 3 (rc2075 or later). A completed run
 does not establish an accepted product goal or an active background schedule.
 
 Answer questions, searches, read-only audits, and API discovery directly under

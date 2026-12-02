@@ -20,7 +20,8 @@ class SessionExecution(unittest.TestCase):
         self.now = datetime(2030, 1, 1, tzinfo=UTC)
         self.store = self.reopen()
         self.owner_objective = 'Synthetic chief-only text'
-        self.store.create({'event_id': 'init', 'chief_id': 'chief', 'objective': self.owner_objective})
+        self.store.create({'event_id': 'init', 'chief_id': 'chief', 'objective': self.owner_objective,
+                           'protocol_version': 2})
         self.url = 'https://chatgpt.com/c/execution-fixture'
         self.capabilities = {'linux': 'supported', 'native_children': 'supported',
                              'child_model': 'supported', 'child_effort': 'supported'}
@@ -86,6 +87,25 @@ class SessionExecution(unittest.TestCase):
         self.apply('go_readback', **{**self.go_delivery(key, go), **binding})
         self.apply('started', **self.activity(key, identity, go['event_id']))
         return identity
+
+    def test_quiescent_v2_upgrade_keeps_original_unknown_send_and_historical_packet(self):
+        before = self.task('legacy', ['labels'])
+        sent = self.apply('dispatch', 'send-legacy', task_id='legacy', observation=self.snapshot())
+        self.assertEqual(sent['packet'], before)
+        with self.assertRaisesRegex(GateError, 'upgrade_requires_quiescence'):
+            self.apply('upgrade')
+        old = self.reopen()
+        self.assertEqual(old.status()['tasks']['legacy']['attempt_id'], 'send-legacy')
+        self.assertEqual(old.packet('legacy'), before)
+        self.apply('readback', task_id='legacy', attempt_id='send-legacy', outcome='absent',
+                   surface_ref='tab-lane', evidence='Authoritative original transient surface had no send')
+        self.apply('withdraw', task_id='legacy', reason='Original send reconciled before upgrading')
+        self.apply('upgrade')
+        new = self.reopen()
+        self.assertEqual(new.status()['protocol_version'], 3)
+        self.assertEqual(new.packet('legacy'), before)
+        self.assertEqual(new.status()['chief_generations']['chief']['phase'], 'planned')
+        self.assertEqual([e['event_id'] for e in new.history() if e['kind'] == 'dispatch'], ['send-legacy'])
 
     def test_private_packet_opt_in_and_required_inputs(self):
         packet = self.task('private', [], requirements={'capabilities': ['linux']})

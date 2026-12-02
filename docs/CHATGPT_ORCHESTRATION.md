@@ -36,6 +36,55 @@ alternatives and returns findings. It does not silently acquire product writes
 or become another global approval barrier. The chief connects accepted results
 to the next work and preserves unaffected execution.
 
+## Activate the chief and its native assistants
+
+The starter sends the generated chief packet as the **first** assignment in
+the selected Chief Chat. Bind the owner objective, source reference and digest
+to that chief generation. Commit the bootstrap intent, send the packet once,
+and read the matching user turn and subsequent assistant reply on the permanent
+conversation. The chief reads the source and confirms its digest, packet and
+native-control capabilities. Recover an uncertain send using its original
+attempt. The [session contract](CHATGPT_SESSIONS_CONTRACT.md#chief-activation)
+gives the event fields.
+
+The main Chief uses Chat in Pro mode. Read the selected surface and Pro label,
+then record what the native control actually exposes. Its three direct
+assistants request native GPT-6.2 Astra at Ultra. Their work concerns hired
+Chat/Work **parents** and the outcomes those parents return. The Chief owns the
+owner goal, roadmap, deadlines and coordination across parents. Keep these
+three assistant handles outside the hired-parent counts and reuse each for
+its next scoped duty, including after a completed turn.
+
+| Chief duty | Work on the hired parent | Return to the Chief |
+| --- | --- | --- |
+| Roadmap and dependencies | Read the parent's progress, current writer and available inputs. Prepare the next independent parent assignment while the current one runs. | Eligible assignment, scope, owner, criterion and outstanding dependencies. |
+| Technical controls | Check the parent's source/capability readback, release and original operation IDs. Route an unresolved question to that parent. | Verified inputs or the affected scope, its owner and next permitted read. |
+| Independent acceptance | Compare the artifact returned by the parent against the stated criterion, with an independent check. | Verdict, artifact revision and verification evidence, or the repair and write scope still required. |
+
+Each hired Chat or Work session owns its scoped roadmap. That parent assigns,
+monitors and receives from its own native workers. Chat delegates substantive
+work to GPT-6.2 Astra and chooses reasoning effort for each assignment. Work
+delegates it to GPT-6.2 Sol and chooses sufficient effort, normally medium or
+high. A worker reports its activity, result artifact and release to that same
+parent. The parent verifies its scope and reports its own progress/RESULT to
+the Chief. Direct native control always runs through the owning session.
+Route instructions downward through the hired parent and return its results
+upward through the same lineage. The Chief's direct helpers never command a
+hired parent's native workers.
+
+Use parallel assignments where current capabilities, inputs and scopes permit.
+Give each worker a criterion, source and return location. For missing controls,
+record the specific gap and continue the other eligible lanes. Keep requested
+settings, values accepted by the control, and observed provider-effective
+settings separate.
+
+On an ordinary reopen, inspect the same Chief conversation and helper handles
+before issuing another instruction. On a new Chief generation, reconcile and
+release old Chief-owned assistants, deliver the bound successor bootstrap and
+verify its ACK. Establish the successor's three helpers in its own conversation
+and retain the earlier identities in history. Hired parents keep their existing
+work and bindings.
+
 ## Prepare one step ahead
 
 Use the current project roadmap as the source of the work. Give each selected
@@ -70,11 +119,12 @@ provider-wide defaults, pricing, concurrency or guaranteed runtime identity.
 
 | Surface | Parent preference | Native children | Speed |
 | --- | --- | --- | --- |
-| Chat | Select Pro in the Chat composer | Latest available Astra, currently 6.2; ultra when supported and useful; task-specific lower effort may be chosen with a reason | Preserve the Chat surface's available setting; do not invent a Work speed |
-| Work | Prefer latest available Sol, currently 6.2; medium normally, high for a justified difficult task | Sol normally, medium or lower when sufficient, high ceiling | Prefer Ultrafast when available and authorized; record actual selected control |
+| Main Chief | Chat, Pro selection read back | Three direct GPT-6.2 Astra assistants at Ultra for roadmap, controls and independent acceptance of parent results | Record only exposed child controls |
+| Hired Chat | Select Pro in its composer | Its own GPT-6.2 Astra workers; select reasoning effort for the task | Preserve the observed Chat setting |
+| Work | Prefer latest available Sol, currently 6.2; medium normally, high for a justified difficult task | Own GPT-6.2 Sol workers; select effort for each task, normally medium or high | Prefer Ultrafast when available and authorized; record actual selected control |
 | Exceptional Work architecture | Astra only for a justified exceptional scoped assignment | Prefer Sol children within the Work effort ceiling | Standard, without acceleration |
 
-An exact owner request takes precedence for its scope. Model, reasoning and
+Retained protocol-1 and protocol-2 runs keep their original packet identities and settings rules. An exact owner request takes precedence for its scope. Model, reasoning and
 speed are separate fields. Re-read after changing a family: it can reset effort.
 Do not silently substitute an unavailable model or effort. Record requested,
 assigned, UI-observed and runtime-observed settings separately with source and
@@ -154,7 +204,7 @@ or self-reported ACK is not authentication or proof of semantic correctness.
    eligible prepared successor through its normal protocol without waiting for
    the review of A. Give the worker its next concrete action and packet. A
    worker receiving a valid GO carries out that assignment at once.
-3. Review the returned artifact against its stated criteria. Record evidence
+3. As soon as A returns, send its artifact and criterion to the chief’s independent acceptance assistant through a task-bound follow-up. While that assistant works, start eligible B and prepare the next item. Read the review operation's completion and verdict, then record evidence
    for accepted work, open findings and any remaining work. A dependent task
    becomes eligible once its prerequisite is accepted. Independently reconcile
    any remaining hold. If a returned result needs edits, record a qualified
@@ -165,8 +215,7 @@ or self-reported ACK is not authentication or proof of semantic correctness.
    its owner, the evidence needed to clear it and the next supported read.
 4. Refill each freed planning slot while execution and review continue. Report
    which task returned, which task actually started, which result awaits review
-   and which dependency still blocks its consumer. Inspect native child status
-   through its parent. Use short waits that allow progress updates and steering.
+   and which dependency still blocks its consumer. Obtain any worker status through its own parent and return the parent’s progress to the Chief. Use short waits that allow progress updates and steering.
 
 For the catalog example, the editor's next command after reporting A is read
 from the current lane. Use the actual root and IDs for the run.

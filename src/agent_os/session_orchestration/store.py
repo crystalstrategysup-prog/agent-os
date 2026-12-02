@@ -16,6 +16,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier
+from . import chief
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -62,7 +63,9 @@ def queue(state, now):
             add('checkpoint_and_drain' if not timer['checkpoint'] else 'drain', subject=subject, deadline=timer['deadline'])
         elif now >= instant(timer['checkpoint_at']) and not timer['checkpoint']:
             add('checkpoint', subject=subject, deadline=timer['deadline'])
-    if not supervisor_present(state):
+    if chief.enabled(state):
+        actions.extend(chief.actions(state))
+    if not supervisor_present(state) and not chief.enabled(state):
         add('assign_independent_supervisor', preferred_mode='chat_pro', development_level=5)
     if strict(state) and 'roadmap' not in state:
         add('define_roadmap', owner=state['chief_id'], goal_status=UNKNOWN)
@@ -89,6 +92,8 @@ def queue(state, now):
                 add('hold_task', task_id=t['task_id'], reason=str(exc))
             else:
                 add('prepare_dispatch', task_id=t['task_id'])
+        elif chief.enabled(state) and phase == 'result':
+            actions.append(chief.review_action(state, t))
         else:
             action = {'dispatch_unknown': 'reconcile_original_send', 'dispatched': 'read_bound_ack',
                       'ack': 'prepare_go' if strict(state) else 'confirm_start',
@@ -119,16 +124,49 @@ def queue(state, now):
         if child['status'] != 'released':
             add('reconcile_native_operation' if child['operation']['outcome'] == 'unknown' else 'read_native_activity',
                 child_id=child['child_id'], operation_id=child['operation']['id'], parent_id=child['parent_id'])
+    if chief.enabled(state):
+        view['lanes'] = lane_pipeline(state, timestamp(now), actions)
     if strict(state):
         priority = {'checkpoint_and_drain': 0, 'drain': 0, 'read_successor_ack': 1,
                     'release_writers_and_offer_handoff': 1, 'reconcile_original_go': 2,
                     'reconcile_original_send': 2, 'reconcile_native_operation': 2,
-                    'prepare_dispatch': 3, 'prepare_go': 3, 'assign_roadmap_item': 3,
+                    'prepare_chief_bootstrap': 2, 'reconcile_chief_bootstrap': 2, 'read_chief_ack': 2,
+                    'plan_chief_helper': 3, 'prepare_dispatch': 3, 'prepare_go': 3, 'assign_roadmap_item': 3,
                     'read_bound_ack': 4, 'observe_started': 4, 'verify_before_accepting': 5,
                     'verify_result': 5, 'prepare_next': 6, 'recover_input': 6,
                     'review_approach': 6, 'hold_task': 10}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
     return view
+
+
+def lane_pipeline(state, at, actions):
+    lanes = {}
+    for key, parent in state['parents'].items():
+        if parent['rotation']['phase'] == 'handed_off':
+            continue
+        tasks = [t for t in state['tasks'].values() if t['parent_id'] == key]
+        current = next((t['task_id'] for t in tasks if reserves_parent(state, t)), None)
+        successor = None
+        blocked = {}
+        for planned in tasks:
+            if planned['phase'] != 'planned':
+                continue
+            try:
+                ready(state, planned, at, after_release=True)
+            except GateError as exc:
+                blocked[planned['task_id']] = str(exc)
+            else:
+                successor = planned['task_id']
+                break
+        lanes[key] = {'current': current, 'next': successor, 'held_next': blocked,
+                      'awaiting_review': [t['task_id'] for t in tasks if t['phase'] == 'result']}
+        if current and not successor:
+            suggestion = next((a for a in actions if a['action'] == 'prepare_next' and a['parent_id'] == key
+                               and not a['dependencies_pending'] and not a['await_scope_release']), None)
+            if suggestion is None:
+                actions.append({'action': 'refill_independent_next', 'parent_id': key, 'task_id': current,
+                                'reason': 'No admissible independent successor packet is prepared.', 'held': blocked})
+    return lanes
 
 
 class RunStore:
@@ -193,6 +231,12 @@ class RunStore:
         state, _events = self._read()
         return go_packet(state, task) if kind == 'go' else assignment(state, task)
 
+    def chief_packet(self, owner):
+        state, _events = self._read()
+        row = chief.generation(state, owner)
+        require('packet' in row, 'chief_bootstrap_intent_required')
+        return row['packet']
+
     def poll(self):
         state, _events = self._read()
         return queue(state, self.clock())
@@ -213,10 +257,10 @@ class RunStore:
 
     def create(self, command):
         fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version'))
-        require(type(command.get('protocol_version', 2)) is int and command.get('protocol_version', 2) == 2,
-                'new_run_requires_protocol_v2')
+        require(type(command.get('protocol_version', 3)) is int and command.get('protocol_version', 3) in {2, 3},
+                'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}
-        data['protocol_version'] = 2
+        data.setdefault('protocol_version', 3)
         return self._commit('init', data, command['event_id'], 0, command['chief_id'],
                             defaulted_protocol='protocol_version' not in command)
 
@@ -247,9 +291,11 @@ class RunStore:
             for event in events:
                 if event['event_id'] == event_id:
                     compared = data
-                    if kind == 'init' and defaulted_protocol and 'protocol_version' not in event['data']:
-                        # Exact retry of a retained rc2073 init, never a new v1 run.
+                    if kind == 'init' and defaulted_protocol:
+                        # Recover an exact retry across both historical default-version changes.
                         compared = {key: value for key, value in data.items() if key != 'protocol_version'}
+                        if 'protocol_version' in event['data']:
+                            compared['protocol_version'] = event['data']['protocol_version']
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     return {'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
@@ -264,9 +310,9 @@ class RunStore:
                 require(isinstance(provider, str) and provider.strip().upper() != UNKNOWN, 'child_provider_unconfirmed')
             state = reduce_event(state, self.run_id, event)
             native_child = None
-            if kind in {'child_plan', 'child_control'}:
+            if kind in {'child_plan', 'chief_helper_plan', 'child_control'}:
                 native_child = next(c for c in state['children'].values() if c['operation']['id'] == event_id)
-                if kind == 'child_plan':
+                if kind in {'child_plan', 'chief_helper_plan'}:
                     qualify_new_spawn(state, native_child)
                 else:
                     require(native_child['provider_id'].strip().upper() != UNKNOWN, 'child_provider_unconfirmed')
@@ -275,8 +321,11 @@ class RunStore:
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control'}}
-            if kind in {'dispatch', 'go'}:
+                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan'}}
+            if kind == 'chief_bootstrap':
+                row = chief.generation(state, data['chief_id'])
+                result.update(packet=row['packet'], surface_ref=row['surface_ref'], url=row['url'])
+            elif kind in {'dispatch', 'go'}:
                 task = state['tasks'][data['task_id']]
                 parent = state['parents'][task['parent_id']]
                 packet = go_packet(state, task['task_id']) if kind == 'go' else assignment(state, task['task_id'])
@@ -284,15 +333,23 @@ class RunStore:
             elif native_child is not None:
                 result.update(child_id=native_child['child_id'], operation=native_child['operation'],
                               applicable_settings=native_child['applicable_settings'])
+                if chief.enabled(state):
+                    owner = native_child['parent_id']
+                    surface = (state['chief_generations'] if native_child.get('lineage') == 'chief'
+                               else state['parents'])[owner]
+                    result.update(native_owner={'owner_id': owner, 'session_id': surface['session_id'], 'url': surface['url']},
+                                  path=native_child['path'], provider_id=native_child['provider_id'])
                 if 'confirmed_inheritance' in native_child:
                     result['confirmed_inheritance'] = native_child['confirmed_inheritance']
             if kind == 'finish':
                 result['completion'] = state['completion']
             if kind == 'plan':
                 result['actions'] = queue(state, instant(at))['actions']
-            if strict(state) and kind in {'roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet',
+            if strict(state) and kind in {'chief_ack', 'chief_review', 'upgrade', 'roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet',
                                            'roadmap_probe', 'result', 'accept', 'return', 'started', 'withdraw'}:
                 progress = queue(state, instant(at))
                 result['continuation'] = {'revision': state['revision'], 'goal_status': progress['goal_status'],
                                           'actions': progress['actions']}
+                if 'lanes' in progress:
+                    result['continuation']['lanes'] = progress['lanes']
             return result

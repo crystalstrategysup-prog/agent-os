@@ -3,7 +3,7 @@
 import re
 
 from ..safeio import digest, identifier
-from . import execution, roadmap
+from . import chief, execution, roadmap
 from .validation import (
     MODES,
     ROLES,
@@ -49,10 +49,14 @@ def init(run, data, at):
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
-    version = {'protocol_version': number(data['protocol_version'], 2, 2)} if 'protocol_version' in data else {}
-    return {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
+    version = {'protocol_version': number(data['protocol_version'], 2, 3)} if 'protocol_version' in data else {}
+    state = {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
+    if chief.enabled(state):
+        state['chief_generations'] = {}
+        chief.prepare_generation(state, state['chief_id'])
+    return state
 
 
 def new_parent(state, data, at):
@@ -61,6 +65,7 @@ def new_parent(state, data, at):
     mode = enum(data['mode'], MODES)
     role = enum(data['role'], ROLES)
     require(key not in state['parents'] and key != state['chief_id'], 'id_conflict')
+    require(key not in state.get('chief_generations', {}), 'id_conflict')
     require(len(state['parents']) < 256, 'parent_bound')
     siblings = [p for p in state['parents'].values() if p['rotation']['phase'] != 'handed_off']
     require(sum(p['mode'] == mode for p in siblings) < (3 if mode == 'chat_pro' else 6), 'parent_cap')
@@ -85,6 +90,7 @@ def supervisor_present(state):
 
 def bind_url(state, parent, url):
     conversation(url)
+    require(all(g.get('url') != url for g in state.get('chief_generations', {}).values()), 'conversation_in_use')
     require(parent['url'] in {None, url}, 'conversation_mismatch')
     require(all(p['url'] != url or p is parent for p in state['parents'].values()), 'conversation_in_use')
     parent.update(url=url, session_id=url.rsplit('/', 1)[1])
@@ -109,6 +115,8 @@ def configure(state, data, at):
         require(parent['url'] is not None and data.get('url') == parent['url'], 'surface_rebind_requires_url')
     require(all(p is parent or p['surface_ref'] != ref or p['rotation']['phase'] == 'handed_off'
                 for p in state['parents'].values()), 'surface_in_use')
+    if chief.enabled(state):
+        chief.check_destination(state, parent, ref, data.get('url'))
     if 'url' in data:
         bind_url(state, parent, data['url'])
     parent.update(phase='configured', surface_ref=ref, observed=observed(data['observed']),
@@ -167,6 +175,8 @@ def assign(state, data, event):
             previous = [t for t in state['tasks'].values() if t.get('roadmap_item') == item and t['phase'] == 'returned']
             if previous:
                 task['open_reviews'] = previous[-1]['open_reviews'][:]
+    if chief.enabled(state):
+        task['execution_mode'] = parent['mode']
     state['tasks'][key] = task
 
 
@@ -191,6 +201,9 @@ def assignment(state, key):
         packet['receipt_protocol'] = ('Return identity unchanged with ACK. Start writes only on chief confirmation of running. '
                                       'Stay inside assigned scope, reserve any native child scopes through the chief, and release '
                                       'all writers before RESULT. Preserve attempt IDs for uncertain effects.')
+    if 'execution_mode' in task:
+        packet['schema'] = 'agentos.chatgpt-task/v3'
+        packet['delegation'] = chief.CHAT_POLICY if task['execution_mode'] == 'chat_pro' else chief.WORK_POLICY
     return {**packet, 'packet_sha256': digest(packet)}
 
 
@@ -207,9 +220,11 @@ def lane_ready(parent, required_capabilities=()):
         require(parent['capabilities'][capability] == 'supported', 'required_capability_' + capability)
 
 
-def ready(state, task, at):
+def ready(state, task, at, *, after_release=False):
     parent = state['parents'][task['parent_id']]
     active(state, parent, at)
+    if chief.enabled(state):
+        chief.ready_to_dispatch(state)
     lane_ready(parent, task.get('requirements', {}).get('capabilities', ()))
     if execution.strict(state):
         roadmap.roadmap_ready(state, task)
@@ -218,7 +233,7 @@ def ready(state, task, at):
     for other in state['tasks'].values():
         if other is task:
             continue
-        if execution.reserves_parent(state, other):
+        if not after_release and execution.reserves_parent(state, other):
             require(other['parent_id'] != task['parent_id'], 'parent_busy')
         if execution.reserves_scope(state, other):
             require(not overlap(other['write_scope'], task['write_scope']), 'write_scope_reserved')
@@ -321,7 +336,13 @@ def receipt(state, kind, data, at):
         string(data['summary'], 4000)
         if execution.strict(state) and kind == 'return' and (task['phase'] == 'result' or 'reason' in data):
             evidence_text(data.get('reason'), 4000)
+    if kind == 'result' and 'execution_mode' in task:
+        require(any(c['task_id'] == task['task_id'] and c.get('result') for c in state['children'].values()),
+                'parent_native_result_required')
     if kind == 'accept':
+        if 'execution_mode' in task:
+            reviews = [r for r in task['reviews'] if r.get('lineage') == 'chief']
+            require(reviews and reviews[-1]['verdict'] == 'pass', 'chief_acceptance_review_required')
         if execution.strict(state):
             roadmap.roadmap_accept(state, task)
             evidence_text(data['verification'], 2048)

@@ -2,6 +2,37 @@
 
 A coordinator must be able to recover a particular assignment after a lost response, identify its current writer, and continue the original objective within its original time window. Qualify the transitions below against an isolated run before relying on them for work. Keep live conversation addresses, receipts, project archives and service volume locations in the private run record. Use synthetic identities for source tests and public examples.
 
+## Initial Chief delivery and adoption
+
+1. Start a fresh run. Read the first Chief message on the selected surface.
+   Compare it with the generated packet and independently read source digest.
+   It must carry the owner objective, the Chief's roadmap responsibilities,
+   the three direct assistant duties and the exact Chat delegation profile.
+   Check an uncertain first send against its original attempt before acting.
+2. Read the Chief's three native launch receipts. Bind each to this Chief
+   generation, its duty and its actual provider handle. Compare requested
+   GPT-6.2 Astra and Ultra with the settings the control accepted. Record
+   provider-effective values only where exposed. Reopen the same journal and
+   confirm it reuses the three handles. For a new generation, trace the old
+   release and the new Chief packet, ACK and helper bindings.
+3. Hire one Chat and one Work parent with independent outcomes. Choose appropriate
+   effort for each native worker, including a non-Ultra Chat assignment and a
+   medium or high Work assignment. Observe the Chat's own Astra and Work's own
+   Sol worker. Follow each returned artifact and activity reference to its own
+   parent, then the parent's result to the Chief. A Chief direct assistant
+   must be unable to control a hired parent's worker, including at a reused
+   relative path. Check the same protection between hired parents.
+4. While A runs, bind independent B. On A's result and writer release, observe
+   B's GO and first work while independent acceptance of A remains pending.
+   Record the acceptance assistant's criterion check before chief acceptance.
+   Test a genuine dependency on A, an overlapping write and a failed criterion
+   needing repair. Preserve those holds while unrelated work proceeds.
+
+Tests with synthetic native observations establish journal behavior. For a
+release adoption claim, repeat the relevant path through the selected
+provider and record its actual controls, activity and artifacts in the private
+run. The existing run may continue when a later live check is unavailable.
+
 ## Assignment and recovery
 
 | Arrange | Action | Evidence required |
@@ -37,7 +68,7 @@ Keep the private archive available to its intended receiver. Review the public o
 Run the following from the source root.
 
 ```sh
-PYTHONPATH=src:tests python -m unittest -v test_session_pipeline_acceptance test_session_execution test_session_roadmap test_session_orchestration test_session_orchestration_review
+PYTHONPATH=src:tests python -m unittest -v test_session_chief_pipeline_acceptance test_session_pipeline_acceptance test_session_execution test_session_roadmap test_session_orchestration test_session_orchestration_review
 ```
 
 The protocol 2 tests submit real coordinator events to private temporary

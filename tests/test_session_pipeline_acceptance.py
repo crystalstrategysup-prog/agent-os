@@ -9,11 +9,15 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
+from typing import ClassVar
 
 from agent_os.session_orchestration.store import RunStore
 
 
-class PipelineAcceptance(unittest.TestCase):
+class SessionJournalFixture(unittest.TestCase):
+    # These existing scenarios exercise the persisted rc2074 execution protocol.
+    init_options: ClassVar[dict] = {'protocol_version': 2}
+
     def setUp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
@@ -21,7 +25,7 @@ class PipelineAcceptance(unittest.TestCase):
         self.now = datetime(2030, 5, 1, 10, 0, tzinfo=UTC)
         self.reopen()
         self.goal = 'Release the corrected catalog for the private customer fixture'
-        self.store.create({'event_id': 'create', 'chief_id': 'chief', 'objective': self.goal})
+        self.store.create({'event_id': 'create', 'chief_id': 'chief', 'objective': self.goal, **self.init_options})
         self.source = {'base': '71' * 20, 'worktree': 'trees/catalog',
                        'canary': {'path': 'fixtures/prices', 'sha256': sha256(b'12\n').hexdigest()}}
         self.requirements = {'source': ['base', 'worktree', 'canary'], 'capabilities': ['linux']}
@@ -95,6 +99,20 @@ class PipelineAcceptance(unittest.TestCase):
         self.assertEqual(self.store.status()['tasks'][task]['phase'], 'running')
         return packet
 
+    def archive_checkpoint(self, subject, checkpoint=None):
+        checkpoint = checkpoint or 'checkpoint-' + subject
+        self.apply('checkpoint', checkpoint, subject=subject, remaining='Retain catalog work',
+                   next_action='Read the journal', evidence='retained-journal')
+        state = self.store.status()
+        rotation = state['rotation'] if subject == 'chief' else state['parents'][subject]['rotation']
+        archive_id = 'fixture/catalog/' + checkpoint
+        digest = 'ce' * 32
+        self.apply('archive', 'store-' + checkpoint, checkpoint=checkpoint, archive_id=archive_id,
+                   checkpoint_sha256=rotation['checkpoint']['sha256'], sha256=digest,
+                   archive_path=f'objects/{archive_id}--{digest}.zip', readback='fixture-receiver-receipt')
+
+
+class PipelineAcceptance(SessionJournalFixture):
     def test_result_frees_lane_before_review_and_acceptance_unblocks_only_its_consumers(self):
         self.lane('editor')
         items = [
@@ -230,18 +248,6 @@ class PipelineAcceptance(unittest.TestCase):
         self.assertEqual(held['reason'], 'sessions_required_capability_linux')
         self.assertTrue(self.apply('go', 'fresh-go', task_id='labels',
                                    observation=self.observation('editor'))['external_attempt_once'])
-
-    def archive_checkpoint(self, subject):
-        checkpoint = 'checkpoint-' + subject
-        self.apply('checkpoint', checkpoint, subject=subject, remaining='Retain catalog work',
-                   next_action='Read the journal', evidence='retained-journal')
-        state = self.store.status()
-        rotation = state['rotation'] if subject == 'chief' else state['parents'][subject]['rotation']
-        archive_id = 'fixture/catalog/' + checkpoint
-        digest = 'ce' * 32
-        self.apply('archive', 'store-' + subject, checkpoint=checkpoint, archive_id=archive_id,
-                   checkpoint_sha256=rotation['checkpoint']['sha256'], sha256=digest,
-                   archive_path=f'objects/{archive_id}--{digest}.zip', readback='fixture-receiver-receipt')
 
     def test_unrelated_roadmap_change_invalidates_chief_checkpoint_and_preserves_parent_handoff(self):
         self.lane('outgoing')

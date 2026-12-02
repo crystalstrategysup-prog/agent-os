@@ -1,3 +1,16 @@
+# 0.8.0rc2075 — deliver the Chief mandate on first contact
+
+- Bind the first or successor Chief packet to the owner objective and source.
+  Record its delivery and source ACK, then bind the three direct native
+  GPT-6.2 Astra Ultra assistants for roadmap, technical controls and acceptance.
+- Require hired Chat and Work parents to supervise their own native Astra
+  and Sol workers at task-selected effort and return attributable results. The Chief records disposition
+  after independent verification while eligible released workers start their
+  prepared independent assignments.
+- Preserve the original identities on recovery and replay retained runs under
+  their recorded protocol. Track observed native settings separately from the
+  requested profile.
+
 # 0.8.0rc2074 — keep roadmap execution moving through review
 
 - Add a bounded dependency roadmap and read-only `sessions next` view. Select

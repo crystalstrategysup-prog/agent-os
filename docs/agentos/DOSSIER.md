@@ -29,3 +29,16 @@ Provider UI observation, durable intent, actual delivery, meaningful activity,
 result, independent review, accepted goal and archived handoff remain distinct
 facts. The implementation uses supported external controls through its operator;
 it does not introduce undocumented provider APIs or an autonomous browser daemon.
+
+
+## rc2075 Chief coordination
+
+The entry boundary is the first packet delivered to a new or successor Chief.
+The Chief holds the original objective, current roadmap and result dispositions.
+Three assistants in its own native lineage cover dependencies, technical controls
+and independent acceptance of hired-parent results. Each hired Chat/Work
+parent coordinates its own roadmap and delegates to its own native Astra/Sol
+workers at task-selected effort. Parent-scoped handles own native controls. The packet,
+source ACK, helper readbacks, returned artifact and independent acceptance are
+separate facts. The release adoption scenario is in
+[the acceptance contract](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#initial-chief-delivery-and-adoption).

@@ -1,7 +1,8 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from .children import control_child, plan_child, read_child
+from . import chief
+from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
     MODES,
@@ -55,7 +56,7 @@ def plan(state, data, event):
             require(parent['mode'] == mode and parent['role'] == lane.get('role', parent['role'])
                     and parent['rotation']['phase'] == 'active' and 'requested' not in lane, 'plan_binding_conflict')
         else:
-            default_role = 'supervisor' if mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
+            default_role = 'supervisor' if not chief.enabled(state) and mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
             parent = new_parent(state, {k: v for k, v in {**lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
         if 'task' in lane:
             require(isinstance(lane['task'], dict) and 'parent_id' not in lane['task'], 'invalid_plan_task')
@@ -71,7 +72,7 @@ def plan(state, data, event):
             key = ('chat' if mode == 'chat_pro' else 'work') + '-' + str(index)
             if key in state['parents']:
                 continue
-            role = 'supervisor' if mode == preferred_mode and not supervisor_present(state) else 'worker'
+            role = 'supervisor' if not chief.enabled(state) and mode == preferred_mode and not supervisor_present(state) else 'worker'
             live.append(new_parent(state, {'parent_id': key, 'mode': mode, 'role': role}, event['at']))
 
 
@@ -93,6 +94,8 @@ def recovery_digest(state, subject):
     # handoff with their original outcome/dependency and blocker semantics.
     if 'roadmap' in state and subject == state['chief_id']:
         payload.append(state['roadmap'])
+    if chief.enabled(state) and subject == state['chief_id']:
+        payload.extend([chief.generation(state, subject), chief.helpers(state, subject)])
     if strict(state):
         payload.append({'protocol_version': state['protocol_version']})
     return digest(payload)
@@ -112,6 +115,10 @@ def rotate(state, kind, data, event):
         archive_slug(event['event_id'])
         if timer['offer']:
             require(data.get('supersedes') == timer['offer']['offer_id'], 'handoff_offer_pending')
+            if chief.enabled(state) and subject == state['chief_id']:
+                incoming = chief.generation(state, timer['offer']['successor_id'])
+                require(incoming['phase'] in {'planned', 'absent'}, 'reconcile_successor_bootstrap')
+                del state['chief_generations'][incoming['chief_id']]
             timer['offer'] = None
         else:
             require('supersedes' not in data, 'unknown_handoff_offer')
@@ -132,6 +139,9 @@ def rotate(state, kind, data, event):
         successor = identifier(data['successor_id'])
         used = set(state['parents']) | {state['chief_id']} | {h['subject'] for h in state['handoffs']}
         require(successor not in used, 'successor_in_use')
+        if subject == state['chief_id'] and chief.enabled(state):
+            require(all(c['status'] == 'released' for c in chief.helpers(state, subject)), 'chief_helpers_unreleased')
+            chief.prepare_generation(state, successor, predecessor=subject, checkpoint=timer['checkpoint']['sha256'])
         if subject != state['chief_id']:
             require(not any(t['parent_id'] == subject and t['phase'] not in TERMINAL for t in state['tasks'].values()), 'parent_assignments_unreleased')
         timer['offer'] = {'offer_id': event['event_id'], 'successor_id': successor, 'nonce': event['token'],
@@ -146,6 +156,9 @@ def rotate(state, kind, data, event):
         state['handoffs'].append({'subject': subject, 'at': at, 'timer': timer, 'ack_evidence': evidence})
         if subject == state['chief_id']:
             require(not any(k in data for k in optional), 'unexpected_chief_surface')
+            if chief.enabled(state):
+                require(chief.generation(state, successor)['phase'] == 'ack', 'successor_bootstrap_ack_required')
+                chief.generation(state, subject)['phase'] = 'retired'
             state.update(chief_id=successor, rotation=window(at))
         else:
             old = state['parents'][subject]
@@ -190,6 +203,22 @@ def reduce_event(state, run, event):
     if state is None:
         require(kind == 'init', 'run_not_initialized')
         state = init(run, data, at)
+    elif kind == 'upgrade':
+        fields(data)
+        require(state.get('protocol_version') == 2, 'upgrade_requires_v2')
+        require(state['rotation']['phase'] == 'active' and not state['rotation']['offer']
+                and instant(at) < instant(state['rotation']['deadline'])
+                and not any(p['rotation']['offer'] for p in state['parents'].values())
+                and all(t['phase'] in TERMINAL for t in state['tasks'].values())
+                and all(c['status'] == 'released' for c in state['children'].values()), 'upgrade_requires_quiescence')
+        state.update(protocol_version=3, chief_generations={})
+        chief.prepare_generation(state, state['chief_id'])
+    elif kind in ('chief_bootstrap', 'chief_bootstrap_readback', 'chief_ack', 'chief_capabilities', 'chief_helper_hold', 'chief_helper_plan'):
+        chief.apply(state, kind, data, event)
+    elif kind == 'chief_review':
+        chief.review(state, data, event)
+    elif kind == 'child_result':
+        child_result(state, data, event)
     elif kind in ('parent', 'plan'):
         require(state['rotation']['phase'] == 'active' and instant(at) < instant(state['rotation']['deadline']), 'chief_drain_required')
         if kind == 'parent':

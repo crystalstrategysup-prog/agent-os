@@ -47,6 +47,17 @@ def plan_child(state, data, event):
     require(covered(scopes, task['write_scope']), 'child_scope_exceeds_parent')
     if role == 'supervisor':
         require(not scopes and not supervisor_present(state), 'independent_supervisor_required')
+    settings = data.get('settings', {})
+    if state.get('protocol_version') == 3:
+        expected = 'gpt-6.2-astra' if parent['mode'] == 'chat_pro' else 'gpt-6.2-sol'
+        require(settings.get('model', expected) == expected, 'parent_native_model_required')
+    child = reserve_child(state, parent, path, scopes, role, data['objective'], task['task_id'],
+                          5 if role == 'supervisor' else task['development_level'], settings, event)
+    if 'confirmed_inheritance' in data:
+        record_inheritance(child, parent, data['confirmed_inheritance'], task['dispatch_at'], event['at'])
+
+
+def reserve_child(state, parent, path, scopes, role, objective, task_id, level, settings, event):
     siblings = [c for c in state['children'].values() if c['session_id'] == parent['session_id']]
     for child in siblings:
         if child['status'] != 'released':
@@ -55,33 +66,33 @@ def plan_child(state, data, event):
     identity = {'parent_id': parent['parent_id'], 'session_id': parent['session_id'], 'path': path, 'episode': episode}
     key = digest(identity)
     require(len(state['children']) < 2048, 'child_bound')
-    requested = child_profile(parent['mode'], data.get('settings', {}))
-    # These names describe fields for the operator, not a fabricated native tool
-    # payload. A missing control is omitted even when the owner prefers a value.
+    requested = child_profile(parent['mode'], settings)
     applicable = {k: requested[k] for k in ('model', 'effort', 'speed')
                   if parent['capabilities']['child_' + k] == 'supported' and requested[k] != 'default'}
-    state['children'][key] = {'child_id': key, **identity, 'task_id': task['task_id'], 'role': role,
-        'objective': string(data['objective']), 'write_scope': scopes, 'development_level': 5 if role == 'supervisor' else task['development_level'],
-        'requested': requested, 'applicable_settings': applicable, 'observed': observed({}),
-        'status': 'spawn_unknown', 'activity': UNKNOWN, 'provider_id': None, 'source': None, 'observed_at': None,
-        'operation': {'id': event['event_id'], 'action': 'spawn_agent', 'outcome': 'unknown'}}
+    child = {'child_id': key, **identity, 'task_id': task_id, 'role': role,
+             'objective': string(objective), 'write_scope': scopes, 'development_level': level,
+             'requested': requested, 'applicable_settings': applicable, 'observed': observed({}),
+             'status': 'spawn_unknown', 'activity': UNKNOWN, 'provider_id': None, 'source': None, 'observed_at': None,
+             'operation': {'id': event['event_id'], 'action': 'spawn_agent', 'outcome': 'unknown'}}
+    state['children'][key] = child
+    return child
 
-    if 'confirmed_inheritance' in data:
-        proof = data['confirmed_inheritance']
-        fields(proof, ('session_id', 'settings', 'evidence', 'checked_at'))
-        fields(proof['settings'], optional=('model', 'effort'))
-        require(proof['settings'] and proof['session_id'] == parent['session_id'], 'unbound_child_inheritance')
-        require(all(v == requested[k] for k, v in proof['settings'].items()), 'child_inheritance_mismatch')
-        checked = instant(proof['checked_at'])
-        require(max(instant(task['dispatch_at']), instant(parent['observed_at'])) <= checked <= instant(event['at']),
-                'child_inheritance_stale')
-        string(proof['evidence'], 500)
-        state['children'][key]['confirmed_inheritance'] = proof
+
+def record_inheritance(child, parent, proof, earliest, at):
+    fields(proof, ('session_id', 'settings', 'evidence', 'checked_at'))
+    fields(proof['settings'], optional=('model', 'effort'))
+    require(proof['settings'] and proof['session_id'] == parent['session_id'], 'unbound_child_inheritance')
+    require(all(v == child['requested'][k] for k, v in proof['settings'].items()), 'child_inheritance_mismatch')
+    require(max(instant(earliest), instant(parent['observed_at'])) <= instant(proof['checked_at']) <= instant(at),
+            'child_inheritance_stale')
+    string(proof['evidence'], 500)
+    child['confirmed_inheritance'] = proof
 
 
 def qualify_new_spawn(state, child):
     """Gate a new external attempt. Old uncertain intents must remain readable and reconcilable."""
-    controls = state['parents'][child['parent_id']]['capabilities']
+    owners = state['chief_generations'] if child.get('lineage') == 'chief' else state['parents']
+    controls = owners[child['parent_id']]['capabilities']
     require(controls['native_children'] == 'supported', 'native_child_creation_unconfirmed')
     inherited = child.get('confirmed_inheritance', {}).get('settings', {})
     for key in ('model', 'effort'):
@@ -90,16 +101,35 @@ def qualify_new_spawn(state, child):
 
 
 def control_child(state, data, event):
-    fields(data, ('child_id', 'action', 'instruction'))
+    managed = state.get('protocol_version') == 3
+    required = ('child_id', 'action', 'instruction', 'owner_id') if managed else ('child_id', 'action', 'instruction')
+    fields(data, required, ('review_task',) if managed else ())
     child = lookup(state['children'], data['child_id'])
+    if managed:
+        require(data['owner_id'] == child['parent_id'], 'native_owner_mismatch')
     require(child['status'] == 'bound' and child['operation']['outcome'] != 'unknown', 'child_reconciliation_required')
     action = enum(data['action'], ('send_message', 'followup_task', 'interrupt_agent'))
-    if action != 'interrupt_agent':
+    if child.get('lineage') == 'chief':
+        require(child['parent_id'] == state['chief_id'], 'chief_generation_not_current')
+        if action != 'interrupt_agent':
+            timer = state['rotation']
+            require(timer['phase'] == 'active' and instant(event['at']) < instant(timer['deadline']), 'chief_drain_required')
+    elif action != 'interrupt_agent':
         task = state['tasks'][child['task_id']]
         child_work_allowed(state, task)
         active(state, state['parents'][child['parent_id']], event['at'])
         require(instant(event['at']) < instant(task['deadline']), 'task_deadline')
-    child['operation'] = {'id': event['event_id'], 'action': action, 'outcome': 'unknown', 'instruction': string(data['instruction'])}
+    previous = child['operation']
+    if action != 'interrupt_agent' and previous.get('review_task') and previous['outcome'] != 'absent' and not previous.get('reviewed'):
+        require(state['tasks'][previous['review_task']]['phase'] != 'result', 'native_review_return_pending')
+    op = {'id': event['event_id'], 'action': action, 'outcome': 'unknown', 'instruction': string(data['instruction'])}
+    if 'review_task' in data:
+        require(child.get('lineage') == 'chief' and child['duty'] == 'acceptance' and action == 'followup_task',
+                'chief_acceptance_helper_required')
+        target = lookup(state['tasks'], data['review_task'])
+        require(target['phase'] == 'result', 'review_requires_result')
+        op.update(review_task=target['task_id'], result_sha256=digest(target['receipts']['result']))
+    child['operation'] = op
 
 
 def read_child(state, data, at):
@@ -130,3 +160,25 @@ def read_child(state, data, at):
     child['activity'] = enum(data.get('activity', UNKNOWN), (UNKNOWN, 'running', 'idle', 'completed', 'interrupted', 'blocked'))
     child.update(source=string(data['evidence'], 500), observed_at=at, observed=observed(data.get('observed', {})))
     op['outcome'] = outcome
+
+
+
+def child_result(state, data, event):
+    fields(data, ('child_id', 'activity_ref', 'summary', 'evidence'))
+    require(state.get('protocol_version') == 3, 'chief_protocol_required')
+    child = lookup(state['children'], data['child_id'])
+    require(child['task_id'] and child['status'] == 'bound' and child['operation']['outcome'] == 'confirmed',
+            'bound_task_child_required')
+    task = state['tasks'][child['task_id']]
+    require(task['phase'] == 'running' and child['role'] == 'worker', 'child_requires_running_task')
+    require('result' not in child, 'child_result_already_recorded')
+    ref = identifier(data['activity_ref'])
+    evidence_text(ref)
+    require(ref not in {child['operation']['id'], child['child_id'], child['provider_id'],
+                        task['attempt_id'], task.get('go_attempt_id'), task['receipts']['started']['activity_ref']},
+            'child_activity_reference_required')
+    require(not any(c['session_id'] == child['session_id'] and c.get('result', {}).get('activity_ref') == ref
+                    for c in state['children'].values()), 'child_activity_reused')
+    evidence_text(data['summary'], 4000)
+    evidence_text(data['evidence'])
+    child['result'] = {**data, 'at': event['at'], 'event_id': event['event_id']}

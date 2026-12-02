@@ -137,8 +137,12 @@ executable to pass.
 An owner-selected Chat/Work orchestration profile uses
 [CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md#resolve-capabilities-then-select-settings).
 Chat Pro and Work are different surfaces; a Chat UI label does not establish
-an internal runtime model. Chat native children prefer the latest available
-Astra with task-appropriate effort; Work prefers Sol medium, high ceiling, and
+an internal runtime model. The main Chief requests Chat/Pro and three direct native
+GPT-6.2 Astra Ultra assistants for the roadmap, technical controls and
+independent acceptance of results from hired parent sessions. A hired Chat
+delegates substantive work to its own GPT-6.2 Astra workers and chooses each
+worker's effort for the task. A hired Work parent delegates to its own GPT-6.2
+Sol workers, usually at medium or high, with preferred
 Ultrafast when exposed. Exceptional Work Astra uses Standard speed. The current
 owner's scoped selection is the agreement for these lanes; it does not change
 unrelated Codex or product-model roles. Re-read the actual catalog and controls.

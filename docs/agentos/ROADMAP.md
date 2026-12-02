@@ -8,6 +8,28 @@
 
 Existing workers are observed without automatic restart. Known credentials or provider failures require their own current authority. A source test or completed child does not accept the parent/business result. Every partial result states the remaining criterion and its next owner.
 
+## rc2075 — transfer the Chief mandate on first contact
+
+The owner can start a fresh Chief or resume a generation with the same
+objective, eligible work and three direct Astra Ultra assistants. Evidence
+for this stage follows the work from the very first delivered packet.
+
+1. Bind the owner objective and source to the generated Chief packet. Verify
+   the initial delivery, ACK, native capability observation and each actual
+   Chief helper handle. Check loss of the first send and ordinary reopen.
+2. Give hired Chat and Work parents scoped roadmap items. Trace each artifact to
+   its parent's own Astra or Sol worker at task-selected effort, then to that
+   parent's result. The Chief acceptance assistant verifies the parent result
+   and the Chief records its disposition.
+3. Prepare B while A runs. Observe B start during review of A. Exercise a
+   dependent consumer and a repair after failed verification on A's own scope.
+4. Transfer a genuine Chief generation through checkpoint, archive, bootstrap
+   and ACK. Reconcile its departing helper handles; preserve hired workers,
+   uncertain effects, accepted items, source and next actions.
+5. Qualify the public package and managed resources. Check the release and
+   selected installations by digest. A fresh provider delivery and native
+   readbacks establish adoption on their particular surface.
+
 ## rc2074 — continuous session work
 
 Goal: an active chief plans at least one useful step ahead and sends the next
