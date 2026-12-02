@@ -56,7 +56,7 @@ def plan(state, data, event):
             require(parent['mode'] == mode and parent['role'] == lane.get('role', parent['role'])
                     and parent['rotation']['phase'] == 'active' and 'requested' not in lane, 'plan_binding_conflict')
         else:
-            default_role = 'supervisor' if not chief.enabled(state) and mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
+            default_role = 'supervisor' if mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
             parent = new_parent(state, {k: v for k, v in {**lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
         if 'task' in lane:
             require(isinstance(lane['task'], dict) and 'parent_id' not in lane['task'], 'invalid_plan_task')
@@ -72,7 +72,7 @@ def plan(state, data, event):
             key = ('chat' if mode == 'chat_pro' else 'work') + '-' + str(index)
             if key in state['parents']:
                 continue
-            role = 'supervisor' if not chief.enabled(state) and mode == preferred_mode and not supervisor_present(state) else 'worker'
+            role = 'supervisor' if mode == preferred_mode and not supervisor_present(state) else 'worker'
             live.append(new_parent(state, {'parent_id': key, 'mode': mode, 'role': role}, event['at']))
 
 
