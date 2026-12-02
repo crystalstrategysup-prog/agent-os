@@ -378,7 +378,7 @@
         "crystal-microscope",
         "chatgpt-orchestration"
       ],
-      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
+      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1\u20135 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
     },
     {
       "effect": "read_only",
@@ -1084,6 +1084,17 @@
       "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
     },
     {
+      "name": "sessions roadmap",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Append bounded steps from the owning project plan: observable criteria, dependencies, capabilities and source inputs. Typed revision-checked private journal; no provider effects."
+    },
+    {
       "name": "sessions apply",
       "effect": "private_journal_commit",
       "status_values": [
@@ -1113,6 +1124,15 @@
       "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
     },
     {
+      "name": "sessions next",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read the current ready frontier and one-step lookahead, optionally for --parent. Suggestions reserve nothing; commit each action with the current revision before any supported external effect."
+    },
+    {
       "name": "sessions history",
       "effect": "read_only",
       "status_values": [
@@ -1128,7 +1148,7 @@
         "REFUSED"
       ],
       "write_surfaces": [],
-      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+      "contract": "Read the exact immutable assignment packet or --kind go packet for the recorded original attempt; no provider effects."
     },
     {
       "name": "sessions archive init",
@@ -1204,12 +1224,12 @@
       "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
     }
   ],
-  "distribution_version": "0.8.0rc2073",
+  "distribution_version": "0.8.0rc2074",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2073",
+  "release": "0.8.0rc2074",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",
@@ -1224,7 +1244,7 @@
     "existing_metadata_max_bytes": 4194304,
     "observation_max_age_seconds": 900,
     "authority_truth": "Owner-attested local evidence; not cryptographically authenticated by core",
-    "resume": "RECOVERY_REQUIRED-specific enter guard checks committed B and exact project/task/revision/op/newbinding under project→turn locks BEFORE all answers/docs/status writes",
+    "resume": "RECOVERY_REQUIRED-specific enter guard checks committed B and exact project/task/revision/op/newbinding under project\u2192turn locks BEFORE all answers/docs/status writes",
     "legacy": "Existing normal gates, predicates, acceptance, source/scan/capacity unchanged outside pending/newstatus branch",
     "pending_signal": "Atomic reserved directory + identity before preparation; complete journal afterward; either signal blocks all ordinary require_clear callsites. IncompleteUNKNOWN is never auto-cleared.",
     "task_metadata_entry_max": 256,

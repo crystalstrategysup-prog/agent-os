@@ -96,19 +96,19 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "57f6f403edde808a8ace044950cb5e09a5374a92656fdb183af932aa47389ca9",
+      "sha256": "e8fc902ab7c420758f0fe531763764b795f922800592c1e268ed6e7b390ba31f",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "2149178b760e991d182259ce432a6b1350a74ab26c61df07607eed4f5fa4e012",
+      "sha256": "f4b69d4d573efbd53fbfd223457b239779d9fae7b2b1c92e1204f49ee41366c6",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_orchestration_acceptance",
       "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
-      "sha256": "fa72fe2eb2f6f7c6c58b45653da14931a2ec42ab569ad0126addd08a6cbbd8aa",
+      "sha256": "6377a6611be7fc62f38b3583eb4b3631706518846d2f644de074a4e7b212f051",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -132,5 +132,6 @@
   "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained.",
   "frozen_work_laws_increment": "0.8.0rc2068: owner-approved frozen laws and initial orientation; current document pins, separate installation and behavioral evidence.",
   "qa_approach_increment": "0.8.0rc2072: scoped QA light/full stand and operational approach review; frozen work laws unchanged; source delivery does not prove adoption.",
-  "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints."
+  "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints.",
+  "session_pipeline_increment": "0.8.0rc2074 connects bounded roadmap lookahead, source/capability admission, observed GO/start and independent continuation during result review. Source qualification and live adoption remain separate."
 }

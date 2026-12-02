@@ -13,7 +13,7 @@ from ..safeio import GateError
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'apply', 'status', 'packet', 'poll', 'history', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'history', 'archive')
 
 
 def read_command(path):
@@ -38,10 +38,13 @@ def main(argv=None):
         p = commands.add_parser(cmd)
         p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
         p.add_argument('--run', required=True, help='Exact run ID')
-        if cmd in ('init', 'plan', 'apply'):
+        if cmd in ('init', 'plan', 'roadmap', 'apply'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
         if cmd == 'packet':
             p.add_argument('--task', required=True)
+            p.add_argument('--kind', choices=('assignment', 'go'), default='assignment')
+        if cmd == 'next':
+            p.add_argument('--parent', help='Filter action view for one exact parent; no automatic external send')
     from ..session_archive import register_archive_cli
     register_archive_cli(commands)
     args = parser.parse_args(argv)
@@ -52,12 +55,14 @@ def main(argv=None):
         else:
             store = RunStore(args.root, args.run)
             if args.action == 'packet':
-                result = store.packet(args.task)
-            elif args.action in ('init', 'apply', 'plan'):
+                result = store.packet(args.task, args.kind)
+            elif args.action == 'next':
+                result = store.next(args.parent)
+            elif args.action in ('init', 'apply', 'plan', 'roadmap'):
                 command = read_command(args.input)
-                if args.action == 'plan':
+                if args.action in ('plan', 'roadmap'):
                     fields(command, ('event_id', 'expected_revision', 'data'), ('chief_id',))
-                    command = {**command, 'kind': 'plan'}
+                    command = {**command, 'kind': args.action}
                 result = store.create(command) if args.action == 'init' else store.apply(command)
             else:
                 result = getattr(store, args.action)()

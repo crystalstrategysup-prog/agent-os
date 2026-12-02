@@ -2,10 +2,36 @@
 
 from ..safeio import digest, identifier
 from .children import control_child, plan_child, read_child
-from .model import (MODES, ROLES, TERMINAL, assign, configure, dispatch, init, lookup, new_parent,
-                    readback, receipt, supervisor_present)
-from .validation import (archive_slug, enum, fields, hex_digest, instant, number, relpath, require, string,
-                         strings, window)
+from .execution import go, go_readback, started, strict
+from .model import (
+    MODES,
+    ROLES,
+    TERMINAL,
+    assign,
+    configure,
+    dispatch,
+    init,
+    lookup,
+    new_parent,
+    readback,
+    receipt,
+    supervisor_present,
+)
+from .roadmap import roadmap_event, roadmap_view
+from .validation import (
+    archive_slug,
+    enum,
+    evidence_text,
+    fields,
+    hex_digest,
+    instant,
+    number,
+    relpath,
+    require,
+    string,
+    strings,
+    window,
+)
 
 
 def plan(state, data, event):
@@ -62,7 +88,14 @@ def recovery_digest(state, subject):
                for k, p in state['parents'].items() if subject == state['chief_id'] or k == subject}
     tasks = {k: t for k, t in state['tasks'].items() if t['parent_id'] in parents}
     children = {k: c for k, c in state['children'].items() if c['parent_id'] in parents}
-    return digest([subject, parents, tasks, children])
+    payload = [subject, parents, tasks, children]
+    # Keep historical checkpoints byte-for-byte stable. New plans must survive
+    # handoff with their original outcome/dependency and blocker semantics.
+    if 'roadmap' in state and subject == state['chief_id']:
+        payload.append(state['roadmap'])
+    if strict(state):
+        payload.append({'protocol_version': state['protocol_version']})
+    return digest(payload)
 
 def rotate(state, kind, data, event):
     at = event['at']
@@ -123,7 +156,7 @@ def rotate(state, kind, data, event):
 
 
 def finish(state, data, at):
-    fields(data, ('summary', 'evidence'))
+    fields(data, ('summary', 'evidence'), ('remaining', 'next_action') if strict(state) else ())
     timer = state['rotation']
     require(not timer['offer'] and not any(p['rotation']['offer'] for p in state['parents'].values()
                 if p['rotation']['phase'] != 'handed_off'), 'handoff_offer_pending')
@@ -135,10 +168,20 @@ def finish(state, data, at):
     require(checkpoint['work_sha256'] == recovery_digest(state, state['chief_id']), 'checkpoint_work_changed')
     archive = next((a for a in state['archives'].values() if a['checkpoint_sha256'] == checkpoint['sha256']), None)
     require(archive is not None, 'durable_archive_receipt_required')
-    state['completion'] = {'summary': string(data['summary'], 4000), 'evidence': string(data['evidence'], 500),
-                           'chief_id': state['chief_id'], 'finished_at': at, 'checkpoint': checkpoint['event_id'],
-                           'checkpoint_sha256': checkpoint['sha256'], 'archive_id': archive['archive_id'],
-                           'archive_sha256': archive['sha256']}
+    completion = {'summary': string(data['summary'], 4000), 'evidence': string(data['evidence'], 500),
+                  'chief_id': state['chief_id'], 'finished_at': at, 'checkpoint': checkpoint['event_id'],
+                  'checkpoint_sha256': checkpoint['sha256'], 'archive_id': archive['archive_id'],
+                  'archive_sha256': archive['sha256']}
+    if strict(state):
+        progress = roadmap_view(state, at)
+        explicit_remaining = 'remaining' in data or 'next_action' in data
+        completion['goal_status'] = progress['goal_status']
+        if progress['goal_status'] != 'accepted' or explicit_remaining:
+            completion.update(remaining=string(data.get('remaining'), 4000),
+                              next_action=string(data.get('next_action')))
+            if progress['goal_status'] == 'accepted':
+                completion['goal_status'] = 'in_progress'
+    state['completion'] = completion
     timer.update(phase='completed', finished_at=at)
 
 def reduce_event(state, run, event):
@@ -175,8 +218,12 @@ def reduce_event(state, run, event):
         else:
             require(reviewer['role'] == 'supervisor' and target['parent_id'] != reviewer['parent_id'], 'reviewer_not_independent')
         enum(data['verdict'], ('pass', 'fail', 'partial', 'unknown'))
-        string(data['verification'])
-        string(data['evidence'], 500)
+        if strict(state) and data['verdict'] == 'pass':
+            evidence_text(data['verification'], 2048)
+            evidence_text(data['evidence'])
+        else:
+            string(data['verification'])
+            string(data['evidence'], 500)
         resolves = strings(data.get('resolves', []))
         require(not resolves or data['verdict'] == 'pass', 'review_resolution_requires_pass')
         require(all(key in target['open_reviews'] for key in resolves), 'review_resolution_not_open')
@@ -186,6 +233,10 @@ def reduce_event(state, run, event):
         target['reviews'].append({**data, 'event_id': event['event_id'], 'at': at})
     elif kind == 'assign':
         assign(state, data, event)
+    elif kind in ('roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet', 'roadmap_probe'):
+        require(strict(state), 'roadmap_requires_protocol_v2')
+        require(state['rotation']['phase'] == 'active' and instant(at) < instant(state['rotation']['deadline']), 'chief_drain_required')
+        roadmap_event(state, kind, data, event)
     elif kind == 'withdraw':
         fields(data, ('task_id', 'reason'))
         task = lookup(state['tasks'], data['task_id'])
@@ -196,6 +247,12 @@ def reduce_event(state, run, event):
         dispatch(state, data, event)
     elif kind == 'readback':
         readback(state, data, at)
+    elif kind == 'go':
+        go(state, data, event)
+    elif kind == 'go_readback':
+        go_readback(state, data, at)
+    elif kind == 'started':
+        started(state, data, at)
     elif kind in ('ack', 'running', 'result', 'accept', 'return'):
         receipt(state, kind, data, at)
     elif kind == 'child_plan':

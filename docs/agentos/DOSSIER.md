@@ -7,3 +7,25 @@ The canonical public baseline is 0.7.0. The reviewed correction adds provider-ne
 In scope: reviewed source, contracts, mirrored documents, affected tests and a separately versioned public patch. Out of scope: secrets, private profile bodies, runtime/task receipts in exports, automatic policy/auth/model changes, native hooks, retired kernel, unrelated production work and assumed live acceptance.
 
 Source: current canonical repository architecture/contracts and the authorized guarded-session correction. Artifacts, installation, current client loading, existing worker behavior and business acceptance are distinct evidence layers.
+
+## Current continuation: rc2074
+
+The selected baseline is v0.8.0rc2073 at commit
+3880301578ac572c0c073f89cea5f676fff45bf8. The current change connects roadmap
+lookahead, explicit delivered GO/observed start and independent executor reuse.
+The established source contract is in CHATGPT_SESSIONS_CONTRACT and the active
+chief method in CHATGPT_ORCHESTRATION. [The project roadmap](ROADMAP.md) remains
+in this project's existing records; no private project matrix is bootstrapped
+or copied into the public repository.
+
+The concrete failure boundary is acknowledgement/authorization versus actual
+execution. A second boundary is execution-slot ownership versus review of a
+returned result whose write scope remains reserved during review. Compatibility must preserve old journal replay and
+packet hashes while new runs use an explicit stricter protocol. New assignments
+carry only task-local context unless the chief explicitly binds additional
+context. Capability and source requirements are task-specific.
+
+Provider UI observation, durable intent, actual delivery, meaningful activity,
+result, independent review, accepted goal and archived handoff remain distinct
+facts. The implementation uses supported external controls through its operator;
+it does not introduce undocumented provider APIs or an autonomous browser daemon.

@@ -29,6 +29,18 @@ accountable through bounded wait, receipt and review or an owned blocker
 checkpoint. No additional worker, timer or controller is implied. Updated
 instructions do not automatically change already-running chats.
 
+For authorized ChatGPT multi-session development, read the installed
+`resources/docs/CHATGPT_ORCHESTRATION.md` and `CHATGPT_SESSIONS_CONTRACT.md`.
+Bind the current project plan to `sessions roadmap` and use `sessions next`.
+Prepare one successor per busy executor while useful independent work exists.
+On RESULT with released writers, dispatch the next independent task and review
+the returned result in the same active control loop; its scope and consumers
+remain protected until acceptance. ACK alone does not start work: persist and
+observe the bound GO and first activity. Reconcile unknown original attempts,
+continue other eligible lanes, and preserve the exact next action durably.
+These commands require protocol-2 support (rc2074 or later). A completed run
+does not establish an accepted product goal or an active background schedule.
+
 Answer questions, searches, read-only audits, and API discovery directly under
 existing read access, including from an unregistered directory. None requires
 init, intake, observation, an answers file, a profile interview, or closeout.

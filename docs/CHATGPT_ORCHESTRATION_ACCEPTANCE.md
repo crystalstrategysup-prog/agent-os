@@ -9,7 +9,10 @@ A coordinator must be able to recover a particular assignment after a lost respo
 | A run has one chief and multiple independent parents | Add Chat Pro and Work parents up to the configured limits | The fourth active Chat Pro and seventh active Work exceed their respective policy limits. Check actual account and provider concurrency separately. Native children have their own parent-scoped identities. |
 | A previous assignment still owns a path | Try a different assignment for that path or a containing directory | The original writer is retained. A disjoint assignment can proceed. Read the underlying project's actual writer or lease before granting access to a shared target. |
 | A task's first browser Send has an uncertain outcome | Reopen the exact conversation and inspect the original attempt | There is one intent. A matching delivered message can advance its state. Partial text, an old acknowledgement or a different conversation leaves the current task unresolved. No duplicate Send follows a timeout. |
-| A parent has an established conversation | Resume the same assignment, then prepare a new assignment or generation | Resume uses the saved conversation. A new assignment gets a fresh tab after prior work completes or its ownership transfers at checkpoint. A new tab or changed role cannot release another writer. |
+| A parent has an established conversation | Reopen it to resume the task, then assign the next independent task to the same lane | Resume retains the task and attempt IDs. The next task uses the same permanent conversation and the parent's original clock. It has a fresh task identity, episode, nonce, assignment Send and GO. |
+| A parent needs a new generation and conversation | Checkpoint, archive, drain and reconcile the outgoing writer, then bind the requested successor | The handoff receipt identifies the successor's distinct permanent URL, surface, fresh generation clock and restored work. The old writer's release remains independently verifiable. |
+| A worker has acknowledged its assignment | Commit GO, read back the delivered message and observe the first worker action | The task remains at ACK before GO. Delivery alone yields `go_delivered`. The first separately identified worker activity on that GO permits `running`. Uncertain delivery retains its original attempt across restart. |
+| A runs on a lane with disjoint B prepared, C consumes A, and another item D is blocked | Record A's result and writer release, start B, then review and accept A | The journal shows B prepared before A's result and B started before A's acceptance. C becomes eligible after acceptance. D retains its blocker, owner and recovery action. A's returned write scope is protected during review. |
 | A review role switches to implementation | Present the previous task's nonce with the new task | The receipt cannot qualify the new authority. The two episodes retain their original role, task and write scope. |
 | Two parents each spawn a child with the same relative name | Observe each independent result, including a nested child when the product exposes one | Link each child to its exact parent lineage and returned identity. Distinguish child completion, the parent's completed turn, and the chief's review of the delivered result. |
 | One required criterion passes and another has partial evidence | Read the run after reporting both | Preserve the accepted portion and the remaining criterion with its evidence. Source checks, deployment readback and target behavior have separate consequences. |
@@ -31,6 +34,36 @@ Keep the private archive available to its intended receiver. Review the public o
 
 ## Reproduce the independent source checks
 
-From the source root, run `PYTHONPATH=src:tests python -m unittest -v test_session_orchestration_review`. The fixtures use private temporary directories, a synthetic Git repository and fresh Python processes. The cold receiver starts inside its empty target directory, opens the restored introduction by relative path and clones an included Git bundle after the original checkout has been removed. It compares the resulting commit and file bytes with independently retained expectations.
+Run the following from the source root.
 
-The handoff test archives the actual coordination journal twice, with an uncertain Send between snapshots. It restores both snapshots, proves the earlier one is missing that operation, and checks that only the current checkpoint can transfer the chief role. Record current browser labels, conversation readback, native tool observations and service volume readback separately when qualifying a live installation.
+```sh
+PYTHONPATH=src:tests python -m unittest -v test_session_pipeline_acceptance test_session_execution test_session_roadmap test_session_orchestration test_session_orchestration_review
+```
+
+The protocol 2 tests submit real coordinator events to private temporary
+journals. Synthetic surface and activity observations make the order of A's
+return, B's first work and A's acceptance independently inspectable in history.
+The tests cover the original GO after a timeout, stale observations,
+conflicting writers, parent handoff and a terminal goal reopened by a fresh CLI
+process. See the [connected scenario](../tests/test_session_pipeline_acceptance.py),
+[execution protocol checks](../tests/test_session_execution.py) and
+[roadmap checks](../tests/test_session_roadmap.py) in the source checkout.
+
+The historical recovery tests use a synthetic Git repository and fresh Python
+processes. The cold receiver starts inside its empty target directory, opens
+the restored introduction by relative path and clones an included Git bundle
+after the original checkout has been removed. It compares the resulting commit
+and file bytes with independently retained expectations.
+
+The handoff test archives the actual coordination journal twice, with an uncertain Send between snapshots. It restores both snapshots, proves the earlier one is missing that operation, and checks that only the current checkpoint can transfer the chief role.
+
+## Qualify the current provider and installation
+
+A live protocol 2 qualification needs observed controls and messages from the
+selected provider. Record the exact private conversation, each assignment and GO
+attempt, the worker's first activity and its returned artifact. Use the actual
+results to establish whether the same worker started B before acceptance of A.
+Record the installed release and destination readback separately. The December
+2026 five-parent exercise describes the earlier candidate's provider coverage.
+The rc2074 source tests supply synthetic observations for the new sequence.
+See the [earlier live qualification](CHATGPT_ORCHESTRATION.md#bounded-live-qualification).

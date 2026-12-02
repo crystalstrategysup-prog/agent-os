@@ -1,9 +1,23 @@
 """Record native child intent and parent observations without invoking a provider."""
 
 from ..safeio import digest, identifier
+from .execution import strict
 from .model import active, lookup, supervisor_present, task_receipt
-from .validation import (ROLES, UNKNOWN, child_profile, covered, enum, fields, instant,
-                         observed, overlap, require, scope, string)
+from .validation import (
+    ROLES,
+    UNKNOWN,
+    child_profile,
+    covered,
+    enum,
+    evidence_text,
+    fields,
+    instant,
+    observed,
+    overlap,
+    require,
+    scope,
+    string,
+)
 
 
 def child_path(value):
@@ -12,12 +26,19 @@ def child_path(value):
     return value
 
 
+def child_work_allowed(state, task):
+    # Applies only to a new work-producing effect; readback and interruption remain available.
+    if 'roadmap_item' in task:
+        require(task['roadmap_item'] not in state['roadmap']['blockers'], 'roadmap_item_blocked')
+
+
 def plan_child(state, data, event):
     fields(data, ('identity', 'path', 'objective', 'write_scope'), ('role', 'settings', 'confirmed_inheritance'))
     task = task_receipt(state, data)
     parent = state['parents'][task['parent_id']]
     active(state, parent, event['at'])
     require(task['phase'] == 'running' and instant(event['at']) < instant(task['deadline']), 'child_requires_running_task')
+    child_work_allowed(state, task)
     require(parent['session_id'] is not None, 'child_needs_bound_parent')
     require(parent['capabilities']['native_children'] != 'unavailable', 'native_children_unavailable')
     path = child_path(data['path'])
@@ -75,6 +96,7 @@ def control_child(state, data, event):
     action = enum(data['action'], ('send_message', 'followup_task', 'interrupt_agent'))
     if action != 'interrupt_agent':
         task = state['tasks'][child['task_id']]
+        child_work_allowed(state, task)
         active(state, state['parents'][child['parent_id']], event['at'])
         require(instant(event['at']) < instant(task['deadline']), 'task_deadline')
     child['operation'] = {'id': event['event_id'], 'action': action, 'outcome': 'unknown', 'instruction': string(data['instruction'])}
@@ -88,6 +110,11 @@ def read_child(state, data, at):
     outcome = enum(data['outcome'], ('unknown', 'confirmed', 'absent'))
     if op['outcome'] != 'unknown':
         require(outcome == op['outcome'], 'child_outcome_regression')
+    absent_spawn = outcome == 'absent' and op['action'] == 'spawn_agent'
+    if strict(state) and (outcome == 'absent' or data.get('release') is True):
+        evidence_text(data['evidence'])
+        if absent_spawn or data.get('release') is True:
+            require(data.get('activity') != 'running', 'running_child_cannot_release')
     if outcome == 'confirmed':
         provider = string(data.get('provider_id'), 240)
         previous = child['provider_id']
@@ -95,7 +122,7 @@ def read_child(state, data, at):
         require(not any(c is not child and c['session_id'] == child['session_id'] and c['provider_id'] == provider
                         and c['status'] != 'released' for c in state['children'].values()), 'child_provider_in_use')
         child.update(status='bound', provider_id=provider)
-    if outcome == 'absent' and op['action'] == 'spawn_agent':
+    if absent_spawn:
         child['status'] = 'released'
     if 'release' in data:
         require(data['release'] is True and outcome == 'confirmed', 'child_release_needs_confirmation')

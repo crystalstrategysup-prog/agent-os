@@ -6,12 +6,30 @@ import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ..handoff_store import bounded, durable, encoded, parse, publisher_lock, scan_secrets, sync_directory
+from ..handoff_store import (
+    bounded,
+    durable,
+    encoded,
+    parse,
+    publisher_lock,
+    scan_secrets,
+    sync_directory,
+)
 from ..safeio import GateError, digest, identifier
 from .children import qualify_new_spawn
+from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
 from .model import SCHEMA, assignment, ready, supervisor_present
-from .validation import UNKNOWN, archive_slug, fields, instant, number, require, timestamp
+from .roadmap import roadmap_view
+from .validation import (
+    UNKNOWN,
+    archive_slug,
+    fields,
+    instant,
+    number,
+    require,
+    timestamp,
+)
 
 MAX_JOURNAL = 16 * 1024 * 1024
 MAX_COMMAND = 128 * 1024
@@ -22,8 +40,12 @@ def queue(state, now):
     actions = []
     view = {'schema': 'agentos.chatgpt-poll/v1', 'run_id': state['run_id'], 'revision': state['revision'],
             'checked_at': timestamp(now), 'current_live_child_count': UNKNOWN, 'actions': actions}
+    roadmap = roadmap_view(state, timestamp(now))
+    if strict(state) or 'roadmap' in state:
+        view.update(roadmap=roadmap, goal_status=roadmap['goal_status'])
     if state['rotation']['phase'] == 'completed':
-        return {**view, 'phase': 'completed', 'finished_at': state['rotation']['finished_at']}
+        return {**view, 'phase': 'completed', 'finished_at': state['rotation']['finished_at'],
+                **({'completion': state['completion']} if strict(state) else {})}
 
     def add(action, **kwargs):
         actions.append({'action': action, **kwargs})
@@ -42,6 +64,8 @@ def queue(state, now):
             add('checkpoint', subject=subject, deadline=timer['deadline'])
     if not supervisor_present(state):
         add('assign_independent_supervisor', preferred_mode='chat_pro', development_level=5)
+    if strict(state) and 'roadmap' not in state:
+        add('define_roadmap', owner=state['chief_id'], goal_status=UNKNOWN)
     for p in state['parents'].values():
         if p['rotation']['phase'] != 'active' or state['rotation']['phase'] != 'active':
             continue
@@ -49,8 +73,13 @@ def queue(state, now):
             continue
         if p['phase'] == 'planned':
             add('configure_parent_in_browser', parent_id=p['parent_id'], mode=p['mode'])
-        elif not any(t['parent_id'] == p['parent_id'] and t['phase'] not in {'accepted','returned','withdrawn'} for t in state['tasks'].values()):
+        elif 'roadmap' not in state and not any(
+                t['parent_id'] == p['parent_id'] and
+                ((reserves_parent(state, t) or t['phase'] == 'planned') if strict(state)
+                 else t['phase'] not in {'accepted', 'returned', 'withdrawn'})
+                for t in state['tasks'].values()):
             add('assign_scoped_task', parent_id=p['parent_id'])
+    actions.extend(roadmap['actions'])
     for t in state['tasks'].values():
         phase = t['phase']
         if phase == 'planned':
@@ -61,19 +90,44 @@ def queue(state, now):
             else:
                 add('prepare_dispatch', task_id=t['task_id'])
         else:
-            action = {'dispatch_unknown': 'reconcile_original_send', 'dispatched': 'read_bound_ack', 'ack': 'confirm_start',
+            action = {'dispatch_unknown': 'reconcile_original_send', 'dispatched': 'read_bound_ack',
+                      'ack': 'prepare_go' if strict(state) else 'confirm_start',
+                      'go_unknown': 'reconcile_original_go', 'go_delivered': 'observe_started',
                       'running': 'observe_progress_or_result', 'result': 'verify_before_accepting'}.get(phase)
             if action:
                 if phase == 'ack':
                     try:
                         ready(state, t, timestamp(now))
-                    except GateError:
-                        action = 'obtain_writer_release'
-                add(action, task_id=t['task_id'], attempt_id=t['attempt_id'])
+                    except GateError as exc:
+                        reason = str(exc)
+                        boundary = reason.removeprefix('sessions_')
+                        if not strict(state) or boundary in {'parent_busy', 'write_scope_reserved'}:
+                            action = 'obtain_writer_release'
+                        elif boundary.startswith('parent_setting_') or boundary == 'parent_not_configured':
+                            action = 'refresh_parent_configuration'
+                        elif boundary.startswith('required_capability_') or boundary == 'roadmap_capability_unconfirmed':
+                            action = 'qualify_parent_capabilities'
+                        else:
+                            action = 'hold_task'
+                        if strict(state):
+                            add(action, task_id=t['task_id'], parent_id=t['parent_id'], reason=reason,
+                                attempt_id=t['attempt_id'])
+                            continue
+                add(action, task_id=t['task_id'], **({'parent_id': t['parent_id']} if strict(state) else {}),
+                    attempt_id=t.get('go_attempt_id') if phase in {'go_unknown', 'go_delivered'} else t['attempt_id'])
     for child in state['children'].values():
         if child['status'] != 'released':
             add('reconcile_native_operation' if child['operation']['outcome'] == 'unknown' else 'read_native_activity',
                 child_id=child['child_id'], operation_id=child['operation']['id'], parent_id=child['parent_id'])
+    if strict(state):
+        priority = {'checkpoint_and_drain': 0, 'drain': 0, 'read_successor_ack': 1,
+                    'release_writers_and_offer_handoff': 1, 'reconcile_original_go': 2,
+                    'reconcile_original_send': 2, 'reconcile_native_operation': 2,
+                    'prepare_dispatch': 3, 'prepare_go': 3, 'assign_roadmap_item': 3,
+                    'read_bound_ack': 4, 'observe_started': 4, 'verify_before_accepting': 5,
+                    'verify_result': 5, 'prepare_next': 6, 'recover_input': 6,
+                    'review_approach': 6, 'hold_task': 10}
+        actions.sort(key=lambda row: priority.get(row['action'], 7))
     return view
 
 
@@ -124,22 +178,47 @@ class RunStore:
 
     def status(self):
         state, _events = self._read()
-        return {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
-                'current_live_child_count': UNKNOWN}
+        result = {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
+                  'current_live_child_count': UNKNOWN}
+        if strict(state) or 'roadmap' in state:
+            result['roadmap_progress'] = roadmap_view(state, timestamp(self.clock()))
+        return result
 
     def history(self):
         _state, events = self._read()
         return events
 
-    def packet(self, task):
-        return assignment(self.status(), task)
+    def packet(self, task, kind='assignment'):
+        require(kind in {'assignment', 'go'}, 'packet_kind')
+        state, _events = self._read()
+        return go_packet(state, task) if kind == 'go' else assignment(state, task)
 
     def poll(self):
-        return queue(self.status(), self.clock())
+        state, _events = self._read()
+        return queue(state, self.clock())
+
+    def next(self, parent=None):
+        """Ready work and lookahead, without claiming or sending anything."""
+        state, _events = self._read()
+        result = queue(state, self.clock())
+        if parent is not None:
+            identifier(parent)
+            require(parent in state['parents'], 'unknown_id')
+            own = {key for key, task in state['tasks'].items() if task['parent_id'] == parent}
+            result['actions'] = [action for action in result['actions']
+                                 if action.get('parent_id') == parent or action.get('task_id') in own
+                                 or action.get('subject') in {parent, state['chief_id']}]
+            result['parent_id'] = parent
+        return result
 
     def create(self, command):
-        fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at'))
-        return self._commit('init', {k: v for k, v in command.items() if k != 'event_id'}, command['event_id'], 0, command['chief_id'])
+        fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version'))
+        require(type(command.get('protocol_version', 2)) is int and command.get('protocol_version', 2) == 2,
+                'new_run_requires_protocol_v2')
+        data = {k: v for k, v in command.items() if k != 'event_id'}
+        data['protocol_version'] = 2
+        return self._commit('init', data, command['event_id'], 0, command['chief_id'],
+                            defaulted_protocol='protocol_version' not in command)
 
     def apply(self, command):
         fields(command, ('event_id', 'expected_revision', 'kind', 'data'), ('chief_id',))
@@ -147,7 +226,7 @@ class RunStore:
         require(kind != 'init', 'use_init')
         return self._commit(kind, command['data'], command['event_id'], command['expected_revision'], command.get('chief_id'))
 
-    def _commit(self, kind, data, event_id, revision, actor):
+    def _commit(self, kind, data, event_id, revision, actor, *, defaulted_protocol=False):
         identifier(event_id)
         number(revision, 0, MAX_EVENTS)
         require(isinstance(data, dict), 'event_object_required')
@@ -167,7 +246,11 @@ class RunStore:
             owner = identifier(initial_actor if actor is None else actor)
             for event in events:
                 if event['event_id'] == event_id:
-                    require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(data), 'event_id_conflict')
+                    compared = data
+                    if kind == 'init' and defaulted_protocol and 'protocol_version' not in event['data']:
+                        # Exact retry of a retained rc2073 init, never a new v1 run.
+                        compared = {key: value for key, value in data.items() if key != 'protocol_version'}
+                    require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     return {'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
             require(len(events) == revision, 'revision_conflict')
@@ -192,11 +275,12 @@ class RunStore:
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'child_plan', 'child_control'}}
-            if kind == 'dispatch':
+                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control'}}
+            if kind in {'dispatch', 'go'}:
                 task = state['tasks'][data['task_id']]
                 parent = state['parents'][task['parent_id']]
-                result.update(packet=assignment(state, task['task_id']), surface_ref=parent['surface_ref'], url=parent['url'])
+                packet = go_packet(state, task['task_id']) if kind == 'go' else assignment(state, task['task_id'])
+                result.update(packet=packet, surface_ref=parent['surface_ref'], url=parent['url'])
             elif native_child is not None:
                 result.update(child_id=native_child['child_id'], operation=native_child['operation'],
                               applicable_settings=native_child['applicable_settings'])
@@ -206,4 +290,9 @@ class RunStore:
                 result['completion'] = state['completion']
             if kind == 'plan':
                 result['actions'] = queue(state, instant(at))['actions']
+            if strict(state) and kind in {'roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet',
+                                           'roadmap_probe', 'result', 'accept', 'return', 'started', 'withdraw'}:
+                progress = queue(state, instant(at))
+                result['continuation'] = {'revision': state['revision'], 'goal_status': progress['goal_status'],
+                                          'actions': progress['actions']}
             return result

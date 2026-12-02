@@ -36,6 +36,26 @@ alternatives and returns findings. It does not silently acquire product writes
 or become another global approval barrier. The chief connects accepted results
 to the next work and preserves unaffected execution.
 
+## Prepare one step ahead
+
+Use the current project roadmap as the source of the work. Give each selected
+step a named result, an observable acceptance criterion, an owner, the inputs
+available to that owner and an exact write scope. Specify a dependency only
+when the next step consumes a result that must be accepted. Choose the next
+eligible task for each busy lane while its current task is running. A prepared
+assignment has a task identity and packet. Execution still requires its own
+dispatch, source and capability checks, and bound start instruction (GO).
+
+For example, the catalog editor works on A, correcting labels, and has B,
+checking an independent prices fixture, ready next. C generates documentation
+from the accepted labels and depends on A. D requires access to a separate
+browser that is currently unavailable. When the editor returns A and releases
+its writers, the chief starts B on that lane and gives A to the reviewer in
+the same control loop. Acceptance of A makes C eligible for its own checks.
+D waits for its browser. While B runs, the chief prepares the next useful
+assignment, or records the specific reason the lane has reached the end of
+its authorized work.
+
 ## Resolve capabilities, then select settings
 
 Read the selected environment's tool descriptions and current UI. A skill
@@ -74,30 +94,36 @@ promised by this method.
 1. Inspect the known run before creating tabs. Reopen a saved conversation by
    its permanent URL in the same browser. A stale local browser handle is not a
    lost conversation. Never reload a live response merely to recover a handle.
-2. For a new assignment or generation that needs a fresh context, create one
-   tab. Save the observed browser/tab binding and requested role before sending.
+2. For the next assignment on the same parent, keep its bound permanent
+   conversation and issue a new task episode. Open a fresh tab for a new
+   parent or a new generation that needs its own context. Save the observed
+   browser/tab binding and requested role before sending.
    Read the selected Chat/Work state and settings after each meaningful change.
    Re-identify controls from current accessibility text or a fresh screenshot;
    no persistent numeric UI indices, click counts or coordinates are selectors.
-3. Prepare the exact task packet before Send. Include run/task/parent/episode,
-   nonce, source revision, task objective, allowed writes, dependencies, intended
-   result, light/full QA requirements, return locations, peers, integration owner,
-   time window, archive destination and unresolved effects. A newly delegated
-   child with no history needs those facts explicitly.
+3. Prepare the exact task packet before Send. Include run, task, parent,
+   episode, nonce, objective, allowed writes, dependencies and acceptance
+   criteria. Supply the source pins, QA profile, return location, peers and
+   relevant unresolved effects the worker needs for this assignment. A new
+   child needs those facts explicitly. Keep broader project context with the chief
+   unless a scoped assignment calls for sharing it.
 4. Record the dispatch attempt, insert the complete multiline packet, read the
    draft and intended tab, then Send once. Read the resulting permanent URL and
    the exact visible user message plus subsequent assistant activity. A click,
    tab title or loading spinner alone is not delivery or an ACK.
-5. Require a bound ACK that reads the exact source revision and an input canary
-   in the worker's actual Linux environment. Shared paths, equal usernames and
+5. Require an ACK for the exact task. For source-bound assignments the worker
+   reads its assigned revision, worktree or input canary in the actual execution
+   environment and returns the pins with evidence. Shared paths, equal usernames and
    an apparent common root do not prove shared bytes. If a worktree is absent,
    use the declared Git/artifact transfer with checksums; do not create a stale
    replacement or broaden path access. Linux already exposed by native tools
    needs no extra owner request to start.
-6. Open product write ownership only after the task is acknowledged and its
-   prerequisites and non-overlapping scopes are established. Prefer isolated
-   Git worktrees with one integrator. If children share the parent's checkout,
-   partition their write sets and retain the same ownership contract.
+6. After a valid ACK, recheck the parent and prerequisites, commit the exact GO
+   intent, then send its bound instruction through the supported control. Verify
+   the GO and the worker's subsequent start on that conversation before reporting
+   the task running. The worker reads the episode and starts only its authorized
+   scope. Prefer isolated Git worktrees with one integrator. Partition the write
+   sets of workers using a shared checkout.
 
 A child is identified by parent conversation, canonical child path and assignment
 episode. A path like `/root/check` can exist in several parents. Preserve the
@@ -108,19 +134,54 @@ not prove its children or detached processes have stopped.
 
 ## Continue the active control loop
 
-Use `agentos sessions status`, `poll`, `packet` and `history` to recover the
+Use `agentos sessions status`, `next`, `packet` and `history` to recover the
 canonical state. The CLI produces decisions and guarded state transitions;
 the chief performs browser, collaboration and host actions through the current
 supported tools and then records their observed outcomes. A private JSON event
 or self-reported ACK is not authentication or proof of semantic correctness.
 
-While active, collect each bounded result, independently inspect the exact
-artifact and useful checks, record accepted/partial/held, then assign the next
-independent step. Keep result review local unless the goal, critical contract,
-capacity or ownership changed. Read child status through its parent rather than
-inferring activity from the age of a file. Use short waits that allow progress
-updates and user steering. Do not leave the user waiting through an unbounded
-polling shell process.
+1. Read the current roadmap and action queue. Reconcile an uncertain external
+   operation through its original ID. In the same pass, dispatch eligible work
+   on other lanes. Read the packet and current settings at the destination before
+   each send. Keep at least the next independent assignment prepared wherever
+   the roadmap supplies one.
+2. A worker reports the completed task and episode, artifact revision or digest,
+   check and outcome, remaining criterion and release of its writers and children.
+   For example, “I corrected three labels in commit X for A, episode 1. The
+   product reader returned the three expected labels. The independent comparison
+   is pending. I released the catalog scope and all child writers.” Record the
+   result and act on the `continuation.actions` in its receipt. The active chief dispatches the
+   eligible prepared successor through its normal protocol without waiting for
+   the review of A. Give the worker its next concrete action and packet. A
+   worker receiving a valid GO carries out that assignment at once.
+3. Review the returned artifact against its stated criteria. Record evidence
+   for accepted work, open findings and any remaining work. A dependent task
+   becomes eligible once its prerequisite is accepted. Independently reconcile
+   any remaining hold. If a returned result needs edits, record a qualified
+   `return` with its reason and writer/child release, then assign a new repair
+   episode for the same roadmap item. Preserve the original result and unmet
+   criteria; review the correction before accepting it. Other lanes continue.
+   If nothing is runnable, identify the observed blocker,
+   its owner, the evidence needed to clear it and the next supported read.
+4. Refill each freed planning slot while execution and review continue. Report
+   which task returned, which task actually started, which result awaits review
+   and which dependency still blocks its consumer. Inspect native child status
+   through its parent. Use short waits that allow progress updates and steering.
+
+For the catalog example, the editor's next command after reporting A is read
+from the current lane. Use the actual root and IDs for the run.
+
+```sh
+agentos sessions next --root ./private-coordination --run catalog --parent editor
+agentos sessions packet --root ./private-coordination --run catalog --task prices-b
+```
+
+When the next action is `prepare_dispatch`, read the current editor controls,
+submit the `dispatch` event for `prices-b` and send once on its newly committed
+receipt. After ACK, perform GO and record the worker's first activity. If the
+previous GO is uncertain, `reconcile_original_go` identifies the original
+attempt. Recover its exact packet with `packet --task prices-b --kind go`
+on the same root and run.
 
 If Send or an external action returns uncertainly, retain the original attempt
 and read back the same conversation or host operation. Check actual effects
@@ -129,11 +190,12 @@ a STOP because a timeout elapsed. Scope the hold to the affected task/resource;
 continue independent permitted work. A UI Stop ends that stream only; reconcile
 children, file ownership and external processes separately.
 
-This release does not install a background browser daemon or promise that an
-ended ChatGPT turn will wake itself. The active chief carries the loop; saved
-state and archives allow the next chief to resume. A separately requested future
-schedule uses the environment's supported automation mechanism and its own
-verified scope. Do not silently create an indefinite scheduled job.
+The active chief performs the loop through the available browser or native
+controls. With no supported background scheduler, work after the chief's turn
+ends requires another active chief to reopen the saved run and use its next
+action. A separately requested future schedule requires an available automation
+mechanism and a verified scope. Report the last observed task state and exact
+resume action when handing off.
 
 ## Checkpoint and rotate a generation
 
@@ -202,13 +264,15 @@ creating a replacement or retrying the original operation.
 After the chief has accepted the required results, reconcile and release native
 operations, publish the final current checkpoint archive and record `finish`.
 A completed run has an empty action queue; it does not ask for another assignment
-or rotate into unnecessary work. Preserve the terminal journal and completion
-receipt durably too: an archive captured before `finish` proves its checkpoint,
+or rotate into unnecessary work. If this run must close with an outstanding or
+unknown objective, capture the actual remaining criterion and next action in
+`finish`. Recover them from the terminal receipt. Preserve the terminal journal
+and completion receipt durably too: an archive captured before `finish` proves its checkpoint,
 not the later finish event. A new objective uses a new run with a clear binding.
 
 ## Bounded live qualification
 
-A December 2026 candidate exercise used three actual Chat Pro conversations and
+A December 2026 exercise on the earlier candidate used three actual Chat Pro conversations and
 two Work conversations, each with an independently hashed synthetic input and
 one native child. The Work parent controls read Sol 6.2 Medium/High and Ultrafast;
 Chat children requested Astra 6.2 Ultra, and Work children requested Sol 6.2

@@ -126,6 +126,22 @@ def capabilities(value):
     return {k: enum(value.get(k, UNKNOWN), ('supported', 'unavailable', UNKNOWN)) for k in CAPABILITIES}
 
 
+def requirements(value):
+    """Validate task-local prerequisites using the same capability names as the surface."""
+    fields(value, optional=('capabilities', 'source'))
+    return {
+        'capabilities': strings(value.get('capabilities', []), lambda item: enum(item, CAPABILITIES)),
+        'source': strings(value.get('source', []), lambda item: enum(item, ('base', 'worktree', 'canary'))),
+    }
+
+
+def evidence_text(value, limit=500):
+    value = string(value, limit)
+    require(value.strip().casefold() not in {'unknown', 'n/a', 'none', 'pending', 'ack', 'go', 'started', 'running'},
+            'observation_evidence_required')
+    return value
+
+
 def child_profile(mode, data):
     fields(data, optional=('model', 'effort', 'reason'))
     model = data.get('model', 'gpt-6.2-astra' if mode == 'chat_pro' else 'gpt-6.2-sol')

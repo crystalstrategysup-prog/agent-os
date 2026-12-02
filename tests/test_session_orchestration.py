@@ -29,7 +29,15 @@ class Coordination(unittest.TestCase):
         self.start = datetime(2030, 2, 3, tzinfo=UTC)
         self.now = self.start
         self.store = RunStore(self.root, 'integrate', clock=lambda: self.now)
-        self.store.create({'event_id': 'init', 'chief_id': 'chief', 'objective': 'Integrate a checked catalog'})
+        # Preserve the original, unversioned journal on which these recovery cases operate.
+        self.initial = {'chief_id': 'chief', 'objective': 'Integrate a checked catalog'}
+        self.store._commit('init', self.initial, 'init', 0, 'chief')
+
+    def test_repeat_of_original_unversioned_init_recovers_its_receipt(self):
+        replay = self.store.create({'event_id': 'init', **self.initial})
+        self.assertFalse(replay['committed'])
+        self.assertFalse(replay['external_attempt_once'])
+        self.assertEqual(self.store.history()[0]['data'], self.initial)
 
     def event(self, kind, data, key=None, **options):
         rev = self.store.status()['revision']

@@ -3,9 +3,30 @@
 import re
 
 from ..safeio import digest, identifier
-from .validation import (MODES, ROLES, UNKNOWN, capabilities, conversation, enum, fields,
-                         hex_digest, instant, number, observed, overlap, parent_profile, relpath, require, scope,
-                         string, strings, window)
+from . import execution, roadmap
+from .validation import (
+    MODES,
+    ROLES,
+    UNKNOWN,
+    capabilities,
+    conversation,
+    enum,
+    evidence_text,
+    fields,
+    hex_digest,
+    instant,
+    number,
+    observed,
+    overlap,
+    parent_profile,
+    relpath,
+    require,
+    requirements,
+    scope,
+    string,
+    strings,
+    window,
+)
 
 SCHEMA = 'agentos.chatgpt-run/v1'
 TERMINAL = {'accepted', 'returned', 'withdrawn'}
@@ -24,11 +45,12 @@ def active(state, parent, at):
 
 
 def init(run, data, at):
-    fields(data, ('chief_id', 'objective'), ('development_level', 'started_at'))
+    fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version'))
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
-    return {'schema': SCHEMA, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
+    version = {'protocol_version': number(data['protocol_version'], 2, 2)} if 'protocol_version' in data else {}
+    return {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
 
@@ -74,6 +96,12 @@ def configure(state, data, at):
     require(parent['rotation']['phase'] != 'handed_off', 'parent_retired')
     require(enum(data['mode'], MODES) == parent['mode'], 'surface_mode_mismatch')
     ref = identifier(data['surface_ref'])
+    if execution.strict(state):
+        for task in state['tasks'].values():
+            original = task.get('dispatch_observation', {})
+            if task['parent_id'] == parent['parent_id'] and task['phase'] == 'dispatch_unknown' and original.get('url') is None:
+                require(ref == original.get('surface_ref') and data.get('url') is None,
+                        'unknown_dispatch_binding_requires_readback')
     # A new conversation starts on a transient tab. Do not rebind an unconfirmed
     # dispatch to a different tab after a timeout or a coordinator restart.
     if parent['surface_ref'] and parent['surface_ref'] != ref:
@@ -90,8 +118,12 @@ def configure(state, data, at):
 
 
 def assign(state, data, event):
+    strict = execution.strict(state)
+    extra = ('requirements', 'share_chief_objective', 'roadmap_item') if strict else ()
+    if strict:
+        data = roadmap.bind_roadmap_assignment(state, data)
     fields(data, ('task_id', 'parent_id', 'objective', 'write_scope', 'dependencies'),
-           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary'))
+           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', *extra))
     parent = lookup(state['parents'], data['parent_id'])
     active(state, parent, event['at'])
     key = identifier(data['task_id'])
@@ -123,6 +155,18 @@ def assign(state, data, event):
             'worktree': relpath(data['worktree']) if 'worktree' in data else None,
             'instructions': string(data['instructions'], 8000) if 'instructions' in data else None,
             'continues': data.get('continues'), 'receipts': {}, 'reviews': [], 'open_reviews': [], 'phase': 'planned', 'attempt_id': None}
+    if strict:
+        needed = requirements(data.get('requirements', {}))
+        require(all(task[k] is not None for k in needed['source']), 'required_source_missing')
+        task.update(requirements=needed, assigned_at=event['at'])
+        if 'share_chief_objective' in data:
+            sharing = fields(data['share_chief_objective'], ('reason',))
+            task['share_chief_objective'] = {'reason': evidence_text(sharing['reason'])}
+        if 'roadmap_item' in data:
+            item = task['roadmap_item'] = data['roadmap_item']
+            previous = [t for t in state['tasks'].values() if t.get('roadmap_item') == item and t['phase'] == 'returned']
+            if previous:
+                task['open_reviews'] = previous[-1]['open_reviews'][:]
     state['tasks'][key] = task
 
 
@@ -130,17 +174,27 @@ def assignment(state, key):
     task = lookup(state['tasks'], key)
     keys = ('identity', 'objective', 'role', 'development_level', 'deadline', 'write_scope', 'dependencies',
             'criteria', 'base', 'worktree', 'instructions', 'continues', 'canary')
-    packet = {'schema': 'agentos.chatgpt-task/v1', 'chief_objective': state['objective'],
-              **{k: task[k] for k in keys},
-              'receipt_protocol': 'Return identity unchanged with ACK. Start writes only on chief confirmation of running. '
-                                  'Stay inside assigned scope, reserve any native child scopes through the chief, and release '
-                                  'all writers before RESULT. Preserve attempt IDs for uncertain effects.'}
+    packet = {k: task[k] for k in keys}
+    if execution.strict(state):
+        packet.update(schema='agentos.chatgpt-task/v2', requirements=task['requirements'])
+        if 'share_chief_objective' in task:
+            packet['chief_objective'] = state['objective']
+        if 'roadmap_item' in task:
+            packet['roadmap_item'] = task['roadmap_item']
+        packet['receipt_protocol'] = (
+            'Return identity unchanged with ACK. Wait for a distinct GO naming this exact identity and packet digest. '
+            'Report actual first activity with the GO attempt ID, activity kind, reference and evidence. '
+            'Use only assigned scope, reserve native children through the chief, and release all writers before RESULT. '
+            'Preserve the original attempt IDs for uncertain effects.')
+    else:
+        packet.update(schema='agentos.chatgpt-task/v1', chief_objective=state['objective'])
+        packet['receipt_protocol'] = ('Return identity unchanged with ACK. Start writes only on chief confirmation of running. '
+                                      'Stay inside assigned scope, reserve any native child scopes through the chief, and release '
+                                      'all writers before RESULT. Preserve attempt IDs for uncertain effects.')
     return {**packet, 'packet_sha256': digest(packet)}
 
 
-def ready(state, task, at):
-    parent = state['parents'][task['parent_id']]
-    active(state, parent, at)
+def lane_ready(parent, required_capabilities=()):
     require(parent['phase'] == 'configured', 'parent_not_configured')
     for key, expected in parent['requested'].items():
         if key == 'speed' and expected == 'ultrafast' and parent['capabilities']['parent_speed'] == 'unavailable':
@@ -149,11 +203,24 @@ def ready(state, task, at):
         if key == 'model' and parent['mode'] == 'work':
             seen = re.sub(r'^gpt-(\d+\.\d+) (astra|sol)$', r'gpt-\1-\2', seen)
         require(expected == UNKNOWN or seen == expected.casefold(), 'parent_setting_unconfirmed_' + key)
+    for capability in required_capabilities:
+        require(parent['capabilities'][capability] == 'supported', 'required_capability_' + capability)
+
+
+def ready(state, task, at):
+    parent = state['parents'][task['parent_id']]
+    active(state, parent, at)
+    lane_ready(parent, task.get('requirements', {}).get('capabilities', ()))
+    if execution.strict(state):
+        roadmap.roadmap_ready(state, task)
     require(instant(at) < instant(task['deadline']), 'task_deadline')
     require(all(state['tasks'][d]['phase'] == 'accepted' for d in task['dependencies']), 'dependency_pending')
     for other in state['tasks'].values():
-        if other is not task and other['phase'] in RESERVED:
+        if other is task:
+            continue
+        if execution.reserves_parent(state, other):
             require(other['parent_id'] != task['parent_id'], 'parent_busy')
+        if execution.reserves_scope(state, other):
             require(not overlap(other['write_scope'], task['write_scope']), 'write_scope_reserved')
 
 
@@ -167,9 +234,14 @@ def task_receipt(state, data):
 
 
 def dispatch(state, data, event):
-    fields(data, ('task_id',))
+    strict = execution.strict(state)
+    fields(data, ('task_id', 'observation') if strict else ('task_id',))
     task = lookup(state['tasks'], data['task_id'])
     require(task['phase'] == 'planned', 'dispatch_already_started')
+    if strict:
+        earliest = task['receipts'].get('readback', {}).get('at', task['assigned_at'])
+        execution.observe_for_send(state, task, data['observation'], event['at'], earliest)
+        task['dispatch_observation'] = data['observation']
     ready(state, task, event['at'])
     task.update(phase='dispatch_unknown', attempt_id=event['event_id'], dispatch_at=event['at'])
 
@@ -182,24 +254,33 @@ def readback(state, data, at):
     outcome = enum(data['outcome'], ('unknown', 'absent', 'delivered'))
     evidence = string(data['evidence'], 500)
     parent = state['parents'][task['parent_id']]
+    original = task.get('dispatch_observation', parent)
+    if execution.strict(state):
+        if outcome != 'unknown':
+            evidence_text(evidence)
+        require(instant(at) >= instant(task['dispatch_at']), 'dispatch_readback_stale')
+        if outcome == 'delivered':
+            require(data.get('surface_ref') == original['surface_ref'], 'readback_wrong_surface')
     if 'surface_ref' in data:
-        require(identifier(data['surface_ref']) == parent['surface_ref'], 'readback_wrong_surface')
+        require(identifier(data['surface_ref']) == original['surface_ref'], 'readback_wrong_surface')
     if 'url' in data:
         conversation(data['url'])
     if outcome == 'delivered':
         require(parent['url'] is not None or 'surface_ref' in data, 'first_readback_requires_surface')
         require(data.get('packet_sha256') == assignment(state, task['task_id'])['packet_sha256'], 'packet_mismatch')
-        user = identifier(data.get('user_ref'))
-        reply = identifier(data.get('assistant_ref'))
-        require(user != reply, 'two_distinct_turns_required')
+        if execution.strict(state):
+            execution.fresh_turns(state, data.get('url'), data.get('user_ref'), data.get('assistant_ref'))
+        else:
+            require(identifier(data.get('user_ref')) != identifier(data.get('assistant_ref')), 'two_distinct_turns_required')
         bind_url(state, parent, data.get('url'))
         task['phase'] = 'dispatched'
     else:
         require(not any(k in data for k in ('packet_sha256', 'user_ref', 'assistant_ref')), 'unexpected_readback_fields')
     if outcome == 'absent':
-        require(data.get('surface_ref') == parent['surface_ref'], 'absence_wrong_surface')
-        if parent['url']:
-            require(data.get('url') == parent['url'], 'absence_wrong_conversation')
+        require(data.get('surface_ref') == original['surface_ref'], 'absence_wrong_surface')
+        if execution.strict(state) or parent['url']:
+            expected_url = original.get('url') if execution.strict(state) else parent['url']
+            require(data.get('url') == expected_url, 'absence_wrong_conversation')
         task['phase'] = 'planned'
     task['receipts']['readback'] = {'at': at, 'evidence': evidence, **data}
 
@@ -207,18 +288,29 @@ def readback(state, data, at):
 def receipt(state, kind, data, at):
     required = {'ack': (), 'running': (), 'result': ('summary', 'writers_released'),
                 'accept': ('verification',), 'return': ('summary', 'writers_released')}[kind]
-    fields(data, ('identity', 'evidence', *required), ('source_readback',) if kind == 'ack' else ())
+    optional = ('source_readback',) if kind == 'ack' else ('reason',) if kind == 'return' and execution.strict(state) else ()
+    fields(data, ('identity', 'evidence', *required), optional)
     task = task_receipt(state, data)
     phases = {'ack': {'dispatched'}, 'running': {'ack'}, 'result': {'running'},
               'accept': {'result'}, 'return': {'dispatched', 'ack', 'running'}}
+    if execution.strict(state) and kind == 'return':
+        phases['return'].update(('go_delivered', 'result'))
     require(task['phase'] in phases[kind], 'invalid_receipt_transition')
+    if execution.strict(state):
+        evidence_text(data['evidence'])
+        require(kind != 'running', 'started_requires_delivered_go')
+        if kind == 'ack':
+            require(instant(at) >= instant(task['receipts']['readback']['at']), 'ack_stale')
     if kind == 'ack':
         assigned = {k: task[k] for k in ('base', 'worktree', 'canary') if task[k] is not None}
         if assigned or 'source_readback' in data:
             proof = data.get('source_readback')
             fields(proof, (*assigned, 'evidence', 'checked_at'))
             require(all(assigned[k] == proof[k] for k in assigned), 'source_readback_mismatch')
-            string(proof['evidence'], 500)
+            if execution.strict(state):
+                evidence_text(proof['evidence'])
+            else:
+                string(proof['evidence'], 500)
             require(instant(task['dispatch_at']) <= instant(proof['checked_at']) <= instant(at), 'source_readback_stale')
     if kind == 'running':
         ready(state, task, at)
@@ -227,9 +319,15 @@ def receipt(state, kind, data, at):
         require(all(c['status'] == 'released' for c in state['children'].values() if c['task_id'] == task['task_id']),
                 'child_release_required')
         string(data['summary'], 4000)
+        if execution.strict(state) and kind == 'return' and (task['phase'] == 'result' or 'reason' in data):
+            evidence_text(data.get('reason'), 4000)
     if kind == 'accept':
+        if execution.strict(state):
+            roadmap.roadmap_accept(state, task)
+            evidence_text(data['verification'], 2048)
+        else:
+            string(data['verification'])
         require(not task['open_reviews'], 'unresolved_independent_review')
-        string(data['verification'])
     string(data['evidence'], 500)
     task['receipts'][kind] = {**data, 'at': at}
     task['phase'] = {'ack': 'ack', 'running': 'running', 'result': 'result', 'accept': 'accepted', 'return': 'returned'}[kind]

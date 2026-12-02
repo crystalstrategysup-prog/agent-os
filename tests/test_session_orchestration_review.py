@@ -158,7 +158,9 @@ class AssignmentRecovery(unittest.TestCase):
         self.start = datetime(2030, 1, 3, 10, tzinfo=UTC)
         self.now = self.start
         self.store = RunStore(self.root, "review-run", clock=lambda: self.now)
-        self.store.create({"event_id": "start", "chief_id": "chief", "objective": "Correct synthetic catalog labels"})
+        # Exercise recovery of a pre-GO journal, including its original packet digests.
+        self.store._commit("init", {"chief_id": "chief", "objective": "Correct synthetic catalog labels"},
+                           "start", 0, "chief")
 
     def apply(self, kind, event_id, **data):
         return self.store.apply({"event_id": event_id, "expected_revision": self.store.status()["revision"],

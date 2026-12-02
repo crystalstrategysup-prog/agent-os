@@ -1,3 +1,25 @@
+# 0.8.0rc2074 — keep roadmap execution moving through review
+
+- Add a bounded dependency roadmap and read-only `sessions next` view. Select
+  compatible free executors, prepare a successor for busy lanes and return the
+  next actions directly with result receipts. Preserve the existing project
+  plan as the source of scope and acceptance.
+- Release an executor after its result and child-writer release, while keeping
+  the result's write scope and dependent consumers protected until acceptance.
+  A scoped blocker holds its own work; independent lanes continue.
+- Require separate source ACK, fresh GO delivery and observed activity for new
+  protocol-2 runs. Reconcile the original uncertain delivery or native action;
+  never infer execution from an ACK or reuse an earlier conversation turn.
+- Gate each send on fresh surface settings, declared capabilities and exact
+  source inputs. Omit the chief's overall objective from ordinary task packets;
+  sharing it requires an explicit scoped reason.
+- Keep criterion failures and concrete alternative probes in the existing
+  roadmap. Reject placeholder success evidence and retain the remaining goal
+  and exact next action across a finite run's closure and restart.
+- Preserve historical protocol-1 journal replay, packet/checkpoint identities,
+  frozen work laws and target permissions. The active chief performs supported
+  provider actions; installation alone adds no unattended browser scheduler.
+
 # 0.8.0rc2073 — coordinate Chat and Work with durable recovery
 
 - Add typed parent-session and native-child coordination behind `agentos sessions`.
