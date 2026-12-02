@@ -973,14 +973,100 @@
       "input": "--input PATH|-; bounded private agentos.resource-observation-request/v1 descriptor, schema schemas/project-resource-observation-request-v1.schema.json",
       "output": "agentos.resource-observation-plan/v1; explicit metadata only, no private path mapping or resource contents",
       "capability_contract": "No owner-home discovery, task mutation, registration, reservation, lease release, deletion, READY or authority. HOLD/RETAINED/CANDIDATE_FOR_QUALIFICATION are observational dispositions, not delete permission. Arithmetic FITS_REPORTED_VALUES is not admission. Native hooks stay disabled."
+    },
+    {
+      "name": "qa init",
+      "effect": "local_project_write",
+      "write_surfaces": [
+        "explicit new project adapter directory"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa doctor",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa plan",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "explicit run plan; --preview is read-only"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa run",
+      "effect": "explicit_adapter_execution",
+      "write_surfaces": [
+        "explicit run and authorized adapter effects"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa worker",
+      "effect": "explicit_adapter_execution",
+      "write_surfaces": [
+        "explicit worker run and authorized adapter effects"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa collect",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "exact selected run receipt/evidence merge"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa gate",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa observe",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa report",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "selected run JSON/HTML/Allure"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa approach",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa resource status",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa resource register",
+      "effect": "local_resource_metadata",
+      "write_surfaces": [
+        "explicit resource store"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
     }
   ],
-  "distribution_version": "0.8.0rc2071",
+  "distribution_version": "0.8.0rc2072",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2071",
+  "release": "0.8.0rc2072",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

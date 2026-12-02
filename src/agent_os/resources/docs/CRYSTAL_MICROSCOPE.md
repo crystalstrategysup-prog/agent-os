@@ -133,6 +133,17 @@ automatically provides an exhaustive ordered trace of every instruction. Use
 
 ## 5. Find and change the mechanism
 
+Before deeper inspection, check whether the current mechanism still serves the
+user's criterion. Repeated unchanged blockage across different builds or a
+contradicting observation calls for a change of question or mechanism, not more
+detail inside the same assumption. Use the existing QA approach review in
+AgentOS `docs/QA_STAND.md` and retained scenario evidence. Separate the goal,
+replaceable implementation,
+owning source of a restriction and exact affected scope. Preserve actual rights,
+uncertain effects and historical evidence while comparing independent permitted
+probes. A list of alternatives is incomplete until one justified probe, its
+prediction and exit condition lead to an observed result or a precise owned gap.
+
 Locate the last correct state and first incorrect state. Restore the fixed
 conditions and independent expected result. Form a hypothesis with a prediction
 that could fail: what should change if the proposed mechanism is absent or

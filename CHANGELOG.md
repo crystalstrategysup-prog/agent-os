@@ -1,3 +1,25 @@
+# 0.8.0rc2072 — integrate the QA stand and reconsider stalled approaches
+
+- Add the existing portable Crystal QA engine as a canonical, pinned module
+  behind `agentos qa`, with isolated Python 3.9+ worker compatibility and
+  unchanged reading of historical v1 plans, receipts and primary evidence.
+- Add light/full profiles, explicit platform scope, retained deferred
+  obligations, saved development levels, project starters and capability checks.
+  Missing SDKs, device drivers or executors remain visible limitations.
+- Connect scenario evidence to the existing investigation module. Compare the
+  same criterion across builds; distinguish a meaningful new finding from a
+  new checksum, preserve duplicate identity and retain protected/UNKNOWN scope.
+- Preserve held obligations while executing independent jobs in a mixed QA
+  run. Bind restrictions to the planned jobs and exact owning references;
+  never turn historical uncertainty into an unrelated global stop.
+- Route project development, diagnostic 0, causal debugging and Microscope to
+  a concrete alternative probe when the current mechanism is disproved or
+  makes no useful progress. Keep the frozen laws and their guards unchanged.
+- Verify QA source/package parity and runtime pins before building a release.
+  Keep project adapters, private settings and evidence outside public resources.
+- Preserve separate claims for integration acceptance, full product coverage,
+  package installation and observed adoption by a running worker.
+
 # 0.8.0rc2071 — exclude internal review workers from interactive session targets
 
 - Keep internal review sessions in metadata inventory while excluding explicit

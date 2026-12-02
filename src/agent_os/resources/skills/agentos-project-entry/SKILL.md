@@ -44,6 +44,13 @@ module or microprocess with the same method. Simple implementations and explicit
 stubs can complete a declared stage; no advance decomposition of every leaf is
 required. A path/digest/ACK without its body does not load the method.
 
+Use the existing `agentos qa` stand and `resources/docs/QA_STAND.md` for builds,
+debug and checks across the agreed platform matrix. Reuse project adapters;
+provide light and full profiles without silently dropping unavailable targets.
+Read its approach review when the same user criterion remains blocked across
+builds. Select a concrete alternative probe while retaining the exact rights,
+uncertain-operation scope and saved level; another checksum is not progress.
+
 The shared Solution integrity laws apply at every level. Standalone research or
 calculations may load `agentos workflow guidance --method solution-integrity`
 without task intake; use the same canonical section if the CLI is unavailable.

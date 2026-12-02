@@ -40,6 +40,10 @@ every leaf function or a full benchmark suite before the first working stand.
 5. Find the last correct and first incorrect state. Test a mechanism with an
    independent expectation and a relevant case that could disprove it. Compare
    A/B/C on the same useful work and contracts, then check the parent/user path.
+   If the same criterion stays unmet across builds, zoom back to the goal and
+   state/ownership model. Use AgentOS `docs/QA_STAND.md` and its approach review
+   to choose a concrete distinguishing probe. Keep the affected protected scope
+   and uncertain operation intact; a historical STOP does not explain every path.
 6. Preserve accepted results, explain tradeoffs and the concrete remainder. Keep
    preparation, installation and observed target behavior separate. Continue the
    next authorized step when the scoped result is sufficient.

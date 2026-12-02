@@ -52,6 +52,12 @@ a level. Patches, fixes, enhancements and continuation inherit the applicable
 level or default 3 without a chooser. The level does not change MINIMAL/FULL
 scope or authority.
 
+Use the project's existing QA adapter through `agentos qa`; read AgentOS
+`docs/QA_STAND.md` for the light/full profiles, agreed platform matrix and
+automatic approach review. A repeated unmet criterion across builds calls for
+a different discriminating probe, preserving actual protected/UNKNOWN scope.
+Keep its result in the existing task; do not create another project registry.
+
 Use temporary **diagnostic level 0** on an explicit audit request or before
 substantial work with material uncertainty about the project's state or direction.
 Read **Solution integrity** and **Project diagnostics** through

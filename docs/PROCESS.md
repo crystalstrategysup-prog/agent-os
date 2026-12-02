@@ -367,6 +367,13 @@ Include resource ownership, capacity and retention gaps in the current dossier
 where relevant; use [Workspace hygiene](#workspace-hygiene) for material audit
 outputs and their disposition, without scanning unrelated historical roots.
 
+Distinguish the user goal from the chosen implementation. Inspect repeated
+unmet criteria across builds, the source and exact scope of each STOP, and
+whether an independent mechanism was actually tried. Use the existing
+[QA stand and approach review](QA_STAND.md); retain protected/UNKNOWN effects
+while selecting a concrete independent next probe. Listing alternatives alone
+does not establish a decision or its execution.
+
 ### Enter, preserve and return
 
 Keep the selected development level **1–5** and its scope; 0 does not replace it
@@ -647,26 +654,23 @@ For capacity, temporary-copy release conditions and owned cleanup, apply
    interfaces. A module boundary should make a part understandable and replaceable;
    it need not create a separate service or extra deployment machinery.
 
-4. **Build the common working stand first.** Establish a runnable project with
-   connected parts and one main end-to-end scenario before deeply polishing an
-   individual component. This stand can use simple implementations and explicit
-   stubs for unfinished parts. Its purpose is to make the overall structure work
-   and expose the next useful increment. In an existing project, reuse the
-   working stand and preserve its useful behavior instead of starting another.
+4. **Build the common working stand first.** Connect the main scenario before
+   deep detail. Reuse the project's [QA stand](QA_STAND.md), agreed platform
+   matrix and explicit stubs. Use its light profile for the current increment
+   and full profile at the agreed acceptance point; missing targets stay visible.
 
-5. **Use interim solutions deliberately.** Choose the simplest implementation
-   sufficient for the declared stage. For a stub, say what it substitutes for,
-   what behavior it currently provides, and which planned stage will replace it.
-   Keep its boundary clear to callers and users who depend on that behavior.
-   A scaffold, prototype or contract can be a completed stage result. Schedule
-   robustness, optimization and broader coverage where the product needs them.
+5. **Use interim solutions deliberately.** Choose a simple implementation for
+   the declared stage. Name each stub's behavior, boundary and replacement stage.
+   A scaffold or contract can satisfy its own stage; schedule broader acceptance
+   where the product needs it.
 
-6. **Deepen recursively.** After the common stand works, select a module,
-   function or detail and repeat the same cycle: complete plan for that level,
-   understandable steps, working result, then further depth when useful.
-   Apply it again to a selected microprocess if necessary. Reconnect each result
-   to the common stand. Keep unresolved internals behind their declared interface
-   or stub so one detail does not block independent platform work.
+6. **Deepen recursively.** Select the next module or microprocess, repeat the
+   cycle and reconnect its result. Keep unresolved internals behind declared
+   interfaces so one detail does not block independent platform work. If the
+   same user criterion remains unmet across builds, use the stand's approach
+   review: identify the STOP's source/scope and compare a different mechanism
+   with a concrete probe and exit condition. Preserve actual protected effects
+   and UNKNOWN operations; changing the implementation does not change rights.
 
 7. **Finish the declared stage.** Give each step a purpose, actions, expected
    output and a simple completion criterion. Judge that output against its own
@@ -770,6 +774,13 @@ without a malfunction does not require an invented failure or reversal cycle.
 Use [Workspace hygiene](#workspace-hygiene) for diagnostic fixtures, capacity
 observations and cleanup. A full filesystem can explain a write failure while
 the accumulation cause remains unmeasured; preserve that distinction.
+
+Before repeating a blocked or failed route, apply the [approach review](QA_STAND.md)
+to the same user criterion across builds. A new artifact hash does not reset an
+unchanged meaningful boundary. Distinguish an implementation choice from a live
+protection or uncertain operation; preserve the latter's exact scope and identity.
+Select a materially different probe when evidence disproves the current mechanism
+or adds no useful information, then check the result in the parent path.
 
 ### Define and reproduce the failure
 
@@ -1001,6 +1012,10 @@ collector. Reuse the existing project plan, dossier, journal and evidence.
    on the same useful work and contracts, including relevant error, ownership,
    cancellation and recovery behavior; verify the parent path and user effect.
    A faster wrong or incomplete response is not an optimization of the same task.
+   When the same criterion stays unmet, zoom out to the goal and ownership/state
+   model before examining more internals. Use [approach review](QA_STAND.md) to
+   choose a distinguishing experiment; preserve the exact protected scope rather
+   than extending one journal STOP to all independent development.
 6. For research, trace source/data vintage, transformation/model and interpretation.
    Preserve what was available at the decision time; distinguish association,
    hypothesis, evaluated forecast and causation. Human-facing event/news markers

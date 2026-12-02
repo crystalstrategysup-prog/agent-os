@@ -42,6 +42,12 @@ or changing files; calling it is not a prerequisite for answering a question.
 
 ## Modular project and API work
 
+The integrated [QA stand](docs/QA_STAND.md) gives project agents light and full
+build/debug/check profiles over an explicit platform matrix. `agentos qa` plans
+work, invokes qualified adapters, combines worker receipts and verifies primary
+evidence. Its approach review keeps the user's criterion visible across builds
+and distinguishes a replaceable mechanism from an actual protected effect.
+
 Use the [module map and project API workflow](docs/MODULAR_PROJECT_API.md) to
 select the owner and the smallest sufficient route. The foundation keeps local
 execution evidence; Atlas derives views from selected project documents;

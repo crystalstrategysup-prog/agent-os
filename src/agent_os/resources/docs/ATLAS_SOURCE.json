@@ -449,9 +449,9 @@
       "source_sha256": "e1eb1c798d3a858909ccf30823aaad5829db6857aae2e8da6859b8663df35e18"
     },
     {
-      "bytes": 21803,
+      "bytes": 22185,
       "path": "skills/atlas/SKILL.md",
-      "sha256": "84dd3d17f4195d2657be71b06f9f093b1b79b2d1f352c56095641b4c7a784c9e",
+      "sha256": "073160204a36921b4b79d9fb4dc0d676894e60b6a2a169e8b925aa6dcfc9125e",
       "source_bytes": 14379,
       "source_sha256": "c5c841e5cdfbd55edad3835840e9c5ce4e36f0cf733855896813040983ca18cf"
     },
@@ -1057,6 +1057,17 @@
     "source_preservation": "Historical source_* and readable/visual provenance retained. New files have their initial lifecycle source pins.",
     "version": "0.8.0rc2002+atlas.4"
   },
+  "qa_approach_increment": {
+    "base_commit": "7308098389c01aa3eade330de68a0d3b96d50d4f",
+    "changed_files": [
+      "skills/atlas/SKILL.md"
+    ],
+    "historical_source_pins": "PRESERVED",
+    "previous_selected_tree_sha256": "f1ebce3b6e82035f3619a6ba27f6ff9974c828774291e61c30860c7f1d08c1cb",
+    "scope": "Route project work to the shared light/full QA stand and concrete mechanism comparisons while preserving scoped protection and unknown-effect reconciliation.",
+    "selected_tree_sha256": "a4c68fee42b3acbf18298b2fa725f8252c0f5b9137e3893e557b69bdbb68e6c7",
+    "version": "0.8.0rc2072"
+  },
   "qualification": "ENGLISH_DERIVATIVE_WITH_LIFECYCLE_SUCCESSOR; EXECUTION_RECEIPTS_REMAIN_SEPARATE",
   "readable_successor": {
     "base_commit": "d777d1416d7761e4be6d79904a5de8880fc0f2f9",
@@ -1075,7 +1086,7 @@
   },
   "schema": "agent-os.atlas-source/v1",
   "selected_file_count": 74,
-  "selected_tree_sha256": "f1ebce3b6e82035f3619a6ba27f6ff9974c828774291e61c30860c7f1d08c1cb",
+  "selected_tree_sha256": "a4c68fee42b3acbf18298b2fa725f8252c0f5b9137e3893e557b69bdbb68e6c7",
   "solution_integrity_increment": {
     "previous_selected_tree_sha256": "e1887b6bd01c54c50c98dd9adf1735f0dbbb7adc8db8faef13dc0580d6753eff",
     "scope": "Load the shared Solution integrity section with development/diagnostic guidance and standalone research. Reconcile current selected pins, including prior unchanged modularity and operating-mode sources; historical source provenance is retained. Live adoption needs separate evidence.",

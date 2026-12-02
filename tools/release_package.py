@@ -137,6 +137,16 @@ def verify_release_references(source):
     if check.returncode:
         raise ValueError("PACKAGED_MODULE_PIN_MISMATCH: " + check.stdout.strip())
 
+    metadata = json.loads((source / "src/agent_os/resources/contracts/agentos-modules-v1.json").read_bytes())
+    if "qa" in metadata["modules"]:
+        # A matching resource pin alone cannot establish canonical-source parity.
+        qa = subprocess.run(
+            [sys.executable, "-I", "-S", "-B", str(source / "tools/sync_qa_resources.py")],
+            cwd=source, text=True, capture_output=True, check=False,
+        )
+        if qa.returncode:
+            raise ValueError("QA_SOURCE_PACKAGE_MISMATCH: " + qa.stdout.strip())
+
 
 def build_wheel(source, output, epoch):
     env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC"}
