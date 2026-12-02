@@ -122,7 +122,7 @@ class SessionBot:
 
     def _action(self, chat_id: int, action: str) -> None:
         if action == "hub:sessions":
-            sessions = discover_sessions(self.config)
+            sessions = discover_sessions(self.config, interactive_only=True)
             buttons = [
                 [{"text": _session_label(item), "callback_data": f"sess:{item.session_id}"}]
                 for item in sessions
@@ -150,7 +150,11 @@ class SessionBot:
             self._capabilities(chat_id)
         elif action.startswith("sess:"):
             session_id = action.removeprefix("sess:")
-            known = {item.session_id for item in discover_sessions(self.config, limit=500)}
+            self.states[chat_id] = ChatState()
+            known = {
+                item.session_id
+                for item in discover_sessions(self.config, limit=500, interactive_only=True)
+            }
             if session_id not in known:
                 self._send(chat_id, "Session is no longer available. Refresh the list.")
                 return
@@ -197,6 +201,8 @@ class SessionBot:
             else:
                 self._menu(chat_id)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            if state.mode == "target_session" and str(exc) == "session_is_guardian_review":
+                self.states[chat_id] = ChatState()
             self._send(chat_id, f"AgentOS stopped safely: {type(exc).__name__}: {exc}")
 
     def _media(self, chat_id: int, message: dict[str, Any]) -> None:
@@ -228,7 +234,7 @@ class SessionBot:
         speech = speech_capabilities(self.config)
         text = (
             f"Codex: {'ready' if runtime['codex'] else 'missing'}\n"
-            f"Sessions: {len(discover_sessions(self.config))}\n"
+            f"Sessions: {len(discover_sessions(self.config, interactive_only=True))}\n"
             f"GNU Screen: {'ready' if runtime['screen'] else 'unsupported/missing'}\n"
             f"Local Whisper: {'ready' if speech['local_whisper'] else 'not configured'}\n"
             f"OpenAI transcription: {'ready' if speech['openai_sdk'] and speech['openai_key_configured'] else 'not configured'}\n\n"

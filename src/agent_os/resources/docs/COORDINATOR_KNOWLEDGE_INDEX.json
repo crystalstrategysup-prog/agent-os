@@ -12,7 +12,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "13bc9dcfb8dda050c1d290e94979875e3a50889e90854fb2c59209439f9ba239",
+      "sha256": "5b39b82f33e7d7f9f7651b2d660667fc350788c33a3da39c6a01bc2e51f3e678",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -66,7 +66,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "c4e14cf869f86d21d3d3bcc29dc53deaae6a9f19132a2afbd079590fcf8acd3b",
+      "sha256": "ba89b3005f8822aded859c2b34688d8f109289f115047e6d00fc1b869e83e6db",
       "status": "SOURCE_CONTRACT"
     },
     {

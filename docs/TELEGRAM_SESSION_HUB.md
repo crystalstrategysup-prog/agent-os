@@ -7,6 +7,14 @@ Do not use the instructions below as evidence of an immediately operational owne
 not replace an existing private bot with this community launcher. See COMPATIBILITY.md and
 PROCESS.md. Secret setup and actual target health remain separate requirements.
 
+## Current interactive selection
+
+The chooser excludes explicitly identified internal review workers while the
+CLI inventory retains them. Callback validation and pre-dispatch readback use
+the same role boundary. See [Interactive session selection](SESSION_SELECTION.md)
+for metadata, compatibility, verification and rollback. Existing READY and
+exact-destination requirements above still apply.
+
 ## Historical community interface reference
 
 # Telegram Session Hub

@@ -1,3 +1,29 @@
+# 0.8.0rc2071 — exclude internal review workers from interactive session targets
+
+- Keep internal review sessions in metadata inventory while excluding explicit
+  guardian markers from the Telegram conversation chooser before its limit.
+- Validate the same selection on callbacks, clear obsolete targets, and check
+  known metadata again before an explicit UUID resume consumes its dispatch
+  claim. Preserve ordinary, agent-created, spawned and legacy conversations.
+- Match UUID identity regardless of letter case; a positive review marker in
+  any known duplicate prevents interactive selection. Retain metadata identity
+  precedence over compound filenames and existing filesystem-time semantics.
+- Skip unrelated non-object metadata and files that disappear during discovery,
+  so the wider pre-dispatch read does not break otherwise valid continuations.
+- Preserve configured discovery roots, bounded metadata reading, existing
+  dispatch authority and GNU Screen behavior. Qualification uses synthetic
+  messages and executors; live Telegram delivery and loaded-client adoption
+  remain separate evidence.
+
+- Reconcile two stale packaged instruction hashes with the already reviewed
+  project-entry and Atlas sources. The integrated Function Extractor reaches
+  its intended STRICT graph-limit result; unchanged integrity guards still
+  reject tampered modules. Skill content and work-law pins are unchanged.
+
+- Reject stale packaged-module and current coordinator-document references
+  before wheel construction. Restore current index pins to accepted document
+  bytes while retaining historical provenance and frozen work-law content.
+
 # 0.8.0rc2070 — preserve scoped continuation and verify evidence identity
 
 - Carry the saved development level and scope through `atlas profile` into

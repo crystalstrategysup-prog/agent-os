@@ -65,6 +65,79 @@ def export_commit(root, commit, source, folder, version):
     return folder / prefix
 
 
+def verify_release_references(source):
+    """Reject stale current package references before a wheel can be built."""
+    source = source.resolve()
+    canonical = source / "docs/COORDINATOR_KNOWLEDGE_INDEX.json"
+    packaged = source / "src/agent_os/resources/docs/COORDINATOR_KNOWLEDGE_INDEX.json"
+    try:
+        raw = canonical.read_bytes()
+        if packaged.read_bytes() != raw:
+            raise ValueError("COORDINATOR_INDEX_MIRROR_MISMATCH")
+        index = json.loads(raw)
+        if (
+            not isinstance(index, dict)
+            or index.get("schema") != "agentos.coordinator-knowledge-index/v1"
+            or not isinstance(index.get("documents"), list)
+            or not index["documents"]
+            or any(not isinstance(document, dict) for document in index["documents"])
+        ):
+            raise ValueError("COORDINATOR_INDEX_INVALID")
+        names = set()
+        identities = set()
+        for document in index["documents"]:
+            name = document.get("path")
+            identity = document.get("id")
+            expected = document.get("sha256")
+            if (
+                not isinstance(name, str)
+                or not name
+                or name in {".", ".."}
+                or "/" in name
+                or '\\' in name
+                or not isinstance(identity, str)
+                or not identity
+                or name in names
+                or identity in identities
+                or not isinstance(expected, str)
+                or not re.fullmatch("[0-9a-f]{64}", expected)
+            ):
+                raise ValueError("COORDINATOR_INDEX_INVALID")
+            names.add(name)
+            identities.add(identity)
+            for folder in (canonical.parent, packaged.parent):
+                path = folder / name
+                if not path.is_file() or path.is_symlink() or digest(path) != expected:
+                    raise ValueError("COORDINATOR_DOCUMENT_PIN_MISMATCH: " + name)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("COORDINATOR_INDEX_UNREADABLE") from exc
+
+    # -I -S exclude ambient paths and installed packages. Import only the
+    # exported verifier and stdlib, without an editable-install fallback.
+    check = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            (
+                "import json, sys; sys.path.insert(0, sys.argv[1]); "
+                "from agent_os.module_registry import verify; "
+                "result = verify(); print(json.dumps(result)); "
+                "sys.exit(0 if result['status'] == 'PASS' else 1)"
+            ),
+            str(source / "src"),
+        ],
+        cwd=source,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if check.returncode:
+        raise ValueError("PACKAGED_MODULE_PIN_MISMATCH: " + check.stdout.strip())
+
+
 def build_wheel(source, output, epoch):
     env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC"}
     run(
@@ -109,6 +182,7 @@ def main():
         clean = export_commit(root, commit, source, Path(name), version)
         run([sys.executable, "-B", str(clean / "tools/sync_atlas.py")], clean)
         run([sys.executable, str(clean / "tools/verify_public.py")], clean)
+        verify_release_references(clean)
         build_wheel(clean, out, pin["source_date_epoch"])
     wheel = out / ("crystal_agent_os-" + version + "-py3-none-any.whl")
     if not digest(wheel) == pin["wheel_sha256"]:

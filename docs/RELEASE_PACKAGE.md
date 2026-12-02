@@ -39,7 +39,10 @@ new version.
 `tools/release_package.py --output NEW_DIRECTORY` produces the exact wheel,
 commit-bound source ZIP, public MANIFEST.json and SHA256SUMS. Before building the
 wheel, it verifies the selected Atlas source inventory and packaged mirrors in
-the clean export; a stale pin or mirror stops packaging. The release publisher
+the clean export. It also runs that export's module registry verifier and checks
+the current coordinator index against both source and packaged documents.
+A stale module/document pin or index mirror stops packaging; these checks never
+rewrite a pin or alter the historical provenance fields. The release publisher
 reconciles an existing or unknown Release/asset result, refuses different bytes
 or duplicate names, and uploads only missing assets without clobbering. This
 route changes no host credentials, client security or production application.

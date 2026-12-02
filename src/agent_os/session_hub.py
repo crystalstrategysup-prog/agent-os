@@ -29,6 +29,7 @@ class CodexSession:
     updated_at: str
     workspace: str | None
     source_file: str
+    is_guardian_review: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -98,33 +99,71 @@ def validate_workspace(
     raise ValueError("workspace_not_allowed")
 
 
+def _session_files(config: dict[str, Any]) -> list[Path]:
+    files: list[tuple[float, Path]] = []
+    for root in session_roots(config):
+        if not root.is_dir():
+            continue
+        for path in root.rglob("*.jsonl"):
+            try:
+                if path.is_file():
+                    files.append((path.stat().st_mtime, path))
+            except FileNotFoundError:
+                continue
+    files.sort(key=lambda item: item[0], reverse=True)
+    return [path for _modified, path in files]
+
+
 def discover_sessions(
-    config: dict[str, Any], limit: int | None = None
+    config: dict[str, Any], limit: int | None = None, *, interactive_only: bool = False
 ) -> list[CodexSession]:
+    """List bounded metadata; interactive menus exclude explicit review workers."""
     maximum = int(
         limit or config.get("telegram_session_hub", {}).get("max_sessions", 20)
     )
-    files: list[Path] = []
-    for root in session_roots(config):
-        if root.is_dir():
-            files.extend(path for path in root.rglob("*.jsonl") if path.is_file())
-    files.sort(key=lambda path: path.stat().st_mtime, reverse=True)
-    result: list[CodexSession] = []
-    seen: set[str] = set()
+    files = _session_files(config)
+    records: dict[str, CodexSession] = {}
+    review_ids: set[str] = set()
     for path in files:
         record = _session_from_file(path)
-        if record and record.session_id not in seen:
-            seen.add(record.session_id)
-            result.append(record)
-        if len(result) >= maximum:
+        if record:
+            key = record.session_id.casefold()
+            records.setdefault(key, record)
+            if record.is_guardian_review:
+                review_ids.add(key)
+        if not interactive_only and len(records) >= maximum:
             break
-    return result
+    # Check all known copies once before limiting an interactive menu. An older
+    # explicit review marker must not be hidden by a newer legacy copy.
+    return [
+        record for key, record in records.items()
+        if not interactive_only or key not in review_ids
+    ][:maximum]
+
+
+def _guardian_review_metadata(payload: dict[str, Any]) -> bool:
+    if payload.get("thread_source") == "guardian_review":
+        return True
+    source = payload.get("source")
+    subagent = source.get("subagent") if isinstance(source, dict) else None
+    return isinstance(subagent, dict) and subagent.get("other") == "guardian"
+
+
+def _is_guardian_review_session(config: dict[str, Any], session_id: str) -> bool:
+    # A previously selected target may be outside the menu's recent-file limit.
+    # Missing legacy metadata preserves the existing explicit-UUID route.
+    for path in _session_files(config):
+        record = _session_from_file(path)
+        if record and record.session_id.casefold() == session_id.casefold() and record.is_guardian_review:
+            return True
+    return False
 
 
 def _session_from_file(path: Path) -> CodexSession | None:
     match = _UUID.search(path.name)
     session_id = match.group("id") if match else None
     workspace: str | None = None
+    is_guardian_review = False
     try:
         with path.open("r", encoding="utf-8", errors="replace") as handle:
             for _ in range(32):
@@ -135,19 +174,26 @@ def _session_from_file(path: Path) -> CodexSession | None:
                     item = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if item.get("type") != "session_meta":
+                if not isinstance(item, dict) or item.get("type") != "session_meta":
                     continue
                 payload = item.get("payload", {})
+                if not isinstance(payload, dict):
+                    continue
                 session_id = str(payload.get("id") or session_id or "")
                 workspace = payload.get("cwd")
+                is_guardian_review = _guardian_review_metadata(payload)
                 break
     except OSError:
         return None
     if not session_id or not _UUID.fullmatch(session_id):
         return None
-    updated = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC).isoformat()
+    try:
+        updated = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC).isoformat()
+    except FileNotFoundError:
+        return None
     return CodexSession(
-        session_id, updated, str(workspace) if workspace else None, str(path)
+        session_id, updated, str(workspace) if workspace else None, str(path),
+        is_guardian_review,
     )
 
 
@@ -240,6 +286,8 @@ class CodexRunner:
     def continue_session(self, session_id: str, prompt: str) -> DispatchResult:
         if not _UUID.fullmatch(session_id):
             raise ValueError("session_id_invalid")
+        if _is_guardian_review_session(self.config, session_id):
+            raise ValueError("session_is_guardian_review")
         from .dispatch_gate import claim
 
         claim(prompt, destination_session=session_id)
