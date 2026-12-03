@@ -306,7 +306,7 @@ def dispatch(state, data, event):
 
 def readback(state, data, at):
     fields(data, ('task_id', 'attempt_id', 'outcome', 'evidence'),
-           ('url', 'packet_sha256', 'user_ref', 'assistant_ref', 'surface_ref'))
+           ('url', 'packet_sha256', 'user_ref', 'assistant_ref', 'surface_ref', 'assistant_ref_namespace'))
     task = lookup(state['tasks'], data['task_id'])
     require(task['phase'] == 'dispatch_unknown' and identifier(data['attempt_id']) == task['attempt_id'], 'attempt_mismatch')
     outcome = enum(data['outcome'], ('unknown', 'absent', 'delivered'))
@@ -327,13 +327,14 @@ def readback(state, data, at):
         require(parent['url'] is not None or 'surface_ref' in data, 'first_readback_requires_surface')
         require(data.get('packet_sha256') == assignment(state, task['task_id'])['packet_sha256'], 'packet_mismatch')
         if execution.strict(state):
-            execution.fresh_turns(state, data.get('url'), data.get('user_ref'), data.get('assistant_ref'))
+            execution.fresh_turns(state, data)
         else:
+            require('assistant_ref_namespace' not in data, 'execution_protocol_required')
             require(identifier(data.get('user_ref')) != identifier(data.get('assistant_ref')), 'two_distinct_turns_required')
         bind_url(state, parent, data.get('url'))
         task['phase'] = 'dispatched'
     else:
-        require(not any(k in data for k in ('packet_sha256', 'user_ref', 'assistant_ref')), 'unexpected_readback_fields')
+        require(not any(k in data for k in ('packet_sha256', 'user_ref', 'assistant_ref', 'assistant_ref_namespace')), 'unexpected_readback_fields')
     if outcome == 'absent':
         require(data.get('surface_ref') == original['surface_ref'], 'absence_wrong_surface')
         if execution.strict(state) or parent['url']:

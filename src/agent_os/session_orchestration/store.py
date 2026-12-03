@@ -1,6 +1,7 @@
 """A bounded crash-consistent event journal; every projection is rebuilt from it."""
 
 import os
+import re
 import secrets
 import stat
 import time
@@ -21,7 +22,7 @@ from . import bootstrap_reference, chief, chief_profile, chief_profile_review, r
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
-from .model import SCHEMA, assignment, ready, supervisor_present
+from .model import SCHEMA, TERMINAL, assignment, ready, supervisor_present
 from .roadmap import roadmap_view
 from .validation import (
     UNKNOWN,
@@ -351,6 +352,12 @@ class RunStore:
                 view.pop('unread_results', None)
                 view.pop('chief_adoption', None)
                 view.pop('roadmap', None)
+                own_items = {t.get('roadmap_item') for t in state['tasks'].values()
+                             if t['parent_id'] == parent and t['phase'] not in TERMINAL}
+                view['parent_blockers'] = {
+                    key: blocker for key, blocker in state.get('roadmap', {}).get('blockers', {}).items()
+                    if key in own_items and blocker['owner'] == parent
+                }
                 if 'lanes' in view:
                     view['lanes'] = {k: v for k, v in view['lanes'].items() if k == parent}
             require(seen <= state['revision'], 'wait_future_revision')
@@ -509,6 +516,13 @@ class RunStore:
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
                      'kind': kind, 'data': data, 'token': secrets.token_hex(16)}
+            if kind in {'readback', 'go_readback'} and data.get('outcome') == 'delivered':
+                # Older journals may contain labels accepted by their original reducer.
+                # A new observation needs an actual user/assistant ref, never a generic UI placeholder.
+                for key in ('user_ref', 'assistant_ref'):
+                    ref = data.get(key)
+                    require(not isinstance(ref, str) or not re.fullmatch(r'fallback-turn-[0-9]+|UNKNOWN', ref, re.I),
+                            'unidentified_turn')
             if kind == 'child_readback' and data.get('outcome') == 'confirmed':
                 provider = data.get('provider_id')
                 require(isinstance(provider, str) and provider.strip().upper() != UNKNOWN, 'child_provider_unconfirmed')

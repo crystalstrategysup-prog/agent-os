@@ -1,5 +1,6 @@
 """Task-scoped preflight, one-shot start authorization and observed worker activity."""
 
+import re
 from datetime import timedelta
 
 from ..safeio import digest, identifier
@@ -56,11 +57,20 @@ def conversation_turns(state, url):
                 yield seen['assistant_ref']
 
 
-def fresh_turns(state, url, user_ref, assistant_ref):
-    """A permanent conversation cannot contain two different sends at the same turn reference."""
-    pair = {identifier(user_ref), identifier(assistant_ref)}
+def fresh_turns(state, data):
+    """Accept a literal provider turn ID or its observed user-bound assistant render key."""
+    user = identifier(data.get('user_ref'))
+    assistant = data.get('assistant_ref')
+    if 'assistant_ref_namespace' in data:
+        require(data['assistant_ref_namespace'] == 'chatgpt.content-search-unit-key', 'unknown_turn_namespace')
+        require(isinstance(assistant, str) and len(assistant) <= 80, 'invalid_assistant_render_key')
+        match = re.fullmatch(r'([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}):(0|[1-9][0-9]*):assistant', assistant)
+        require(match and match[1] == user, 'assistant_render_key_user_mismatch')
+    else:
+        identifier(assistant)
+    pair = {user, assistant}
     require(len(pair) == 2, 'two_distinct_turns_required')
-    require(pair.isdisjoint(conversation_turns(state, url)), 'conversation_turn_reused')
+    require(pair.isdisjoint(conversation_turns(state, data.get('url'))), 'conversation_turn_reused')
 
 
 def go_packet(state, key):
@@ -90,7 +100,7 @@ def go(state, data, event):
 def go_readback(state, data, at):
     require(strict(state), 'execution_protocol_required')
     fields(data, ('task_id', 'attempt_id', 'outcome', 'evidence', 'surface_ref', 'url'),
-           ('go_sha256', 'user_ref', 'assistant_ref'))
+           ('go_sha256', 'user_ref', 'assistant_ref', 'assistant_ref_namespace'))
     task = model.lookup(state['tasks'], data['task_id'])
     require(task['phase'] == 'go_unknown' and identifier(data['attempt_id']) == task['go_attempt_id'],
             'go_attempt_mismatch')
@@ -101,10 +111,10 @@ def go_readback(state, data, at):
     outcome = enum(data['outcome'], ('unknown', 'absent', 'delivered'))
     if outcome == 'delivered':
         require(data.get('go_sha256') == go_packet(state, task['task_id'])['go_sha256'], 'go_mismatch')
-        fresh_turns(state, data['url'], data.get('user_ref'), data.get('assistant_ref'))
+        fresh_turns(state, data)
         task['phase'] = 'go_delivered'
     else:
-        require(not any(k in data for k in ('go_sha256', 'user_ref', 'assistant_ref')), 'unexpected_readback_fields')
+        require(not any(k in data for k in ('go_sha256', 'user_ref', 'assistant_ref', 'assistant_ref_namespace')), 'unexpected_readback_fields')
         if outcome == 'absent':
             task['phase'] = 'ack'
     task['receipts']['go_readback'] = {**data, 'at': at}
