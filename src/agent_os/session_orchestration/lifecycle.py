@@ -38,7 +38,7 @@ from .validation import (
 def plan(state, data, event):
     fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version', 'role_faq_version'))
     if 'active_wait_version' in data:
-        number(data['active_wait_version'], 1, 1)
+        number(data['active_wait_version'], 1, 2)
     wanted = {'chat_pro': number(data['chat_pro'], 0, 3), 'work': number(data['work'], 0, 6)}
     require(sum(wanted.values()) > 0, 'empty_plan')
     lanes = data.get('lanes', [])
@@ -47,7 +47,7 @@ def plan(state, data, event):
     preferred_mode = 'chat_pro' if wanted['chat_pro'] else 'work'
     named = set()
     for lane in lanes:
-        fields(lane, ('parent_id', 'mode'), ('role', 'task', 'requested', 'agreement'))
+        fields(lane, ('parent_id', 'mode'), ('role', 'task', 'requested', 'agreement', 'supervision_policy'))
         require('task' not in lane or isinstance(lane['task'], dict), 'invalid_plan_task')
         key = identifier(lane['parent_id'])
         require(key not in named, 'duplicate_lane')
@@ -56,7 +56,8 @@ def plan(state, data, event):
         if key in state['parents']:
             parent = state['parents'][key]
             require(parent['mode'] == mode and parent['role'] == lane.get('role', parent['role'])
-                    and parent['rotation']['phase'] == 'active' and 'requested' not in lane, 'plan_binding_conflict')
+                    and parent['rotation']['phase'] == 'active' and 'requested' not in lane
+                    and 'supervision_policy' not in lane, 'plan_binding_conflict')
         else:
             default_role = 'supervisor' if mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
             parent = new_parent(state, {k: v for k, v in {**lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
@@ -67,7 +68,7 @@ def plan(state, data, event):
                 task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
             if 'active_wait_version' in data:
                 if 'active_wait_version' in task:
-                    number(task['active_wait_version'], 1, 1)
+                    number(task['active_wait_version'], 1, 2)
                 task['active_wait_version'] = data['active_wait_version']
             # Every assignment has an independent nonce even in one bulk command.
             assign(state, task, {**event, 'token': digest([event['token'], key, task.get('task_id')])})
@@ -192,9 +193,12 @@ def rotate(state, kind, data, event):
                 state['handoffs'][-1]['owner_reassignment'] = state.pop('owner_reassignment')
         else:
             old = state['parents'][subject]
-            new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'], **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
+            incoming = new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'],
+                                          **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
             configure(state, {'parent_id': successor, 'mode': old['mode'], 'url': data.get('url'), 'surface_ref': data.get('surface_ref'),
                               'observed': data.get('observed', {}), 'evidence': evidence}, at)
+            if 'supervision_policy' in old:
+                incoming['supervision_policy'] = dict(old['supervision_policy'])
 
 
 

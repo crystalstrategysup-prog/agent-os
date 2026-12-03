@@ -1,6 +1,7 @@
 """Versioned starter-to-chief delivery and native coordination duty ownership."""
 
 from ..safeio import digest, identifier
+from . import supervision
 from .validation import (
     UNKNOWN,
     capabilities,
@@ -94,6 +95,12 @@ def bootstrap(state, row, data, event):
             'Preserve original uncertain operations and prior write scopes until resolved. Report observed activity.'
         ),
     }
+    if 'supervision_policy' in state:
+        packet.update(supervision=supervision.describe(state),
+                      chat_policy=supervision.delegation(CHAT_POLICY),
+                      work_policy=supervision.delegation(WORK_POLICY))
+        packet['supervision']['startup_notice']['fresh_notice_required'] = True
+        packet['instructions'] += ' ' + supervision.INSTRUCTION
     row.update(phase='send_unknown', attempt_id=event['event_id'], surface_ref=surface, url=url,
                packet={**packet, 'packet_sha256': digest(packet)})
 
@@ -183,10 +190,13 @@ def apply(state, kind, data, event):
                 'chief_helper_already_reserved')
         row['holds'][duty] = {k: evidence_text(data[k]) for k in ('reason', 'evidence', 'next_action')}
     elif kind == 'chief_capabilities':
-        fields(data, ('chief_id', 'url', 'capabilities', 'evidence'), ('mode', 'observed'))
+        fields(data, ('chief_id', 'url', 'capabilities', 'evidence'), ('mode', 'observed', 'supervision_policy'))
         require(row['phase'] == 'ack' and row['url'] == data['url'], 'chief_binding_mismatch')
         observe_chief(row, data, event['at'])
         row['capabilities_evidence'] = evidence_text(data['evidence'])
+        if 'supervision_policy' in data:
+            require(row['chief_id'] == state['chief_id'], 'chief_generation_not_current')
+            state['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state)
     else:
         plan_helper(state, row, data, event)
 

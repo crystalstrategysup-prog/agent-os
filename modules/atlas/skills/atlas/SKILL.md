@@ -21,6 +21,24 @@ in the selected source root, or its exact installed resource; do not infer polic
 loading from a path/hash or a missing private registry. A verified typed function is preferred to repeating
 agent reasoning; its source remains canonical and its proof must be retained.
 
+In every Chat/Work session, keep the Chief/main agent on planning, delegation,
+monitoring, acceptance and communication. Delegate substantive research, edits,
+artifact authoring and execution checks to supported subagents as the required
+default. A native leaf performs its assigned work without a compulsory further
+layer. If native children are unavailable, state the gap and select an available
+authorized worker; do not silently perform substantive work in the main chat.
+This does not add project intake to an ordinary read-only task.
+
+At session start announce that subagents do the work and that updates arrive in
+this chat every actual effective N minutes, with an option to increase it.
+Use 3 minutes for the supervisor's explicitly established Ultrafast tier and
+8 minutes otherwise, or a selected longer interval such as 30 minutes. Announce
+changes, report urgent owner questions and completion promptly, and disclose
+actual delivery limits. Use AgentOS `docs/WORK_COORDINATION.md` for the policy
+and `docs/CHATGPT_SESSIONS_CONTRACT.md` for saved settings and bounded waits.
+Do not change a model/speed, infer a parent's tier from a child, or create a
+background scheduler to apply these source instructions.
+
 
 Continue a project from its objective and actual state. Leave the next agent a
 short, verifiable path to the result: work → owner → change → acceptance.
@@ -107,6 +125,8 @@ existing Atlas project/writer as the source owner; the session ledger records
 execution assignments, not another project matrix. Exact counts include a
 scoped independent supervisor. Use durable checkpoint archives and reconcile
 original uncertain operations before repeating effects or transferring writes.
+The Chief owns integration decisions and assigns substantive integration work
+to the scoped executor. Leaf helpers and reviewers perform their actual work.
 
 ## Detect Atlas before project development
 

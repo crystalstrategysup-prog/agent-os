@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..safeio import digest, identifier, sha
-from . import bootstrap_reference
+from . import bootstrap_reference, supervision
 from .chief import CHAT_POLICY, WORK_POLICY
 from .validation import (
     UNKNOWN,
@@ -101,6 +101,12 @@ def new_generation(state, chief_id, generation, nonce, at, instructions, turnove
                 'Give each useful bounded work immediately with explicit inputs and fork_turns:none. '
                 'Return actual handles and role reports, use each in a concrete Chief decision, and retain '
                 'explicit limitations. Hired parents and their children do not count. Never repeat an UNKNOWN effect.'}
+    if 'supervision_policy' in state:
+        body.update(supervision=supervision.describe(state),
+                    chat_policy=supervision.delegation(CHAT_POLICY),
+                    work_policy=supervision.delegation(WORK_POLICY))
+        body['supervision']['startup_notice']['fresh_notice_required'] = True
+        body['required_action'] += ' ' + supervision.INSTRUCTION
     if turnover is not None:
         body['turnover'] = deepcopy(turnover)
     packet = {**body, 'packet_sha256': digest(body)}
@@ -260,12 +266,15 @@ def adopt(state, data, event):
 
 
 def observe(state, data, event):
-    fields(data, ('generation', 'url', 'capabilities', 'checked_at', 'evidence'))
+    fields(data, ('generation', 'url', 'capabilities', 'checked_at', 'evidence'), ('supervision_policy',))
     item = generation(state, data['generation'])
     require(item['adoption'] is not None and data['url'] == item['url'], 'chief_adoption_required')
     fresh(event['at'], data['checked_at'], item['observation']['checked_at'])
     item['observation'] = {'capabilities': check_capabilities(data['capabilities']),
                             'checked_at': data['checked_at'], 'evidence': evidence_text(data['evidence'])}
+    if 'supervision_policy' in data:
+        current(state, item)
+        state['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state)
 
 
 def limit(state, data, event):

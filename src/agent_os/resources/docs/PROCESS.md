@@ -735,7 +735,11 @@ receipt/review and optional notification are separate. The coordinator still
 reviews the declared result and owns the next assignment; do not infer permission
 for an unassigned step or send a duplicate to a busy/unknown executor.
 
-Delegate bounded independent parts when they can help. Record each returned
+In Chat/Work, the Chief and every session's main agent delegate substantive work
+and retain planning, orchestration, acceptance and communication. Leaf executors
+do the work without a mandatory new delegation layer. Follow
+[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps, the required
+startup notice and supervision cadence. Record each returned
 contribution and observed execution, dependent wait and integration time where
 available; reuse existing timestamps at meaningful boundaries. Distinguish
 implementation, checks, packaging/reporting, coordinator wait and lost access.
@@ -765,6 +769,15 @@ and write scopes into `agentos sessions`; preserve the saved development choice
 or use 1, with a separately scoped independent supervisor at 5 when assigned.
 The operator uses current supported tools; the CLI does not invent a provider
 API, authenticate an ACK or run a background browser daemon.
+
+The Chief and each session's main agent coordinate and accept delegated work;
+subagents perform the substantive tasks, with leaf executors doing the work.
+At session start announce updates in this chat at the actual effective interval:
+3 minutes for explicitly established Ultrafast, otherwise 8 minutes, or a
+selected longer interval such as 30 minutes. Announce interval changes, report
+urgent questions and completion promptly, and disclose actual delivery limits.
+Follow [WORK_COORDINATION](WORK_COORDINATION.md) without creating a scheduler or
+changing a model, effort or speed.
 
 Record requested, UI-observed and runtime-observed settings separately. Keep
 permanent conversation URLs and child identity within its parent and episode.

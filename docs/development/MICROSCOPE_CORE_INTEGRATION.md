@@ -16,6 +16,23 @@ package. Its only functional change is the bounded 17 KiB allowance for the
 existing project-development section. This integration preserves that correction
 and uses **0.8.0rc2079**, without replacing rc2078 or modifying prior releases.
 
+Before publication the owner extended this same release with required
+delegation and periodic supervision. The Chief and the main agent of every
+Chat/Work session plan, delegate, monitor, accept results and communicate;
+subagents perform substantive work and native leaves execute their assignments.
+There is no compulsory recursive chain or silent main-agent execution fallback
+when delegation capability is absent. Expose the gap and select a supported
+authorized worker.
+
+The default supervision and current-chat update interval is **3 minutes** for
+explicitly established Ultrafast and **8 minutes** for every other mode. It can
+be increased, for example to **30 minutes**. At session start announce that
+subagents do the work and that updates arrive in this chat at the actual
+effective interval, which can be increased. Announce a changed interval;
+urgent owner questions and completion are reported promptly. Actual delivery
+limits remain explicit. The change starts no scheduler, changes no model or
+speed, and does not claim provider enforcement or adoption by existing sessions.
+
 ## Connected implementation
 
 1. Promote the existing portable engine into an explicitly owned packaged module.
@@ -29,6 +46,12 @@ and uses **0.8.0rc2079**, without replacing rc2078 or modifying prior releases.
    diagnostic return choice and context-integrity checks.
 5. Document the interfaces, explicit file effects and continued standalone use.
    Frozen Solution integrity and WORK_ENVIRONMENT bytes remain the retained law.
+6. Add the accepted delegation, effective supervision policy and startup notice
+   to the existing session runtime and packets. Preserve historical packet
+   replay and use existing run/parent records without a new journal or proof gate.
+7. Update canonical coordination instructions, default project/Atlas routing and
+   the owner's existing AgentOS Work skill. Verify source and skill delivery
+   separately from observed runtime behavior.
 
 The instrument works on explicitly supplied profiles and existing project
 records. Loading guidance neither collects runtime data nor creates another
@@ -50,13 +73,25 @@ remain outside structural validation.
   ordinary read-only routes and current capsule verification retain their meaning.
 - Source, package, installation and observed use are recorded separately, with
   concrete remaining limitations rather than an unqualified project PASS.
+- Chief/main coordination and native leaf execution remain distinct in packets
+  and ordinary entry instructions, including an honest unavailable-child path.
+- Effective intervals are 180/480 seconds by supervisor tier, accept a bounded
+  longer saved or invocation choice, and preserve absolute wait deadlines.
+  Requested child speed or Ultra reasoning does not select the parent's tier.
+- Startup notices contain the actual interval and current-chat destination;
+  interval changes require disclosure. Delivery remains unverified until
+  observed, with no automatic scheduler or model/speed mutation.
+- Historical packets and retained runs remain readable without changing their
+  saved packet identity. Public documentation, shipped resources and the
+  personal routing skill carry the current scoped policy consistently.
 
 ## Work ownership and verification
 
-The integration coordinator owns the isolated branch, shared documentation,
-release checks and final integration. Runtime implementation, context integration
-and independent acceptance have disjoint file ownership. Each contribution is
-reviewed against the criteria above before the source is published through a PR.
+The Chief owns scope, orchestration and acceptance decisions. A scoped integration
+executor performs source integration, delivery synchronization, release checks
+and packaging. Runtime implementation, documentation and independent acceptance
+have disjoint file ownership. Each contribution is reviewed against the criteria
+above before the source is published through a PR.
 
 Use the existing tests and one isolated installed-package scenario. Add tests
 only for the new boundaries and the identified negative cases. Retain baseline
@@ -71,9 +106,11 @@ Recheck before packaging if simultaneous work materially changes that budget.
 Source is retained by Git publication. Reproducible environments may be released
 after acceptance; required evidence is retained through delivery and readback.
 
-## Source acceptance record
+## Prior Microscope acceptance record
 
-The connected implementation is complete. The native module is version **1.0.0**
+The Microscope increment was accepted before the added delegation scope below;
+these results remain evidence for that increment, not final acceptance of the
+extended release. The native module is version **1.0.0**
 and the distribution is **0.8.0rc2079**. Seven required module resources are
 checked; the canonical engine and standalone delivery are byte-identical.
 Default engineering guidance includes the verified descriptor, and the existing
@@ -95,8 +132,8 @@ conflicting outputs and malformed input, default and explicit method guidance,
 and standalone execution without site-packages. Acceptance passed again against
 the final wheel after the reviewed CLI correction, including the installed
 equals-form global arguments. The unchanged official managed installer also
-passes its isolated install, update, rollback and reactivation fixture with this
-wheel, preserving the user sentinel. That fixture uses a synthetic predecessor;
+passed its isolated install, update, rollback and reactivation fixture with the
+prior Microscope-only wheel, preserving the user sentinel. That fixture uses a synthetic predecessor;
 it does not establish actual host activation or private overlay import.
 Release pinning and the clean
 source export establish the final artifact identity independently of this record.
@@ -104,8 +141,61 @@ source export establish the final artifact identity independently of this record
 Public validation, Atlas and Microscope delivery parity, coordinator document
 pins and the frozen-law guard are required before publication. A stale packaged
 BROWSER_SURFACES mirror is synchronized to the already accepted canonical
-document; this does not introduce a new browser policy. Frozen PROCESS and
-WORK_ENVIRONMENT source bytes remain unchanged.
+document; this does not introduce a new browser policy. Frozen Solution integrity
+and WORK_ENVIRONMENT bytes remain unchanged; mutable PROCESS coordination
+guidance is part of the later owner-approved extension.
+
+## Combined release acceptance
+
+The combined source regression passed **425 tests and 78 subtests** across 32
+selected targets. It includes the prior Microscope scope, session execution and
+recovery, Chief bootstrap and result handling, supervision policy and public CLI,
+contract parity and the frozen-law guard. Independent acceptance retains fixed
+pre-change Chief and Chat/Work packet digests and checks a byte-identical legacy
+init retry. The generated notice carries the effective interval selected from
+the manager's explicit configuration or own observed tier: 180/480 seconds by
+default, or a selected longer interval.
+Requested child speed and Ultra reasoning do not lower another manager's cadence.
+
+The independent wait scenario carries an initial 1800-second target through
+three bounded transport slices. An inherited deadline without its original
+interval remains explicit; it neither becomes a fresh eight-minute notice nor
+moves the original target. An unchanged slice calls only for continuation;
+an overdue check requires progress inspection and a current-chat update.
+Unavailable native children do not qualify a parent-only RESULT.
+
+Delivery synchronization exposed an oversized new Chief policy document that
+made default intake refuse the input. The reviewed text was compacted to 15,609
+characters, preserving the existing 16,000-character reader bound and duties.
+A direct canonical-and-packaged source-reader check now covers this case before
+and after delivery. Frozen laws and their guard remain byte-identical to the
+accepted predecessor; only current mutable document and module pins changed.
+
+The combined candidate wheel passed an independent installed-only scenario in a
+fresh environment, with an unrelated working directory, empty HOME and no
+separately installed skill. Native help/status/module checks, all four global
+home argument forms, exact-byte Microscope roundtrip, default and explicit
+guidance, retained development scope and standalone execution passed. Cold
+session CLI calls also verified startup policy, own-manager tier selection,
+saved and invocation 30-minute intervals, inherited deadlines and refusal of
+shorter intervals. Network and external-process guards remained active. Session
+calls wrote only explicit synthetic coordinator journals. The temporary installed
+environment was removed. Release pinning and a clean committed-source export
+must reproduce that accepted artifact before publication.
+
+Journal compatibility is forward for retained history. A concrete previous
+strict-reader probe rejected a new policy-bearing journal with
+`sessions_invalid_fields` without changing its bytes. Binary rollback therefore
+does not make new policy records readable by an older runtime. The separate
+session journal needs a capable reader; the managed installer's continuation
+and work-coordination checks do not validate that store.
+
+The owner's existing routing skill was separately persisted and its main and
+session-reference content read back through both enabled deliveries. This does
+not prove pickup by already-open sessions. Generated notices and source tests
+do not establish live notification delivery, provider enforcement, fewer model
+resumptions or idle behavior. The CLI remains caller-driven, with no scheduler
+or automatic chat-message transport.
 
 No new profiler or collector is started. Profile structural correctness does not
 verify measurements, research claims or product acceptance. This acceptance does

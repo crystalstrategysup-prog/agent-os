@@ -150,3 +150,12 @@ A native delegation schema without a speed field cannot prove or set child
 speed. Missing runtime metadata remains UNKNOWN. This dedicated operator
 profile does not pass UI-only `ultra` through the generic API planner as an alias
 for `max`, or claim that configuring the UI changes an already running turn.
+
+The delegation duty applies to every Chat/Work main agent: coordinate and accept
+results while supported subagents perform substantive work. A native leaf
+executes its assignment without another mandatory layer. The separate
+[supervision cadence](WORK_COORDINATION.md#supervise-periodically-and-announce-current-chat-updates)
+is 3 minutes for an explicitly established Ultrafast supervisor tier and
+8 minutes otherwise, with longer configured intervals allowed. It neither
+changes these model/effort preferences nor selects a speed. A requested or
+child tier does not establish the supervisor's effective setting.

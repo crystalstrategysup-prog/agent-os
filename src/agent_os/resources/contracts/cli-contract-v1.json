@@ -1071,7 +1071,7 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Create a private protocol-4 run with frozen owner Chief profile and actual loaded source by default. Explicit protocols 2/3 and exact historical init retries retain their original wire. No provider effect."
+      "contract": "Create a private protocol-4 run with frozen owner Chief profile and actual loaded source by default. New intake carries supervision_policy v1: substantive subagent work, coordination and acceptance by the main agent, and a required current-chat startup notice at the effective cadence. Optional saved interval_seconds can increase the manager-specific 180-second Ultrafast or 480-second ordinary default. Historical init retries and packets keep their original wire. Notice delivery remains UNKNOWN; no provider effect or background scheduler."
     },
     {
       "name": "sessions plan",
@@ -1104,7 +1104,7 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Existing parent/configure and current-Chief observation events can save supervision_policy v1 without changing historical packets or model settings. Announce an effective interval change in the current chat; this record does not prove delivery. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
     },
     {
       "name": "sessions project-work",
@@ -1149,7 +1149,7 @@
         "REFUSED"
       ],
       "write_surfaces": [],
-      "contract": "Wait one bounded slice after --after-revision. The ordinary check interval is 180 seconds, or 60 for explicitly selected ultrafast service. Reuse --until for the absolute deadline across slices. Wake for an unread parent result, a changed revision, a ready independent action or the next check. The supervising caller reads the actual expected surface. --parent scopes the manager view. --awaiting identifies an individual action and target."
+      "contract": "Read-only wait of at most 45 seconds after --after-revision. A new cycle defaults to 180 seconds for this manager explicitly configured or observed on Ultrafast, otherwise 480 seconds; reasoning effort and child speed do not select the tier. Saved policy or --interval-seconds can increase the interval up to 86400 seconds. Carry the exact original UTC deadline in --until across slices. cycle_interval_seconds may be unknown on continuation and differs from configured_next_cycle_interval_seconds; do not invent a fresh notice. An unchanged slice_elapsed resumes that deadline without a provider scan or status update. New results, changed revision, ready independent work and earlier actual boundaries wake the caller. --parent scopes the manager view; --awaiting names one action and target. Due checks require actual progress inspection and a current-chat update by the active caller. Delivery remains UNKNOWN; no background scheduler."
     },
     {
       "name": "sessions inbox",

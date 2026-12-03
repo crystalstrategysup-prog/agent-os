@@ -38,6 +38,22 @@ alternatives and returns findings. It does not silently acquire product writes
 or become another global approval barrier. The chief connects accepted results
 to the next work and preserves unaffected execution.
 
+Use [the coordination role boundary](WORK_COORDINATION.md#delegate-substantive-work-by-default)
+in every Chat/Work session, including a session outside a multi-parent run.
+The Chief and each session's main agent plan, delegate, monitor, accept results
+and communicate. Subagents perform substantive research, implementation,
+artifact authoring and execution checks. A leaf executor or reviewer does its
+assigned work without a compulsory further layer. If native delegation is
+unavailable, expose that capability gap and select a supported authorized
+worker; the main agent does not silently take over substantive generation.
+
+At session start announce the actual effective update interval and delivery
+to this chat using [the startup notice](WORK_COORDINATION.md#supervise-periodically-and-announce-current-chat-updates).
+The defaults are 3 minutes for the supervisor's explicitly established Ultrafast
+tier and 8 minutes for all other modes. The owner may increase the interval,
+for example to 30 minutes. State actual delivery limits in that announcement;
+do not imply that the source policy starts background messages.
+
 ## Activate the chief and its native assistants
 
 New runs use protocol 4. Read [CHATGPT_CHIEF](CHATGPT_CHIEF.md), including its
@@ -129,15 +145,26 @@ The outer Starter monitors the Chief, the Chief monitors its managers, and
 each manager or helper monitors its own workers or lower sessions. Inspect
 real progress, check the work against its criteria and assign the next
 permitted action through the direct owner. After a journal read, hold its revision and set the next absolute
-UTC check to the current time plus 180 seconds, or 60 seconds for an explicitly
-observed ultrafast service tier. Reasoning effort is a separate setting. An
-ordinary check set at 12:00 is due at 12:03. If independent work or reasoning
-lasts until 12:04, check the inbox immediately. If it ends before 12:03, use a
+UTC check from the effective supervision policy: 180 seconds for an explicitly
+established Ultrafast service tier, otherwise 480 seconds, or the selected
+longer interval. Reasoning effort is a separate setting. An ordinary default
+check set at 12:00 is due at 12:08. If coordination lasts until 12:09, check
+the inbox immediately. If it ends before 12:08, use a
 bounded `sessions wait --root ROOT --run RUN --until TIME --after-revision N`
 and preserve the target through successive slices. A parent can add
-`--parent P`. New work, an earlier clock boundary or a fresh signal may bring
+`--parent P`; `--interval-seconds 1800` selects a 30-minute invocation interval
+within the contract bounds. New work, an earlier clock boundary or a fresh signal may bring
 the check forward. Re-read after each substantive step. The manager remains
 available to its existing workers without asking the owner to resume.
+Prefer supported passive native wait or push. An unchanged `slice_elapsed`
+continues the same deadline without new provider snapshots or progress prose;
+the short tool slice is not a new periodic review or proof of provider idling.
+
+Send a concise progress update to this chat at the announced cadence while
+the session can actually deliver it; a journal check alone is not a sent update.
+Announce a changed effective interval. An urgent question or completion is
+reported promptly without waiting for that cadence. Keep unobserved delivery
+UNKNOWN and preserve the next action if the active response cannot continue.
 
 Assign available helpers independent actions in parallel and use their returned
 evidence. A helper with observed parent-chat access may contact its assigned

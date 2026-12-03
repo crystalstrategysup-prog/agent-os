@@ -26,9 +26,19 @@ explicit in the release evidence.
 
 A supervisor awaiting an ordinary ACK, review or worker report stays in its
 current response. Exercise this both for the outer coordinator and a manager
-with its own workers. Verify the 180-second ordinary interval and the
-60-second interval for an explicitly observed ultrafast service tier. Include
-a supervisor with ultra reasoning and ordinary service. Schedule a check from
+with its own workers. Verify the 480-second ordinary interval and the
+180-second interval for an explicitly established Ultrafast service tier. Include
+a supervisor with ultra reasoning and ordinary service, unknown speed and a
+child's requested Ultrafast tier that does not change its parent's cadence.
+Exercise a saved 1800-second policy and an invocation override, reject a value
+below the effective default or beyond 86400 seconds, and retain the absolute
+deadline through successive wait slices. An unchanged `slice_elapsed` must not
+cause another provider snapshot, progress message or deadline reset. Prefer a
+supported passive wait/push surface and keep actual main-model resumptions
+and provider idle behavior unverified unless separately observed. A retained
+30-minute `--until` without a repeated interval must keep its original UTC
+deadline and unknown cycle interval, with no new 8-minute announcement inferred
+from the configured next-cycle default. Schedule a check from
 an observed clock, run unrelated
 work past the check, and observe an immediate journal read. Verify that an
 earlier worker return also wakes the supervisor and receives a substantive
@@ -37,6 +47,30 @@ read an actual external ACK, host receipt or native report on its original
 surface and take the resulting action in that same response. In a separate
 controlled restore exercise, record the actual suspended response and resumed
 cursor. Only that exercise intentionally ends the active response.
+
+## Delegation and startup notification boundary
+
+Exercise a Chief, a hired Chat main agent and a hired Work main agent. Each
+assigns substantive research, implementation, authoring and execution checks
+to a scoped subagent and retains planning, orchestration, acceptance and
+communication. Observe a native leaf doing its actual assigned work without
+requiring another child. With native delegation unavailable, retain the exact
+capability gap and route to an available authorized worker; do not substitute
+substantive main-chat generation or invent a launched worker.
+
+At session start observe the announcement in that session's current chat:
+subagents perform the work, progress arrives here at the actual effective
+interval, and the interval can be increased. Check the 3-minute Ultrafast,
+8-minute other-mode and 30-minute configured cases, including exact display of
+an interval containing remaining seconds. A cadence change requires an updated
+notice. Routine updates follow that cadence; urgent owner questions and
+completion arrive promptly. Observe delivery separately from the generated
+notice and journal wait. An unavailable after-turn delivery mechanism is
+disclosed without creating or claiming a background scheduler.
+
+Source tests establish policy selection, packet contents, limits and historical
+replay. They do not establish provider enforcement, a received notification or
+adoption by already running sessions. Keep those live observations separate.
 
 ## Strict first-message profile (protocol 4)
 

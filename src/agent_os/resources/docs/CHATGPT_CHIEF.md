@@ -2,22 +2,26 @@
 
 Role FAQ: `agentos sessions faq --role chief` (direct helpers use `--role helper`).
 
-The selected Main Chat Chief profile requires exactly three **own direct native**
-assistants: `roadmap_coord`, `contract_control`, `evidence_acceptance`. Each uses
-the supported native controls `model="gpt-6.2-astra"`,
-`reasoning_effort="ultra"`, `fork_turns="none"`. These assistants belong directly
-to this Chief's conversation. Hired Chat/Work parents, their children and the
-level-5 supervisory lane are separate participants and budgets. Their presence
-does not satisfy this profile. Keep the exact requested controls and report an
-unavailable or unknown control; do not silently reduce the count or effort.
+The Main Chat Chief requires three **own direct native** assistants:
+`roadmap_coord`, `contract_control`, `evidence_acceptance`, each using supported
+`model="gpt-6.2-astra"`, `reasoning_effort="ultra"`, `fork_turns="none"`.
+Hired parents, their children and level-5 supervision have separate budgets and
+do not satisfy this roster. Report missing controls without reducing the profile.
 
-The Starter creates a protocol-4 run and reads `sessions packet --kind
-chief-bootstrap`. It commits `chief_bootstrap_send`, then sends the returned
-message as the **first user message** in the new Chief conversation. Include the
-owner's complete task and permitted project context in `chief_instructions` at
-init, before this packet is frozen. Use the same packet path for a successor
-after `handoff_offer`. A later corrective message does not qualify the original
-startup. Record actual first-message delivery separately from source adoption.
+Every Chat/Work main agent plans, delegates, accepts and communicates; native
+leaves execute substantive work without compulsory recursion. Apply
+[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and required notices:
+at session start and cadence changes, announce subagent work and this chat's
+actual update interval in the user's language, including the option to increase
+it. Disclose delivery limits; urgent owner questions and completion are prompt.
+No silent main-agent execution fallback or claimed background scheduler is allowed.
+
+At protocol-4 init, freeze the full owner task and permitted context in
+`chief_instructions`. The Starter reads `sessions packet --kind chief-bootstrap`,
+commits `chief_bootstrap_send` and sends its exact **first user message** on the
+new Chief conversation. Use the same route after a successor `handoff_offer`.
+A later correction cannot qualify startup. Record delivery and source adoption
+separately.
 
 On receiving this message the Chief reads its pinned method and source snapshot,
 checks its own actual native controls and roster, and acknowledges this exact
@@ -32,19 +36,16 @@ independent, bounded work. Supply the task, inputs and constraints explicitly:
 * `evidence_acceptance`: independently compare actual artifacts with the declared
   criteria. Return acceptance evidence or a precise reason to return the work.
 
-The Chief owns authoritative decisions and product integration. Record each
-native intent before calling the supported control, and reconcile its original
-operation ID after an uncertain outcome. Bind the actual returned handle to the
-same Chief conversation, generation and role. Requested controls, observed call
-arguments and provider-effective settings are different facts. Preserve UNKNOWN
-when effective settings cannot be inspected. A card or an ACK alone is not a
-returned result and does not establish current activity.
+The Chief owns decisions and assigns integration to a scoped executor. Record
+native intent before the supported call; reconcile uncertainty under its original
+ID. Bind returned handles to the same conversation, generation and role. Separate
+requested controls, observed arguments and provider-effective settings; retain
+UNKNOWN where unobserved. A card or ACK proves neither result nor activity.
 
-Use each returned result in a concrete later roadmap, contract or acceptance
-decision. Record that decision and its effect, or a reasoned rejection/defer
-with an owner and next action. Three unused reports do not qualify adoption.
-Continue independent authorized work while a missing role is being resolved;
-keep the exact three-role obligation explicitly incomplete.
+Use every report in a later roadmap, contract or acceptance decision, or record
+its rejection/deferral, reason, owner and next action. Unused reports do not
+qualify adoption. Continue independent work while a missing role leaves the
+three-role obligation explicitly incomplete.
 
 ## Active Chief result cycle
 
@@ -55,19 +56,18 @@ journal and its saved cursor on every pass. Assign each hired parent its
 bound return route. The parent verifies its own workers' output and uses
 `sessions submit-result` to record one RESULT there. The Chief can then see it from any working directory.
 
-Each supervisor stays in its active response during ordinary waits for
-transport, ACK, GO, review or children. This includes the outer Starter,
-Chief, hired managers and helpers supervising their own workers or lower
-sessions. Check attributable progress, correctness and the next action through
-their direct owner. Set the absolute UTC `next_check_at` to the current time
-plus 180 seconds, or 60 seconds for an explicitly observed ultrafast service
-tier. Ultra reasoning effort alone uses the ordinary interval. An earlier
-result, signal or deadline calls for immediate review. Continue independent
-work, then check the clock immediately before waiting. If the time has passed,
-read the inbox/status immediately. Otherwise use bounded `sessions wait`
-slices with the same deadline. On an interruption or update read the original
-journal. An explicitly arranged recovery checkpoint has its own resume
-procedure. Ordinary waiting needs no new user turn.
+Every supervisor, including the Starter, Chief, hired manager and helper with
+children, stays active during ordinary transport/ACK/GO/review waits. Inspect
+progress, correctness and next actions through the direct owner. Set absolute
+UTC `next_check_at`: 180 seconds for established Ultrafast, otherwise 480, or
+a selected longer interval such as 1800. Ultra reasoning alone uses 480.
+Review earlier signals/results/deadlines promptly. Continue coordination;
+check the clock before waiting and read immediately if due. Otherwise preserve
+the target through bounded `sessions wait` slices; unchanged slices require no
+new scan or progress prose. Read the original journal after an update or
+interruption. An agreed recovery checkpoint keeps its own resume procedure;
+ordinary waiting needs no new user turn. Deliver factual current-chat progress
+at the announced cadence. A journal read alone does not prove delivery.
 
 Handle arrivals in order before choosing affected roadmap work. Check the
 permanent parent URL, task and episode, input version, exact artifact version,
@@ -80,19 +80,14 @@ Re-read after handling each batch so an arrival during review is seen on
 the next pass. An empty pending list leaves open reviews, deliveries, blockers
 and running work in their respective journal states.
 
-Distribute concurrent actions among available helpers. For example,
-`evidence_acceptance` starts independent review of A, `roadmap_coord` arranges
-B for A's released parent and `contract_control` investigates a second return's
-missing input. Reuse those assistants for the next useful assignments. Each
-can perform substantive work within its scope. A helper with confirmed access
-to the selected parent chat may deliver a Chief-authorized packet there using
-the original recorded intent and supported controls. Partition the recipients
-so only one sender owns an attempt. When six chats need contact, two per helper
-is one possible allocation. Without a delivery control, the helper prepares the
-exact packet and checks the evidence it can see. The Chief then owns the send.
-Return the actual recipient, permanent conversation, delivery readback and first
-observed activity. Assign the independent check to someone other than the
-author of the technical result.
+Reuse helpers concurrently: `evidence_acceptance` reviews A, `roadmap_coord`
+prepares B for its released parent, and `contract_control` checks missing inputs.
+They perform substantive work within scope. With confirmed parent-chat controls,
+a helper may deliver the Chief-authorized packet under its original intent.
+Assign one sender per recipient/attempt. Otherwise return the exact packet and
+available evidence to the Chief as send owner. Record the actual recipient,
+permanent conversation, delivery readback and first activity; keep the independent
+reviewer separate from the technical author.
 
 Start B on the same parent with its own exact task and episode, source ACK,
 GO and observed first action while review of A is still under way. Keep A's
@@ -181,7 +176,7 @@ authenticate provider claims or perform the external native/browser call.
 | `chief_bootstrap_send` | `generation`, selected `surface_ref`, `sender_ref`, `mode:chat_pro`, observed `model:6 Pro`, `user_message_count:0`, fresh `checked_at`, `evidence`, optional already permanent `url`. For a successor, optional `handoff_locator` contains `journal_host`, `journal_root`, `archive_host`, `archive_root` and optional `source_runtime`. Supply `coordinator_runtime` and `coordinator_wheel_sha256` together when identifying a separate coordinator build. The locator is required on a new oversized successor send. The inline intent returns the full `packet`, exact `message` and one original attempt. A reference-mode receipt binds the bounded `message`, `message_sha256` and `packet_sha256` to its original attempt. The recorded reference is available from that attempt on reopen. |
 | `chief_bootstrap_readback` | Original `generation`, `attempt_id`, `surface_ref`, `outcome`, `checked_at`, `evidence`. Delivered adds the permanent `url`, exact `packet_sha256`, distinct actual `user_ref` and `assistant_ref`, `user_message_index:0` and actual `accepted_at`. Reference-mode delivery also includes the exact first `message_sha256`. Unknown or absent must retain the original URL, including an unbound URL. |
 | `chief_adopt` | Exact packet `identity`, `generation`, `url`, `packet_sha256`, `profile_sha256`, `source_sha256`, first reply `assistant_ref`, `checked_at`, `evidence`. `source_readback` contains actual `implementation_sha256`, `policy_sha256`, `checked_at`, `evidence`. For a reference-mode successor, `handoff_readback` contains `packet_sha256`, `full_message_sha256`, `full_read_sha256`, `checkpoint_sha256`, `archive_sha256`, fresh `checked_at` and primary read `evidence`. `capabilities` names `native_children`, `model`, `reasoning_effort`, `fork_turns`, each supported, unavailable or UNKNOWN. |
-| `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. |
+| `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. Optional `supervision_policy` updates the current Chief's effective cadence; announce a changed interval while retaining historical packet bytes. |
 | `chief_helper_intent` | `generation`, exact `role`, supported `action` and concrete `instruction`. Returns native `arguments`. `spawn_agent` includes the exact model, reasoning effort and empty fork. Reuse calls target the existing actual handle. Optional `review_task` binds an acceptance work episode to the current hired RESULT digest. |
 | `chief_helper_readback` | Original generation/role/operation/URL, outcome, `checked_at`, `evidence`. Confirmed adds actual `provider_id`, `native_path:/root/ROLE`, `parent_path:/root`, distinct `invocation_ref`, observed `activity`. A confirmed spawn includes exact `accepted_controls`; unobserved `provider_effective` stays UNKNOWN. |
 | `chief_helper_observe` | Same actual role, URL, provider/path/parent binding plus `activity`, fresh `checked_at` and `evidence`; an older idle observation cannot overwrite a newer running one. |

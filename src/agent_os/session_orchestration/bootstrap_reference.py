@@ -3,6 +3,7 @@
 from pathlib import PurePosixPath
 
 from ..safeio import identifier, sha
+from . import supervision
 from .validation import evidence_text, fields, hex_digest, require, string
 
 # Engineering budget for native text, not a statement about a provider limit.
@@ -29,7 +30,7 @@ def reference(packet, locator, attempt_id, full_bytes):
     archive = next((row for row in turnover['archives'].values()
                     if row['checkpoint_sha256'] == checkpoint['sha256']), None)
     require(archive is not None, 'bootstrap_reference_archive_missing')
-    return {
+    result = {
         'schema': 'agentos.chief-bootstrap-ref/v1',
         'first_user_message': True,
         'identity': packet['identity'],
@@ -73,6 +74,18 @@ def reference(packet, locator, attempt_id, full_bytes):
             'outstanding effects. Take up planning only after the current writer commits the handoff.'
         )
     }
+    if 'supervision' in packet:
+        result['supervision'] = packet['supervision']
+        legacy_wait = (
+            'When ordinary work waits on a helper, parent or '
+            'external receipt, stay in the current response. First do independent work; otherwise set an '
+            'absolute UTC next check 180 seconds from now, or 60 seconds only for explicitly selected ultrafast service. '
+            'Ultra reasoning alone uses 180 seconds. Wake earlier for new results or real deadlines. Use short waits '
+            'toward that same check. On wake inspect '
+            'the actual external receipt or worker and the current journal. Apply this to every manager. '
+        )
+        result['required_action'] = result['required_action'].replace(legacy_wait, supervision.INSTRUCTION + ' ')
+    return result
 
 
 def check_handoff_readback(proof, attempt, full_bytes):

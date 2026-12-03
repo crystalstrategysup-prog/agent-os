@@ -10,7 +10,7 @@ def instant(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def test_default_clock_is_180_and_only_observed_ultrafast_lowers_it_to_60(run):
+def test_default_clock_is_480_and_only_observed_or_explicit_ultrafast_lowers_it_to_180(run):
     chief, _ = run
     chief.emit("parent", parent_id="time-probe", mode="work", role="worker")
     ordinary = chief.store.wait(after_revision=0)
@@ -26,8 +26,8 @@ def test_default_clock_is_180_and_only_observed_ultrafast_lowers_it_to_60(run):
                evidence="Read explicit Ultrafast service on the fixture surface")
     observed = chief.store.wait(after_revision=0, parent="time-probe")
     explicit = chief.store.wait(after_revision=0, ultrafast=True)
-    for view, seconds in ((ordinary, 180), (unobserved, 180), (ultra_reasoning, 180),
-                          (observed, 60), (explicit, 60)):
+    for view, seconds in ((ordinary, 480), (unobserved, 480), (ultra_reasoning, 480),
+                          (observed, 180), (explicit, 180)):
         assert view["wait"]["interval_seconds"] == seconds
         assert instant(view["wait"]["next_check_at"]) == chief.now + timedelta(seconds=seconds)
 
@@ -35,7 +35,7 @@ def test_default_clock_is_180_and_only_observed_ultrafast_lowers_it_to_60(run):
     chief.now += timedelta(seconds=37)
     resumed = chief.store.wait(original_check, 0, parent="time-probe")
     assert resumed["wait"]["next_check_at"] == original_check
-    chief.now += timedelta(seconds=25)
+    chief.now += timedelta(seconds=145)
     current = chief.store.status()["revision"]
     with patch("agent_os.session_orchestration.store.time.sleep", side_effect=AssertionError("Already overdue")):
         late = chief.store.wait(original_check, current, parent="time-probe")

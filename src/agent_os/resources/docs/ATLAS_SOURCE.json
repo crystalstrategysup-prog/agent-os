@@ -449,9 +449,9 @@
       "source_sha256": "e1eb1c798d3a858909ccf30823aaad5829db6857aae2e8da6859b8663df35e18"
     },
     {
-      "bytes": 22577,
+      "bytes": 23955,
       "path": "skills/atlas/SKILL.md",
-      "sha256": "21ce08219b3a8eca6cbdc27fe5e7112eb12da6febd6b27de1ed8dde53c7efa7a",
+      "sha256": "26c59b1110a296378d876e39545b9e56b0be7d0c7cec8172eff4240e68cd827c",
       "source_bytes": 14379,
       "source_sha256": "c5c841e5cdfbd55edad3835840e9c5ce4e36f0cf733855896813040983ca18cf"
     },
@@ -589,9 +589,9 @@
       "source_sha256": "845c1c6ab2d33d4bef866a91dd17e13f1d34f2aed454b3792c03278a558e1b31"
     },
     {
-      "bytes": 14373,
+      "bytes": 15717,
       "path": "skills/atlas/references/workflow.md",
-      "sha256": "34b83e70ba6c44d14d306b140a9032d41e71ceac0cbc1a400e50e0569e842b9f",
+      "sha256": "f74989382a6ec95fc33aa80ffb6301abe8cc31aed65b4ec17cf58600fec00fba",
       "source_bytes": 15495,
       "source_sha256": "302b4d770a8ea305b62cafbf39a2254a8452e1a7bfb78a93e2d253ee05b4902a"
     },
@@ -1086,7 +1086,7 @@
   },
   "schema": "agent-os.atlas-source/v1",
   "selected_file_count": 74,
-  "selected_tree_sha256": "5e2be42b67d6b032135cb6da6b066d5af7781f75e812c8854082d9b49d7370bc",
+  "selected_tree_sha256": "48dc5806e029cc905b2a550132d377d199a1366d5d8dceaa30d9c6a75bbfb824",
   "session_orchestration_increment": {
     "base_commit": "7687578fa72551782f4eee35483966cd7ad3f0de",
     "changed_files": [
@@ -1143,6 +1143,19 @@
     "scope": "Terminal receipt cleanup only, strict current authority/source/head/toolchain/operation checks; no install or target adoption. Original origin fields and prior wheel/Library checkpoint retained."
   },
   "source_tree_sha256": "15b36a79f1133be8cb790d61f0dff6562262196b0eb8c3ea15c41a9700dd6bab",
+  "subagent_supervision_increment": {
+    "base_commit": "b70418e305430f74429a37258be165ae7d062327",
+    "changed_files": [
+      "skills/atlas/SKILL.md",
+      "skills/atlas/references/workflow.md"
+    ],
+    "historical_source_pins": "PRESERVED",
+    "previous_selected_tree_sha256": "5e2be42b67d6b032135cb6da6b066d5af7781f75e812c8854082d9b49d7370bc",
+    "runtime_behavior": "PROVIDER_EXECUTION_AND_NOTIFICATION_DELIVERY_REQUIRE_SEPARATE_OBSERVATION",
+    "scope": "Route Chief and main Chat/Work agents to substantive leaf delegation, manager-specific supervision cadence and truthful current-chat startup notices.",
+    "selected_tree_sha256": "48dc5806e029cc905b2a550132d377d199a1366d5d8dceaa30d9c6a75bbfb824",
+    "version": "0.8.0rc2079"
+  },
   "translation_provenance_sha256": "3acde774c32c8ca858a0050bb103429d56b1946d4922ec8daf1faca5afdd7216",
   "translation_scope": "Reviewed English human prose and rebound synthetic evidence; stable API and behavior retained",
   "tree_hash_contract": "SHA-256 of UTF-8 JSON path-to-{bytes,sha256}; sorted keys; compact separators",

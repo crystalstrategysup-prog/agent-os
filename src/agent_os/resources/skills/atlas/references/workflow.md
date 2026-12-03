@@ -55,9 +55,16 @@ results; do not require all audit findings to be fixed before independent work.
 | Writer for a specific resource | Serialize prepared changes to a shared file/matrix, publish its new facts before waiting, check the previous revision, and preserve history. |
 | Reviewer accepting the result | Check criteria in the required scope and bind the decision to the exact basis. |
 
-One agent may perform multiple roles when the criteria permit. Require independent
-acceptance where a criterion or project process calls for it. Do not appoint a
-permanent separate documenter solely for Atlas.
+In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
+accepts returned results and communicates. Delegate substantive research,
+implementation, authoring, integration execution and execution checks to
+supported subagents. A leaf executor or reviewer performs its assigned work
+without a mandatory additional layer and may combine execution roles when the
+criteria permit. If native children are unavailable, expose the capability gap
+and select an available authorized worker instead of a silent main-chat
+substantive fallback. Require independent acceptance where the criterion or
+project process calls for it. Do not appoint a permanent separate documenter
+solely for Atlas.
 
 Assigning work does not grant rights to another actor's resource. Preserve one
 writer for a shared file and an explicit handoff. Give parallel implementers
@@ -81,6 +88,18 @@ checkpoint, without a new event, release or broad check. Workers return deltas
 through their existing authorized route; they do not become shared-matrix writers.
 If the source was already committed by the established project method, `finish`
 publishes it once. Do not run an extra finish after a completed checkpoint.
+
+At session start announce subagent execution and progress updates in this chat
+at the actual effective interval: 3 minutes for an explicitly established
+Ultrafast supervisor tier, 8 minutes otherwise, or a selected longer interval
+such as 30 minutes. Explain that it can be increased and announce changes.
+Use that interval for mandatory progress checks and routine updates, preserving
+one absolute next-check time through bounded wait slices. Inspect early returns
+promptly; urgent owner questions and completion do not wait for the routine
+cadence. Use the actual delivery capability and disclose a limit beyond the
+active response. No model/speed change or background scheduler follows from
+this method. Read AgentOS `docs/WORK_COORDINATION.md` and the existing sessions
+contract for exact policy fields; a child's tier does not identify its parent.
 
 Keep dispatch, receipt and confirmed execution distinct. A queued or uncertain
 dispatch is not activity evidence; record its actual outcome and reconcile the

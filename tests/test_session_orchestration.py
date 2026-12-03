@@ -108,7 +108,7 @@ class Coordination(unittest.TestCase):
                     original['expected_revision'] = event['revision'] - 1
                     original['data'] = {k: v for k, v in event['data'].items() if k != 'active_wait_version'}
                     originals.append(original)
-                    self.assertEqual(event['data']['active_wait_version'], 1)
+                    self.assertEqual(event['data']['active_wait_version'], 2)
                     if not current_format:
                         event['data'] = original['data']
                 journal['sha256'] = digest([journal['schema'], journal['run_id'], journal['events']])

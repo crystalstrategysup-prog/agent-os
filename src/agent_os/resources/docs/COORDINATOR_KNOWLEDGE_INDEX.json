@@ -10,13 +10,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "ae68bd28e9adaf0c9be4d0c02d29cc7e5f304ecbf1aec687ca114e61c76371a6",
+      "sha256": "9d2cd32411289c391e9110a6f254d94e5a6e312523b783ff518c20c787b38415",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "c719399f9e3f605ee953c24b122a9fa269d36a09bc50be670938e33cb6acf6d9",
+      "sha256": "dddc8fefd3d4ce2f78b4aecaff4f3c133427077e5a756627bd5d9a83e8d117a5",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -52,7 +52,7 @@
     {
       "id": "model_selection",
       "path": "MODEL_SELECTION.md",
-      "sha256": "ed030484cee2bdf34a628f1ede3bc92ad94a33d8225a6918ce21b7dd67e66e49",
+      "sha256": "3c41128affb768fa452d9dac2f8f07afd6214d7a5cb586a51afb76cd4da33131",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,19 +100,19 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "5187090da7151efc793abca290b23822292c38a5a1689fb749eb9fde825cca1e",
+      "sha256": "3f67c8b75c4425db41a5c4446f50353171cbc05ab359068fed051153eed6505a",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "77e7c5458774ecd2f19f8faf10e084ad6d4a813247d8f5bbf4f0791372eec793",
+      "sha256": "50283d252783a6fe74993fbb0cc3040ead552e7d79e46d883c804f77ec12c846",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_orchestration_acceptance",
       "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
-      "sha256": "5230a5fcf35609e54f5a5a47cb1d1980df77358c5005c7ed4438be542c909e94",
+      "sha256": "5b6e997153f4ab309c1c73f91796130a7ddf419dbec3e30dd69fcf5820c69250",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,13 +124,13 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "8d8d8b08c50cea6a34488ad49fc59efe11b75a8057b4c245bb946c0517b58cdb",
+      "sha256": "a9d99f332152b032d70b42a52dbdc5bd9cbd3e23641eba4d83730b77a44ce377",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "session_role_faq",
       "path": "SESSION_ROLE_FAQ.md",
-      "sha256": "886afefca2eca88e0adc18f081845b9a8c027a82bc20db8ff41f0e24fad69b15",
+      "sha256": "96994cbb25439e2b429a0e80d61824cd2997e142e473e8f3ea87bd74c2fe72cd",
       "status": "SOURCE_CONTRACT"
     },
     {

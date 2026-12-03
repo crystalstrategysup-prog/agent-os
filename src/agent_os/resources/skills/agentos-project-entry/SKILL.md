@@ -12,6 +12,27 @@ loss. Agents may not change or weaken these texts or their pinned checks without
 an explicit owner decision about the revision. Keep current project facts in
 their existing records. Read/ACK is separate from observed application.
 
+In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
+accepts returned results and communicates. Delegate substantive research,
+calculations, coding, document/artifact authoring and execution checks to
+supported subagents as the required default. Native leaf executors and reviewers
+do their assigned work without a compulsory additional layer. If native-child
+capability is absent, expose the gap and select an available authorized worker;
+do not silently generate the substantive result in the main chat. Read-only
+tasks retain their existing path without project intake or a new journal.
+
+At session start announce in the user's chat language, for example:
+«Работу выполняют субагенты. Я координирую задачи и
+буду присылать сюда обновления каждые N минут. Интервал можно увеличить».
+Use the actual effective interval: 3 minutes for explicitly established
+Ultrafast of this supervisor, 8 minutes for all other modes, or a selected
+longer interval such as 30 minutes. State remaining seconds when applicable,
+announce interval changes, send factual progress at routine due cycles without
+repeating the unchanged introduction, and report urgent owner questions and completion
+promptly. Disclose actual current-chat delivery limits, including inability to
+send after the active turn ends. A journal wait is not a delivered update;
+this policy creates no background scheduler or model/speed change.
+
 Before creating substantial workspace data, load **Workspace hygiene** with
 `agentos workflow guidance --method workspace-hygiene`, or its marked section in
 current PROCESS. Use `resources/docs/WORKSPACE_HYGIENE.md` for the exact contract.
@@ -58,9 +79,11 @@ first packet. The successor creates its own direct team on its own conversation.
 Each supervisor, from the outer Starter to a helper managing its own native
 children or lower sessions, stays active through ordinary waits. Check actual
 progress, correctness and next actions through the direct owner. Set an absolute
-UTC check 180 seconds ahead, or 60 seconds on an explicitly observed ultrafast
-service tier. Ultra reasoning alone uses 180 seconds. Check early arrivals and
-nearer deadlines promptly, perform independent work, then read the clock again. Use short `sessions wait` slices
+UTC check at the effective interval: 180 seconds for explicitly established
+Ultrafast, otherwise 480 seconds, or the selected longer value. Ultra reasoning
+alone and a child's speed do not establish the supervisor's tier. Check early
+arrivals and nearer deadlines promptly, continue independent coordination,
+then read the clock again. Use short `sessions wait` slices
 with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Report progress in about three minutes, keeping uncertain effects protected while separate work proceeds. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
 
 When the selected run supports the result cursor, read `sessions inbox` at
@@ -84,8 +107,9 @@ and explicit v2-to-v3 upgrade. New strict first-message/profile runs use protoco
 message. A completed run
 does not establish an accepted product goal or an active background schedule.
 
-Answer questions, searches, read-only audits, and API discovery directly under
-existing read access, including from an unregistered directory. None requires
+Questions, searches, read-only audits and API discovery retain the direct read
+path under existing access, including from an unregistered directory. Delegate
+substantive investigation according to the role boundary above. None requires
 init, intake, observation, an answers file, a profile interview, or closeout.
 
 On new entry and same-scope resume, read the actual body from the effect-free

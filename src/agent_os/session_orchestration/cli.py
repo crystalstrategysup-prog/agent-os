@@ -57,6 +57,8 @@ def main(argv=None):
         if cmd == 'wait':
             p.add_argument('--until', help='Earlier absolute UTC deadline or the next_check_at from the previous slice')
             p.add_argument('--ultrafast', action='store_true', help='Supervisor is explicitly operating on the ultrafast service tier')
+            p.add_argument('--interval-seconds', type=int,
+                           help='Explicit longer check/update interval for this call (up to 86400 seconds); not saved')
             p.add_argument('--after-revision', type=int, required=True, help='Already inspected journal revision')
             p.add_argument('--awaiting', action='append', default=[], metavar='ACTION:ID',
                            help='One specific ready step already awaiting an observed external input; repeatable')
@@ -89,7 +91,8 @@ def main(argv=None):
             elif args.action == 'submit-result':
                 result = store.submit_result(read_command(args.input))
             elif args.action == 'wait':
-                result = store.wait(args.until, args.after_revision, args.parent, args.awaiting, ultrafast=args.ultrafast)
+                result = store.wait(args.until, args.after_revision, args.parent, args.awaiting,
+                                    ultrafast=args.ultrafast, interval_seconds=args.interval_seconds)
             elif args.action == 'next':
                 result = store.next(args.parent)
             elif args.action in ('init', 'apply', 'plan', 'roadmap'):

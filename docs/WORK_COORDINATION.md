@@ -43,6 +43,64 @@ Preserve provider identity, requested versus observed settings, parent-qualified
 child IDs and one writer. Default unselected development is 1; an independently
 scoped supervisor can use 5. Explicit counts include that supervisor.
 
+### Delegate substantive work by default
+
+The Chief and the main agent of every Chat or Work session are coordinators.
+They read the task context, plan and assign work, inspect actual progress,
+decide acceptance from returned evidence and communicate with the owner.
+Delegate substantive research, calculations, implementation, document drafting,
+artifact production and execution checks to supported subagents. This is the
+required default even for a single Chat or Work session. Assign source edits,
+integration execution and verification to their respective scoped workers;
+the main agent retains the integration and acceptance decisions.
+
+A native leaf executor or reviewer performs its assigned substantive work and
+returns the result to its own parent. A direct Chief helper may be such a leaf.
+Leaf work does not require another delegation layer. If a helper supervises
+children, it applies the same direct-owner coordination duty to those children.
+Missing native-child capability is an explicit gap: select an available,
+authorized worker route or retain an owned blocker. Do not silently replace
+delegation with substantive generation by the main agent. These source rules
+create neither a provider capability nor new authority.
+
+### Supervise periodically and announce current-chat updates
+
+While supervising work, check the actual workers and relevant receipts at a
+mandatory regular cadence. The default is **3 minutes (180 seconds)** for an
+explicitly established Ultrafast service tier of that supervisor and **8 minutes
+(480 seconds)** for every other mode, including unknown speed. Ultra reasoning
+effort, a requested model or a child's speed does not establish the supervisor's
+service tier. Use the effective recorded policy and observed controls; do not
+change a model, effort or speed to select an interval.
+
+The interval may be increased, for example to **30 minutes (1800 seconds)**.
+At session start the Chief/main agent announces the actual effective interval
+and that updates arrive in **this chat**, before the launcher must infer the
+notification pattern. Use the user's chat language. For example: «Работу выполняют субагенты. Я координирую
+задачи и буду присылать сюда обновления каждые N минут. Интервал можно увеличить».
+Replace N with the actual interval; use minutes and seconds when needed rather
+than rounding. Announce an effective interval change in the same chat.
+Ordinary due cycles send factual progress, not the unchanged opening notice.
+Urgent decisions, blockers requiring the owner and completion are reported
+when they occur, independently of the routine cadence.
+
+Use the existing run policy and [session wait contract](CHATGPT_SESSIONS_CONTRACT.md#chief-activation).
+Keep one absolute next-check time through bounded wait slices and inspect an
+earlier result or signal promptly. Prefer passive native wait or push delivery
+when the actual surface supports it. An unchanged `slice_elapsed` resumes the
+same deadline without fresh provider snapshots, progress prose or a new review.
+An inherited deadline retains its original cycle. If the cycle's interval is
+unknown, do not infer it from time remaining or announce the configured
+next-cycle default as its cadence.
+Local polling inside one CLI call is not main-chat polling; longer intervals
+alone do not demonstrate fewer model resumptions or provider idle behavior.
+A read-only wait is not notification delivery.
+Deliver progress through the actual current-chat capability and retain actual
+delivery evidence separately. If the session cannot deliver after its active
+turn ends, state that limit in the opening notice and retain an owned resume
+step; do not promise unattended messages. Loading this policy starts no timer
+or background scheduler, and source text does not establish live adoption.
+
 ## Terms and ownership
 
 - **Agent / role**: the responsibility, decision rights and acceptance duty.
@@ -73,8 +131,9 @@ against a former writer. The display name does not authenticate an actor.
    separately. Detect dependency cycles and explicitly track integration work.
 4. **Distribute independent parts rationally.** Assign bounded work to separate
    supported working sessions with explicit non-conflicting write/effect sets.
-   A session may use subagents only within current instructions, permissions,
-   available capability and budget. Keep reviewers separate from authors where
+   Chat/Work main agents delegate substantive work within current instructions,
+   permissions, available capability and budget; leaf executors do the work.
+   Keep reviewers separate from authors where
    independent review is required. No replacement writer for unknown outcomes.
 5. **Notify on partial and final results.** Each session supplies work/session
    identity, result kind, exact source/task/revision, indexed handoff ref,
