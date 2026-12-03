@@ -76,6 +76,7 @@
     {
       "effect": "plan_or_preserving_merge",
       "name": "integrate codex",
+      "skill_selection_contract": "Repeat --skill NAME for exact shipped skills plus the managed AGENTS block. Default remains all shipped skills; --agents-only is mutually exclusive. Unknown names, paths and patterns refuse. Unselected skill paths are untouched; previous ownership hashes are retained without fresh verification. Selected symlink, ownership, locked precondition, receipt and recovery boundaries remain enforced; explicit recovery cannot expand to unselected skills.",
       "status_values": [
         "PLANNED",
         "INSTALLED_MANUAL_WORKFLOW",
@@ -367,15 +368,17 @@
         "--development-level",
         "--development-scope"
       ],
-      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 3/task. On route, valid only for a project change. No settings store or authority grant.",
+      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant.",
       "methods": [
         "project-development",
         "causal-debugging",
         "solution-integrity",
         "project-diagnostics",
-        "workspace-hygiene"
+        "workspace-hygiene",
+        "crystal-microscope",
+        "chatgpt-orchestration"
       ],
-      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability."
+      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
     },
     {
       "effect": "read_only",
@@ -389,7 +392,7 @@
         "--development-level",
         "--development-scope"
       ],
-      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 3/task. On route, valid only for a project change. No settings store or authority grant."
+      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant."
     },
     {
       "effect": "read_only",
@@ -971,14 +974,331 @@
       "input": "--input PATH|-; bounded private agentos.resource-observation-request/v1 descriptor, schema schemas/project-resource-observation-request-v1.schema.json",
       "output": "agentos.resource-observation-plan/v1; explicit metadata only, no private path mapping or resource contents",
       "capability_contract": "No owner-home discovery, task mutation, registration, reservation, lease release, deletion, READY or authority. HOLD/RETAINED/CANDIDATE_FOR_QUALIFICATION are observational dispositions, not delete permission. Arithmetic FITS_REPORTED_VALUES is not admission. Native hooks stay disabled."
+    },
+    {
+      "name": "qa init",
+      "effect": "local_project_write",
+      "write_surfaces": [
+        "explicit new project adapter directory"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa doctor",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa plan",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "explicit run plan; --preview is read-only"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa run",
+      "effect": "explicit_adapter_execution",
+      "write_surfaces": [
+        "explicit run and authorized adapter effects"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa worker",
+      "effect": "explicit_adapter_execution",
+      "write_surfaces": [
+        "explicit worker run and authorized adapter effects"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa collect",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "exact selected run receipt/evidence merge"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa gate",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa observe",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa report",
+      "effect": "local_run_write",
+      "write_surfaces": [
+        "selected run JSON/HTML/Allure"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa approach",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa resource status",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "qa resource register",
+      "effect": "local_resource_metadata",
+      "write_surfaces": [
+        "explicit resource store"
+      ],
+      "contract": "QA_STAND.md; explicit project scope, no deployment authority; preserve UNKNOWN and full required matrix"
+    },
+    {
+      "name": "sessions init",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Create a private protocol-4 run with frozen owner Chief profile and actual loaded source by default. Explicit protocols 2/3 and exact historical init retries retain their original wire. No provider effect."
+    },
+    {
+      "name": "sessions plan",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+    },
+    {
+      "name": "sessions roadmap",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Append bounded steps from the owning project plan: observable criteria, dependencies, capabilities and source inputs. Typed revision-checked private journal; no provider effects."
+    },
+    {
+      "name": "sessions apply",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+    },
+    {
+      "name": "sessions project-work",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "List the existing runs for a project with optional scope search, delegation, current Chief URL and timestamped evidence, while keeping declared phase separate. Optional project_id at intake or project_bind records the mapping in the existing run."
+    },
+    {
+      "name": "sessions status",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions poll",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions next",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read the current ready frontier and one-step lookahead, optionally for --parent. Suggestions reserve nothing; commit each action with the current revision before any supported external effect."
+    },
+    {
+      "name": "sessions wait",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Wait one bounded slice after --after-revision. The ordinary check interval is 180 seconds, or 60 for explicitly selected ultrafast service. Reuse --until for the absolute deadline across slices. Wake for an unread parent result, a changed revision, a ready independent action or the next check. The supervising caller reads the actual expected surface. --parent scopes the manager view. --awaiting identifies an individual action and target."
+    },
+    {
+      "name": "sessions inbox",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read the canonical parent RESULT rows after the durable Chief handling cursor and the recorded decisions and outstanding obligations."
+    },
+    {
+      "name": "sessions reassign-chief",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Record one owner-directed reassignment for a named successor and fence the former journal writer. An observed active incumbent needs a specific owner disposition. The supervising Chief completes the existing source adoption and handoff."
+    },
+    {
+      "name": "sessions submit-feedback",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Publish an immutable private fallback report bound to its reporting parent or direct Chief helper. The same inbox cursor records handling and keeps open issues visible separately."
+    },
+    {
+      "name": "sessions faq",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read common guidance and the selected Chief, helper, parent, or native role section without opening a run."
+    },
+    {
+      "name": "sessions submit-result",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Publish one bound aggregate RESULT from its assigned parent with the original identity and URL. The Chief independently handles acceptance, review and subsequent dispatch."
+    },
+    {
+      "name": "sessions history",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read exact root/run state; preserve original identities, timestamps and unresolved operation IDs."
+    },
+    {
+      "name": "sessions packet",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read immutable task/GO packets, protocol-4 first-message profile with --kind chief-bootstrap [--generation N], or the retained named Chief packet with --kind chief --chief ID. No provider action."
+    },
+    {
+      "name": "sessions archive init",
+      "effect": "private_store_init",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive pack",
+      "effect": "selected_archive_create",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive ingest",
+      "effect": "verified_atomic_ingest",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive verify",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive search",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive restore",
+      "effect": "verified_empty_receiver_restore",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "name": "sessions archive reconcile",
+      "effect": "private_index_reconciliation",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit archive or receiver root"
+      ],
+      "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
     }
   ],
-  "distribution_version": "0.8.0rc2068",
+  "distribution_version": "0.8.0rc2077",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2068",
+  "release": "0.8.0rc2077",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

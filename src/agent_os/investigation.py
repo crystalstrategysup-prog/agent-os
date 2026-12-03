@@ -51,6 +51,144 @@ def cache_eligible(*, check_kind, immutable, key, saved_key, outcome):
             and key == saved_key and outcome == 'PASS')
 
 
+def _approach_fields(row, fields, optional=()):
+    if (not isinstance(row, dict) or not set(fields) <= row.keys()
+            or row.keys() - set(fields) - set(optional)):
+        raise GateError('invalid_approach_fields')
+    for value in row.values():
+        if (not isinstance(value, str) or not value or len(value) > 4000
+                or value != value.strip() or '\x00' in value):
+            raise GateError('invalid_approach_text')
+
+
+def approach_scope_overlaps(left, right):
+    """Scope identifiers are slash-separated effect domains, not filesystem paths."""
+    return (left == '*' or right == '*' or left == right
+            or left.startswith(right + '/') or right.startswith(left + '/'))
+
+
+def approach_decision(record, *, bound_scopes=()):
+    """Review one criterion in one scenario/environment, from oldest to newest.
+
+    The caller supplies stable mechanism/criterion identities across builds, actual
+    evidence references and active constraints from their owning source. A frontier
+    names a meaningful reached boundary. A new_finding is an independently meaningful
+    change in knowledge; a new receipt or build number alone is not one. A probe
+    name on an observation identifies the particular alternative already tried.
+    This planner never looks up references, executes proposals or authorizes effects.
+    """
+    base = {'goal', 'criterion', 'current'}
+    collections = {'observations': 256, 'alternatives': 32, 'boundaries': 128}
+    if (not isinstance(record, dict) or not base <= record.keys()
+            or record.keys() - base - collections.keys()):
+        raise GateError('invalid_approach_record')
+    _approach_fields({k: record[k] for k in ('goal', 'criterion')}, ('goal', 'criterion'))
+    current = record['current']
+    _approach_fields(current, ('mechanism', 'scope'))
+    for name, limit in collections.items():
+        rows = record.get(name, [])
+        if not isinstance(rows, list) or len(rows) > limit:
+            raise GateError('invalid_approach_' + name)
+
+    history = {}
+    seen = {}
+    for row in record.get('observations', []):
+        _approach_fields(row, ('criterion', 'mechanism', 'outcome', 'frontier', 'evidence'),
+                         ('new_finding', 'probe'))
+        if row['outcome'] not in OUTCOMES | {'CONTRADICTED'}:
+            raise GateError('invalid_approach_outcome')
+        key = (row['criterion'], row['mechanism'], row['evidence'])
+        if key in seen:
+            if seen[key] != row:
+                raise GateError('conflicting_approach_observation')
+            continue
+        seen[key] = row
+        if row['criterion'] == record['criterion']:
+            history.setdefault(row['mechanism'], []).append(row)
+
+    boundaries = record.get('boundaries', [])
+    for row in boundaries:
+        _approach_fields(row, ('kind', 'scope', 'reference'))
+        if row['kind'] not in {'protected', 'unknown_authority', 'unknown_effect', 'implementation'}:
+            raise GateError('invalid_approach_boundary')
+    held = [row for row in boundaries if row['kind'] != 'implementation']
+
+    candidates = record.get('alternatives', [])
+    names = {current['mechanism'].casefold()}
+    for row in candidates:
+        _approach_fields(row, ('mechanism', 'scope', 'probe', 'prediction', 'exit_when'))
+        key = row['mechanism'].casefold()
+        if key in names:
+            raise GateError('distinct_approach_mechanisms_required')
+        names.add(key)
+    if not isinstance(bound_scopes, tuple) or len(bound_scopes) > 128:
+        raise GateError('invalid_approach_scope')
+    for row in [current, *candidates, *boundaries, *({'scope': label} for label in bound_scopes)]:
+        scope = row['scope']
+        if scope == '*' and 'kind' in row:
+            continue
+        if (not isinstance(scope, str) or len(scope) > 1024
+                or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}(/[A-Za-z0-9][A-Za-z0-9_.-]{0,119})*', scope)):
+            raise GateError('invalid_approach_scope')
+
+    trail = history.get(current['mechanism'], [])
+    basis = [row['evidence'] for row in trail[-2:]]
+    # Additional identities come from a verified primary plan/resource or hold receipt.
+    labels = (current['scope'], *bound_scopes)
+    current_limits = [row for row in boundaries if any(approach_scope_overlaps(s, row['scope']) for s in labels)]
+    current_holds = [row for row in current_limits if row['kind'] != 'implementation']
+    held_kinds = {row['kind'] for row in current_holds}
+
+    def result(decision, reason, probe=None):
+        return {
+            'schema': 'agentos.approach-decision/v1', 'decision': decision, 'reason': reason,
+            'goal': record['goal'], 'criterion': record['criterion'], 'current': dict(current),
+            'basis': basis, 'next_probe': dict(probe) if probe else None,
+            'held_boundaries': [dict(row) for row in held],
+            'execution_authorized': False, 'user_acceptance_proven': False,
+        }
+
+    latest = trail[-1] if trail else {}
+    decisive = next((row for row in reversed(trail) if row['outcome'] in {'PASS', 'CONTRADICTED'}), {})
+    if current_limits:
+        reason = 'current_route_held' if current_holds else 'revisit_implementation_constraint'
+    elif latest.get('outcome') == 'PASS':
+        return result('CRITERION_OBSERVED', 'latest_scoped_pass')
+    elif decisive.get('outcome') == 'CONTRADICTED':
+        reason = 'current_prediction_contradicted'
+        if decisive['evidence'] not in basis:
+            basis.insert(0, decisive['evidence'])
+    elif (len(trail) >= 2 and trail[-2]['outcome'] == latest['outcome']
+          and trail[-2]['frontier'] == latest['frontier']
+          and (not latest.get('new_finding')
+               or any(row.get('new_finding') == latest['new_finding'] for row in trail[:-1]))):
+        reason = 'unchanged_criterion_frontier'
+    elif latest.get('outcome') == 'BLOCKED':
+        reason = 'identify_source_and_scope_of_blocker'
+    else:
+        return result('CONTINUE', 'no_material_reason_to_replace_current_route')
+
+    for candidate in candidates:
+        if any(approach_scope_overlaps(candidate['scope'], boundary['scope']) for boundary in held):
+            continue
+        # An unclassified STOP is insufficient evidence to suggest another
+        # route through the same affected effect. Independent scopes stay visible.
+        if (latest.get('outcome') == 'BLOCKED' and not current_limits
+                and any(approach_scope_overlaps(label, candidate['scope']) for label in labels)):
+            continue
+        prior = history.get(candidate['mechanism'], [])
+        if any(row.get('probe') == candidate['probe'] for row in prior):
+            continue
+        return result('COMPARE', reason, candidate)
+    if 'protected' in held_kinds:
+        return result('HOLD', 'protected_scope_remains_held')
+    if 'unknown_effect' in held_kinds:
+        return result('RECONCILE', 'read_original_operation_reference')
+    if 'unknown_authority' in held_kinds:
+        return result('HOLD', 'resolve_authority_at_owning_source')
+    return result('REFRAME', reason)
+
+
 _FRESH_UPDATE_CHECKS = {'artifact-integrity', 'compatibility', 'post-install-smoke'}
 _OFFLINE_UPDATE_CHECKS = {'regression', 'installer-rehearsal'}
 
@@ -153,13 +291,19 @@ def main(argv=None):
     from pathlib import Path
     from .safeio import read_json_input
 
-    parser = argparse.ArgumentParser(description='Plan dependency-scoped update verification; no execution.')
-    parser.add_argument('--update-plan', required=True, type=Path)
+    parser = argparse.ArgumentParser(description='Plan an investigation from supplied JSON without executing a probe.')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--update-plan', type=Path)
+    mode.add_argument('--approach-plan', type=Path)
     args = parser.parse_args(argv)
     try:
-        result = verification_plan(read_json_input(args.update_plan))
+        if args.approach_plan is not None:
+            result = approach_decision(read_json_input(args.approach_plan))
+        else:
+            result = verification_plan(read_json_input(args.update_plan))
     except (GateError, ValueError, OSError):
-        print(json.dumps({'status': 'BLOCKED', 'error': 'invalid_update_verification_plan'}))
+        error = 'invalid_approach_plan' if args.approach_plan is not None else 'invalid_update_verification_plan'
+        print(json.dumps({'status': 'BLOCKED', 'error': error}))
         return 2
     print(json.dumps(result, sort_keys=True))
     return 0

@@ -1,18 +1,22 @@
 {
   "causal_debugging_increment": "0.8.0rc2055: current PROCESS and context-binding pins; previous historical core version retained; delivery and behavior remain separate.",
+  "causal_followup_increment": "0.8.0rc2056: current PROCESS and QUALITY pins for finite resource-chain and journal-continuation qualification; historical core/version pins and separate behavior evidence are preserved.",
+  "chatgpt_chief_increment": "0.8.0rc2076: protocol-4 first-message/source/profile and own report use; published v3 delegated acceptance retained.",
+  "chief_activation_increment": "0.8.0rc2075 binds starter and successor delivery, three direct Chief assistants, hired-parent supervision of native work and independent acceptance of parent results to observable run events.",
   "core_version": "0.8.0rc2002+atlas.4",
-  "current_pin_successor": "117: exact packaged document pins; historical core_version remains provenance; no automatic live adoption.",
+  "current_pin_successor": "118: exact packaged document pins; historical core_version remains provenance; no automatic live adoption.",
+  "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "documents": [
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "08028c71139455e46a895dfee399fcb9c1c2dc65b3064ef3e5b0e77cb91a422b",
+      "sha256": "ae68bd28e9adaf0c9be4d0c02d29cc7e5f304ecbf1aec687ca114e61c76371a6",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "13bc9dcfb8dda050c1d290e94979875e3a50889e90854fb2c59209439f9ba239",
+      "sha256": "c719399f9e3f605ee953c24b122a9fa269d36a09bc50be670938e33cb6acf6d9",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -48,7 +52,7 @@
     {
       "id": "model_selection",
       "path": "MODEL_SELECTION.md",
-      "sha256": "1b3730a5d17a4e7e5d458673c045b366e22efd814effe7fdc17bafff42ef7f91",
+      "sha256": "ed030484cee2bdf34a628f1ede3bc92ad94a33d8225a6918ce21b7dd67e66e49",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -66,7 +70,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "c4e14cf869f86d21d3d3bcc29dc53deaae6a9f19132a2afbd079590fcf8acd3b",
+      "sha256": "35fc00d85f28f2850a3d7ce2c3633ae090265296a5d1a84425ae8b47005a6fe5",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -86,19 +90,64 @@
       "path": "WORK_ENVIRONMENT.md",
       "sha256": "b5eb1c3bbb592ddae26007fa2ef11f59d1455840b1268f2cda7b5de384a2772b",
       "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "qa_stand",
+      "path": "QA_STAND.md",
+      "sha256": "9ecf35a7611d7ec176059a8c7ea5a0fc21c005e4d8311e4c05887f091ffd4324",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_orchestration",
+      "path": "CHATGPT_ORCHESTRATION.md",
+      "sha256": "5187090da7151efc793abca290b23822292c38a5a1689fb749eb9fde825cca1e",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_sessions_contract",
+      "path": "CHATGPT_SESSIONS_CONTRACT.md",
+      "sha256": "77e7c5458774ecd2f19f8faf10e084ad6d4a813247d8f5bbf4f0791372eec793",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_orchestration_acceptance",
+      "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
+      "sha256": "5230a5fcf35609e54f5a5a47cb1d1980df77358c5005c7ed4438be542c909e94",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "session_archives",
+      "path": "SESSION_ARCHIVES.md",
+      "sha256": "1117c978251e3913b6675500935cfa4d54f39b274ddfa9ba84780a77b48faab1",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "chatgpt_chief",
+      "path": "CHATGPT_CHIEF.md",
+      "sha256": "8d8d8b08c50cea6a34488ad49fc59efe11b75a8057b4c245bb946c0517b58cdb",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "session_role_faq",
+      "path": "SESSION_ROLE_FAQ.md",
+      "sha256": "886afefca2eca88e0adc18f081845b9a8c027a82bc20db8ff41f0e24fad69b15",
+      "status": "SOURCE_CONTRACT"
     }
   ],
-  "knowledge_version": "1.3.3",
+  "frozen_work_laws_increment": "0.8.0rc2068: owner-approved frozen laws and initial orientation; current document pins, separate installation and behavioral evidence.",
+  "knowledge_version": "1.3.5",
   "live_adoption_proven": false,
   "profile_authority": false,
+  "qa_approach_increment": "0.8.0rc2072: scoped QA light/full stand and operational approach review; frozen work laws unchanged; source delivery does not prove adoption.",
   "reading": "Resolve only these relative names against this index directory; verify exact bytes before relying on relevant facts. No automatic history, profile dereference or system instruction change.",
   "role_id": "main-coordinator",
   "role_title": "Main coordinator",
   "schema": "agentos.coordinator-knowledge-index/v1",
-  "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
-  "causal_followup_increment": "0.8.0rc2056: current PROCESS and QUALITY pins for finite resource-chain and journal-continuation qualification; historical core/version pins and separate behavior evidence are preserved.",
+  "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints.",
+  "session_pipeline_increment": "0.8.0rc2074 connects bounded roadmap lookahead, source/capability admission, observed GO/start and independent continuation during result review. Source qualification and live adoption remain separate.",
+  "session_result_cursor_increment": "0.8.0rc2077 binds each parent return and Chief handling decision to the run journal, with pending priority and separately visible open actions.",
+  "session_role_feedback_increment": "0.8.0rc2077: selected-role FAQ and actionable feedback in the same journal, with evidence and scoped engineering level at follow-up.",
   "solution_integrity_increment": "0.8.0rc2064: shared laws for development, diagnosis and standalone research; current affected document pins only, with historical provenance and separate behavior evidence preserved.",
-  "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
-  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained.",
-  "frozen_work_laws_increment": "0.8.0rc2068: owner-approved frozen laws and initial orientation; current document pins, separate installation and behavioral evidence."
+  "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
+  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained."
 }

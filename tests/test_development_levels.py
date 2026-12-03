@@ -159,14 +159,14 @@ def test_explicit_null_cannot_erase_an_inherited_choice(setup):
     assert filemap(root) == before
 
 
-def test_legacy_default_is_three_without_rewriting_legacy_answers_or_goal(setup, tmp_path):
+def test_unselected_default_is_one_without_rewriting_legacy_answers_or_goal(setup, tmp_path):
     result = enter(setup)
-    assert result["development"] == choice(3, "task")
+    assert result["development"] == choice(1, "task")
     assert project.load_task(setup[0], result["task_id"])["answers"] == setup[2]
     raw = request()
     capsule = context_gate.build(tmp_path / "unused", raw)
     assert capsule["goal"] == raw["goal"]
-    assert capsule["development"] == capsule["foundation_guidance"]["development"] == choice(3, "task")
+    assert capsule["development"] == capsule["foundation_guidance"]["development"] == choice(1, "task")
 
 
 @pytest.mark.parametrize("level", [1, 3, 5])

@@ -367,6 +367,13 @@ Include resource ownership, capacity and retention gaps in the current dossier
 where relevant; use [Workspace hygiene](#workspace-hygiene) for material audit
 outputs and their disposition, without scanning unrelated historical roots.
 
+Distinguish the user goal from the chosen implementation. Inspect repeated
+unmet criteria across builds, the source and exact scope of each STOP, and
+whether an independent mechanism was actually tried. Use the existing
+[QA stand and approach review](QA_STAND.md); retain protected/UNKNOWN effects
+while selecting a concrete independent next probe. Listing alternatives alone
+does not establish a decision or its execution.
+
 ### Enter, preserve and return
 
 Keep the selected development level **1–5** and its scope; 0 does not replace it
@@ -518,11 +525,11 @@ unchanged inventory. Explicit newer owner level choices prevail on return.
 Diagnostics clarifies the next step; it does not require fixing every finding
 before continuing, replace product acceptance or grant authority.
 
-### Development level: 1–5, default 3
+### Development level: 1–5, default 1
 
 The level sets a development mode, not completion percentage. The user may change
 it anytime for a project, stage or module. Inherit the enclosing level unless a
-narrower choice exists; otherwise use **3**. Briefly state it at start/change and
+narrower choice exists; otherwise use **1**. Briefly state it at start/change and
 record its scope in the current plan. Changes govern subsequent work; do not
 rebuild completed work merely for a level change.
 
@@ -541,12 +548,22 @@ arguments expose the stateless default; they do not replace a choice already
 known from the plan. Without the CLI, retain the choice beside the actual method
 text in that plan; no installation is required merely to read the method.
 
-Only for a new project whose development has not begun, offer a native
-single-choice control with the five options below, in the user's language;
-if unavailable, present one compact five-option choice. Apply an explicit level
-without repeating the choice. Patches, fixes, small changes and continuation
-inherit the level, defaulting to **3**; show no selector. Create no forms,
-standalone storage or imitation buttons.
+For a new project without a saved or explicit selection, use **1** and begin
+the connected stand. An owner request can select any level below or a narrower
+review scope. Explain the five choices when selection is requested; do not
+block an otherwise actionable task with a questionnaire. Patches, fixes and
+continuation inherit the saved level, defaulting to **1** only when absent.
+When an individual criterion still lacks evidence, record the attempted level,
+the specific gap and the next level needed for that issue. At level 5,
+escalate an unresolved critical finding to its responsible owner and retain
+its affected scope. Preserve accepted work and deliver other ready results.
+After the main work, revisit open cases at their recorded required levels and
+compare new observations with the original evidence. Use the existing issue,
+roadmap or feedback journal. [Session role FAQ](SESSION_ROLE_FAQ.md)
+
+A supervisor may work at level 5 while workers retain level 1. This does not
+raise the entire project or grant the supervisor product write authority.
+Create no forms, standalone settings register or imitation buttons.
 
 | Level / short button label | Description |
 |---|---|
@@ -647,26 +664,23 @@ For capacity, temporary-copy release conditions and owned cleanup, apply
    interfaces. A module boundary should make a part understandable and replaceable;
    it need not create a separate service or extra deployment machinery.
 
-4. **Build the common working stand first.** Establish a runnable project with
-   connected parts and one main end-to-end scenario before deeply polishing an
-   individual component. This stand can use simple implementations and explicit
-   stubs for unfinished parts. Its purpose is to make the overall structure work
-   and expose the next useful increment. In an existing project, reuse the
-   working stand and preserve its useful behavior instead of starting another.
+4. **Build the common working stand first.** Connect the main scenario before
+   deep detail. Reuse the project's [QA stand](QA_STAND.md), agreed platform
+   matrix and explicit stubs. Use its light profile for the current increment
+   and full profile at the agreed acceptance point; missing targets stay visible.
 
-5. **Use interim solutions deliberately.** Choose the simplest implementation
-   sufficient for the declared stage. For a stub, say what it substitutes for,
-   what behavior it currently provides, and which planned stage will replace it.
-   Keep its boundary clear to callers and users who depend on that behavior.
-   A scaffold, prototype or contract can be a completed stage result. Schedule
-   robustness, optimization and broader coverage where the product needs them.
+5. **Use interim solutions deliberately.** Choose a simple implementation for
+   the declared stage. Name each stub's behavior, boundary and replacement stage.
+   A scaffold or contract can satisfy its own stage; schedule broader acceptance
+   where the product needs it.
 
-6. **Deepen recursively.** After the common stand works, select a module,
-   function or detail and repeat the same cycle: complete plan for that level,
-   understandable steps, working result, then further depth when useful.
-   Apply it again to a selected microprocess if necessary. Reconnect each result
-   to the common stand. Keep unresolved internals behind their declared interface
-   or stub so one detail does not block independent platform work.
+6. **Deepen recursively.** Select the next module or microprocess, repeat the
+   cycle and reconnect its result. Keep unresolved internals behind declared
+   interfaces so one detail does not block independent platform work. If the
+   same user criterion remains unmet across builds, use the stand's approach
+   review: identify the STOP's source/scope and compare a different mechanism
+   with a concrete probe and exit condition. Preserve actual protected effects
+   and UNKNOWN operations; changing the implementation does not change rights.
 
 7. **Finish the declared stage.** Give each step a purpose, actions, expected
    output and a simple completion criterion. Judge that output against its own
@@ -740,6 +754,48 @@ adoption evidence.
 
 <!-- agentos:project-development:end -->
 
+<!-- agentos:chatgpt-orchestration:start -->
+
+## ChatGPT session orchestration
+
+Use [CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md) when one chief coordinates
+Chat and Work sessions through an available browser and native subagents.
+Normalize the authorized objective, exact parent counts, dependencies, source
+and write scopes into `agentos sessions`; preserve the saved development choice
+or use 1, with a separately scoped independent supervisor at 5 when assigned.
+The operator uses current supported tools; the CLI does not invent a provider
+API, authenticate an ACK or run a background browser daemon.
+
+Record requested, UI-observed and runtime-observed settings separately. Keep
+permanent conversation URLs and child identity within its parent and episode.
+Bind task/nonce/source before write admission; one writer owns each overlapping
+path. Inspect every received result, preserve accepted partial work and select
+the next independent action. An uncertain Send or host operation retains its
+original identity and is reconciled before any repeat. A local HOLD does not
+block independent permitted tasks.
+
+Read the current run's `sessions inbox` on entry, after material work, before
+another assignment and during waits. An authorized hired manager submits its
+one verified parent return through the same journal. The Chief handles pending
+returns first, saves the action and owner, and allocates independent work to
+its direct helpers. Review and unresolved effects remain visible after cursor
+advance. Resume at that cursor on reopen.
+
+When an outside Codex observer, Chief or its assigned helper monitors a stalled
+ChatGPT response, follow the [external observer procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response).
+Use separate restoration authority and notification policy. Act on verified
+same-tab progress observations and the original attempt history.
+
+For the owner-selected orchestration profile, checkpoint around minute 100 and
+drain by minute 120 without assuming that a timer stops processes. Follow-ups
+and reconnects retain the original clock. A new generation requires durable
+checkpoint readback and reconciled release of conflicting writes. Store the
+recoverable result through [SESSION_ARCHIVES](SESSION_ARCHIVES.md) on a verified
+persistent volume; preserve unique deltas, evidence and unresolved effects.
+The archive's existence or a child count is not product acceptance.
+
+<!-- agentos:chatgpt-orchestration:end -->
+
 <!-- agentos:causal-debugging:start -->
 
 ## Causal debugging
@@ -770,6 +826,13 @@ without a malfunction does not require an invented failure or reversal cycle.
 Use [Workspace hygiene](#workspace-hygiene) for diagnostic fixtures, capacity
 observations and cleanup. A full filesystem can explain a write failure while
 the accumulation cause remains unmeasured; preserve that distinction.
+
+Before repeating a blocked or failed route, apply the [approach review](QA_STAND.md)
+to the same user criterion across builds. A new artifact hash does not reset an
+unchanged meaningful boundary. Distinguish an implementation choice from a live
+protection or uncertain operation; preserve the latter's exact scope and identity.
+Select a materially different probe when evidence disproves the current mechanism
+or adds no useful information, then check the result in the parent path.
 
 ### Define and reproduce the failure
 
@@ -967,6 +1030,80 @@ of this text. A fresh planning exercise can test interpretation of partial
 evidence; it does not execute or establish the source incident's next result.
 
 <!-- agentos:causal-debugging:end -->
+
+<!-- agentos:crystal-microscope:start -->
+## Crystal microscope
+
+Use **Crystal Microscope** to connect system structure, the path of an actual
+result and the cost of producing it. **Lab** is an isolated experimental stand,
+not another development level. Apply the common Solution integrity laws. Read
+[the full method](CRYSTAL_MICROSCOPE.md) on first use and restore relevant parts;
+read [observability guidance](CRYSTAL_MICROSCOPE_OBSERVABILITY.md) before a new
+collector. Reuse the existing project plan, dossier, journal and evidence.
+
+1. Fix the original question, expected useful result, actual revision/deployed
+   build, scenario, inputs, environment, current writer and authority. A source
+   checkout is not proof that its implementation is loaded. Keep UNKNOWN explicit.
+2. Keep three related views: structure, observed execution and measured cost.
+   Separate containment from calls, asynchronous messages, data flow, ownership,
+   waits, state/recovery and correlation. A call tree alone cannot describe them.
+3. Zoom from the user result through components, contracts, tasks/queues, functions,
+   actual library methods and supported runtime/OS/hardware evidence only as far
+   as a material question requires. Record applicable inputs, outputs, units,
+   invariants, errors, cancellation, concurrency, lifetime and recovery. Do not
+   invent private/closed internals, missing symbols or an irrelevant HTTP API.
+4. Distinguish declared, source-verified, runtime-observed, experiment-supported,
+   hypothesis and UNKNOWN. Every numeric result or estimate needs its definition,
+   units, run/scenario, method, primary evidence, sample/aggregation, clock and
+   interval, inclusion/overlap, overhead and limits. UNKNOWN is not zero. Wall is
+   not CPU time, cumulative allocations are not RSS, zero allocations do not mean
+   no copying, and logical bytes are not physical RAM traffic. Source listings,
+   samples and counters do not establish an exhaustive execution trace.
+5. Locate the last correct and first incorrect state. Test a mechanism against an
+   independent expectation and a case that can disprove it. Compare alternatives
+   on the same useful work and contracts, including relevant error, ownership,
+   cancellation and recovery behavior; verify the parent path and user effect.
+   A faster wrong or incomplete response is not an optimization of the same task.
+   When the same criterion stays unmet, zoom out to the goal and ownership/state
+   model before examining more internals. Use [approach review](QA_STAND.md) to
+   choose a distinguishing experiment; preserve the exact protected scope rather
+   than extending one journal STOP to all independent development.
+6. For research, trace source/data vintage, transformation/model and interpretation.
+   Preserve what was available at the decision time; distinguish association,
+   hypothesis, evaluated forecast and causation. Human-facing event/news markers
+   must expose readable content or summary, source and meaningful timestamps;
+   explain axes, units and uncertainty without making users decode internal IDs.
+7. Keep one versioned canonical model and lossless views/exports. Preserve source
+   references, contracts, experimental variants, unknown fields, zero and UNKNOWN.
+   Detect and explicitly confirm a changed same-ID replacement; retain recovery.
+   Check roundtrip and actual required human navigation. A reproducible viewer
+   proves packaging, not the measurements or the user's product.
+8. Keep behavior checked, cost measured, mechanism supported, alternative compared,
+   user effect verified, prepared, installed and target-verified distinct. Preserve
+   accepted partial results and concrete remaining work. Finish the investigation
+   when it sufficiently supports the next authorized decision; continue that work.
+
+Preserve the selected development level and scope. At level 1 keep the connected
+modular whole, simple implementations or explicit stubs, useful debug and error
+journal; zoom only into the selected risk. Levels 3 and 5 scale relevant immediate
+coverage without changing truth or authority. A temporary diagnostic 0 may use
+the map, then returns to the retained 1–5 choice. Loading this method changes
+neither a level, active diagnostic run, task state nor readiness.
+
+Reading existing evidence, starting instrumentation and fault experimentation
+have different effects. Use existing rights, qualified host routes and owned
+bounded resources. Preserve explicit bans on OS/kernel/CPU/memory/driver/security/
+power changes. Do not weaken access controls, clear another tracer or consume an
+unbounded recording to fill a map. An unsupported observation stays UNKNOWN.
+
+The bundled `crystal-microscope` skill offers an optional offline JSON validator,
+viewer and exact-byte export. It does not collect profiles, execute inspected
+code, contact hosts, verify supplied claims or grant permissions. Existing richer
+project viewers need no compulsory migration. Delegate independent useful parts;
+the coordinator retains responsibility for integration and acceptance. Record
+small steps in the existing journal, issue owner updates when meaningful, and
+package a full archive for transfer, recovery or release rather than every edit.
+<!-- agentos:crystal-microscope:end -->
 
 ## 6. Close only a registered task
 

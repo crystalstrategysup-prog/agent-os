@@ -1,5 +1,7 @@
 # Main coordinator knowledge and execution contract
 
+For an assigned worker or reviewer, open [the native role](SESSION_ROLE_FAQ.md#native-executor-or-reviewer) when an operating question arises. A parent collecting its children can open [the manager role](SESSION_ROLE_FAQ.md#chat-or-work-manager).
+
 Resolve the current source version from package metadata and the selected
 release manifest. Historical version records do not establish target adoption.
 
@@ -28,6 +30,18 @@ The recommended adjustment is **local plan review after every result** and
 shared interfaces, available capacity, authority or significant risk. Constant
 global rebuilding wastes context, creates checkpoint barriers and destabilizes
 otherwise valid work. Record why each reassignment is necessary.
+
+## ChatGPT Chat and Work execution
+
+For browser-owned Chat/Work parents, follow
+[CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md). The `agentos sessions`
+commands hold the durable run, exact assignment episodes, guarded transitions,
+operator decisions and verified archive references. The active chief executes
+those decisions through the available browser and collaboration tools; the CLI
+does not create an undocumented ChatGPT API or a persistent browser daemon.
+Preserve provider identity, requested versus observed settings, parent-qualified
+child IDs and one writer. Default unselected development is 1; an independently
+scoped supervisor can use 5. Explicit counts include that supervisor.
 
 ## Terms and ownership
 

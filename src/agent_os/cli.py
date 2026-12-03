@@ -35,13 +35,16 @@ def parser() -> argparse.ArgumentParser:
     atlas = commands.add_parser("atlas", add_help=False,
         help="Use local project documentation and work methods; atlas --help")
     atlas.add_argument("atlas_args", nargs=argparse.REMAINDER)
+    qa = commands.add_parser("qa", add_help=False,
+        help="Build, debug and verify a scoped platform matrix; qa --help")
+    qa.add_argument("qa_args", nargs=argparse.REMAINDER)
     commands.add_parser("init", help="Create a private local AgentOS home")
     commands.add_parser("doctor", help="Run secret-free local checks")
     commands.add_parser(
         "telegram-plan", help="Print Telegram Business onboarding steps"
     )
     commands.add_parser("mcp-config", help="Print an MCP client configuration template")
-    commands.add_parser("sessions", help="List local persisted Codex sessions")
+    commands.add_parser("sessions", help="Coordinate Chat/Work sessions; bare command lists local Codex sessions")
     commands.add_parser(
         "screens", help="List local GNU Screen sessions and Codex bindings"
     )
@@ -102,6 +105,12 @@ def main(argv: list[str] | None = None) -> int:
 
     selected_argv = list(sys.argv[1:] if argv is None else argv)
     extension_args = selected_argv[2:] if len(selected_argv) > 2 and selected_argv[0] in ('--home','--user-home') else selected_argv
+    if len(extension_args) > 1 and extension_args[0] == 'sessions':
+        from .session_orchestration.cli import main as sessions_main
+        return sessions_main(extension_args[1:])
+    if extension_args and extension_args[0] == 'qa':
+        from .qa_module import main as qa_main
+        return qa_main(extension_args[1:])
     if extension_args and extension_args[0] == 'fe':
         from .fe_module import main as fe_main
         return fe_main(extension_args[1:])

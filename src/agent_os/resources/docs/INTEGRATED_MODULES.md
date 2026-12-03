@@ -1,10 +1,13 @@
-# AgentOS LITE + Atlas + Function Extractor modules (rc2036 candidate)
+# AgentOS modules
 
 - `agentos modules` reads a pinned installed module manifest; it grants NO execution rights.
 - `agentos project local record/status/sync` keeps source-only accounting under the project's
   `.agentos/lite` without writing `~/.agentos-user/state/turns.lock` for local work.
   Explicit later sync writes a separate additive projection, never legacy READY.
 - `agentos atlas` operates on the selected packaged Atlas and project registry.
+- `agentos qa` uses the pinned Crystal QA stand with explicit project adapters,
+  light/full platform profiles and evidence-derived approach review. Read
+  [QA_STAND](QA_STAND.md) for workers, scope, recovery and capability limits.
 - `agentos fe` executes the pinned FE 0.4.6 original CLI inside isolated Python
   (`-I`), with embedded FE tools + maintained replay engine; no assumption that
   the target project's `tools/` or `backend/tools` directory is installed.

@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2041",
+      "version": "0.8.0rc2077",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "fc7f44b4a73f9d7f50516ab503169d56b8c78f348489b7d462ab12c3aea55acb"
+          "sha256": "9c264350a260302c6c39ab1c396160d4d8df29d1340ad3012b4286f9089a845a"
         }
       ]
     },
@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "7e1a63fdd5b7fdb6ab7ae0bc2bf2ccba0928a20d08ff67aff9dbdb2e94f2dcff"
+          "sha256": "21ce08219b3a8eca6cbdc27fe5e7112eb12da6febd6b27de1ed8dde53c7efa7a"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",
@@ -85,6 +85,63 @@
         {
           "path": "skills/function-extractor/scripts/fe-step-timing",
           "sha256": "00b5df81a80477b33767f2bd77ea6a49135808afcebd7e1b8e7a0e27251a7f13"
+        }
+      ]
+    },
+    "qa": {
+      "version": "1.1.0",
+      "pins": [
+        {
+          "path": "qa/README.md",
+          "sha256": "5e0e39b625725afb307a166ca690562ed0375eca3b4573aa4a42616f2123da42"
+        },
+        {
+          "path": "qa/lab.py",
+          "sha256": "8c9dbec38ba76d6dfccdb469971898b286750b9b33a12fe1548a97436bef4458"
+        },
+        {
+          "path": "qa/stand/__init__.py",
+          "sha256": "5e71498df5ed7a5c349212bf399a8dad8b63e5f1c884c9c1c62c879e7846c007"
+        },
+        {
+          "path": "qa/stand/bindings.py",
+          "sha256": "06a582d938968dd47687efc67d6f7b4e7e98bc00e4e582f1c9e5015441bdd0b4"
+        },
+        {
+          "path": "qa/stand/bootstrap.py",
+          "sha256": "d6610b173f863893c2f4643f815e7ac3bf31c6e998290ba040a92cb07c34363b"
+        },
+        {
+          "path": "qa/stand/fleet.py",
+          "sha256": "2041686724d91390ae2c72970853e347247b663bb16d5a464123e6bbb5076411"
+        },
+        {
+          "path": "qa/stand/gate.py",
+          "sha256": "cca9097e5bcc2dd85ba863559f491b8316c741ae23be3e0d59232e9f31e168e6"
+        },
+        {
+          "path": "qa/stand/profiles.py",
+          "sha256": "76572e9a6cc1a4c23a9750b6d699ff58044daf3509fb5dfa0803a7a8d1d7c82a"
+        },
+        {
+          "path": "qa/stand/protocol.py",
+          "sha256": "595105181b588fe7218e6f216479b5cf413a121eb85c731fa8e42ae735805f3e"
+        },
+        {
+          "path": "qa/stand/report.py",
+          "sha256": "05a51dd161c3b95beea798c55df161ebe2652e0406445509172619f8b0e5213a"
+        },
+        {
+          "path": "qa/stand/resources.py",
+          "sha256": "ec082698d3d3678b58c2f27e358ff234016148c6c1d61ba48fa8f52cd76f17a9"
+        },
+        {
+          "path": "qa/stand/runner.py",
+          "sha256": "6f2330d6e99a9c78df6df2e36e386a0fe289207a4ce54831cff09fe4918c8ce1"
+        },
+        {
+          "path": "qa/templates/adapter.py",
+          "sha256": "5c61233447d023d785a944c1fc09a39665c1447f4d2537167f901ae04018f9a1"
         }
       ]
     }

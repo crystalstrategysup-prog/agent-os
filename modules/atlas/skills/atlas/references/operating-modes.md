@@ -23,21 +23,20 @@ is only a router. A simple read-only question needs no Atlas intake.
 
 ## Development level
 
-Keep the development level **1–5, default 3 (medium)** separate from MINIMAL/FULL scope.
+Keep the development level **1–5, default 1 (connected stand)** separate from MINIMAL/FULL scope.
 Use the canonical **Project development** section of AgentOS `docs/PROCESS.md`,
 returned by `agentos workflow guidance`, for the level's detail, debug/error
 logging and verification requirements.
 
-Only for genuinely new development from scratch that has not previously begun,
-offer five buttons at the start, one per level with concise differences from the
-canonical scale. Skip this choice if the owner has already specified a level.
-Patches, fixes, enhancements and continuation do not show the chooser: inherit
-the applicable scoped level, or use 3 if none is set. A new session, recursive
-module step or FULL profile does not reopen the initial choice.
+For new unselected development, start at level 1; show the five choices when
+the owner asks to select a level. Patches, fixes, enhancements and continuation
+inherit the applicable scoped level, or use 1 if none is set. A new session,
+recursive module step or FULL profile does not reopen the initial choice.
+An independent supervisor's level-5 review does not change workers' saved level.
 
 Accept a natural-language level change at any time for the project, stage or
 module. Record the value and scope in the existing plan/context; inherit the
-enclosing choice where no narrower choice applies. Use 3 if no level is selected.
+enclosing choice where no narrower choice applies. Use 1 if no level is selected.
 Do not add a registry or repeated questionnaire. A level change never changes
 authority, mandatory protections or UNKNOWN reconciliation.
 

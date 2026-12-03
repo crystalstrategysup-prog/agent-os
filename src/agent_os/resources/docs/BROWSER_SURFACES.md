@@ -36,3 +36,55 @@ success or failure.
 
 Host-specific profile paths, extension identifiers and versions belong in a
 private host overlay. Do not publish or copy browser profiles or credentials.
+
+
+## ChatGPT parent session coordination
+
+For explicitly selected cloud-browser Chat/Work orchestration, use the
+currently documented browser tool and its visible controls. Follow
+[CHATGPT_ORCHESTRATION](CHATGPT_ORCHESTRATION.md) for tab ownership, exact
+multiline dispatch, permanent URL readback, settings observations and
+uncertain-delivery reconciliation. The cloud surface is separate from a local
+extension session. A control click does not prove its postcondition. Reopening
+a saved conversation and creating a new parent are distinct effects; use a
+fresh tab only when a new assignment or qualified generation requires it.
+
+## Recover a stalled ChatGPT response
+
+An external Codex observer, the active Chief or a delegated observer with
+confirmed controls can monitor a selected conversation. Bind its permanent URL,
+the original response, the tab and the continuously loaded document. Use the
+existing private run and the [recovery events](CHATGPT_SESSIONS_CONTRACT.md#observer-recovery-events).
+Keep the saved checkpoint, intended continuation and original external operation
+IDs. Maintain separate records of prior authority to stop and continue, any
+action-specific approval requirement and the owner's request for notifications.
+
+1. Compare two substantive observations more than ten minutes apart. Inspect
+   visible answer content, tool activity, signs of ongoing work, requests for
+   user input, completion and the Stop control. Changed content or tool evidence
+   resets the interval. Genuine execution, user wait, completion, a different
+   response or an indeterminate observation precludes a Stop. A visible Stop
+   control alone cannot establish a stall.
+2. On a confirmed stall, notify the owner briefly. With current authority for
+   this action, commit one Stop intent and click once. A request to report
+   deviations preserves existing recovery permission. Wait for a decision only
+   for the affected action if permission was revoked or insufficient, the owner
+   expressly requires approval, the platform requires a human, authority would
+   change or continuation would touch an unresolved external effect.
+3. On the same tab without reloading, observe the outcome against the original
+   Stop attempt. After confirmed success there is no second click. If the same
+   generation is still running and Stop is available again on a fresh check
+   at least 60 seconds after the first attempt, allow one second Stop. Reconcile
+   an uncertain attempt before doing anything else to that response.
+4. Verify that the original response stopped in the same loaded document.
+   Reconcile the original sends, tools, child work and possible external effects
+   at their own destinations. Retain unresolved operations with their original
+   IDs and owners. Stopping the displayed response supplies no evidence that
+   child work or an external operation terminated. A branch-specific hold lets
+   other authorized work continue.
+5. With continuation authority and a current stopped readback, commit a single
+   continuation bound to the saved checkpoint. Send its exact message, verify
+   its appearance as a distinct user turn, and observe actual new activity.
+   Reopen the same attempt on uncertain delivery and preserve the delivery and
+   activity evidence separately. This procedure performs no browser action by
+   itself.

@@ -1,3 +1,203 @@
+# 0.8.0rc2077 — continue development from the parent-result cursor
+
+- Find existing project work by project ID and optional scope, including delegated runs and the last recorded action, evidence, time and Chief URL.
+
+- Allow the supervising Chief working with the owner to reassign the Chief in the same run. A known active incumbent requires the owner’s disposition. Previous operations and history are retained.
+
+- Read pending hired-parent returns and their saved dispositions from the
+  existing run journal. Keep result versions, evidence, open criteria,
+  released scope, review ownership and uncertain operations attributable.
+- Give pending returns priority at Chief entry, after material work, before
+  assignment and while waiting. Distribute independent actions among the three
+  direct helpers. An eligible released parent can start its next independent
+  task while review of its prior result is active.
+- Recover the original cursor and action identities on reopen. Keep outstanding
+  reviews, dependencies, deliveries and scoped blockers visible after handling.
+
+- Give external observers a journaled stalled-response procedure with separate
+  notification and recovery authority, two substantive progress checks, bounded
+  same-tab Stop attempts and one checkpoint continuation with delivery/start
+  evidence. Independent child and external operation outcomes remain visible.
+
+- Deliver large successor handoffs through a bounded first message linked to
+  the original run and verified archive. Track physical delivery, the
+  successor's full-packet and archive readback, and source adoption separately.
+
+- Keep supervisors of subordinate sessions or native workers active during
+  ordinary waits. Set a three-minute absolute check, or one minute for an
+  explicitly observed ultrafast service tier. The read-only
+  `sessions wait` command checks that deadline and wakes for journal
+  progress or ready work in bounded slices.
+
+- Record an observed streaming ChatGPT answer on its original assignment or GO using its literal, namespaced content-unit key. Parent-scoped waits expose the parent’s actionable blockers and next steps. Scoped supervisor orders support checkpoint, stop and restart with truthful writer readback. New ordinary stall watches use about five minutes without substantive progress and allow each browser Stop time to settle.
+
+- Consult a short FAQ for the current session role. Actionable safety fallbacks reach the saved result cursor with their evidence, owner, next action and engineering level. Deferred and critical findings remain available for follow-up after independent work.
+
+# 0.8.0rc2076 — bind the Chief's first message and direct helpers
+
+- Freeze the owner task, pinned method and named direct-helper profile for a
+  new protocol-4 run. Bind the actual first user message, source adoption,
+  native handle and report use to the Chief generation.
+- Retain hired-parent reporting and result-bound independent review across
+  ordinary reopen and generation handoff. Preserve earlier protocol histories.
+
+# 0.8.0rc2075 — deliver the Chief mandate on first contact
+
+- Bind the first or successor Chief packet to the owner objective and source.
+  Record its delivery and source ACK, then bind the three direct native
+  GPT-6.2 Astra Ultra assistants for roadmap, technical controls and acceptance.
+- Require hired Chat and Work parents to supervise their own native Astra
+  and Sol workers at task-selected effort and return attributable results. The Chief records disposition
+  after independent verification while eligible released workers start their
+  prepared independent assignments.
+- Preserve the original identities on recovery and replay retained runs under
+  their recorded protocol. Track observed native settings separately from the
+  requested profile.
+
+# 0.8.0rc2074 — keep roadmap execution moving through review
+
+- Add a bounded dependency roadmap and read-only `sessions next` view. Select
+  compatible free executors, prepare a successor for busy lanes and return the
+  next actions directly with result receipts. Preserve the existing project
+  plan as the source of scope and acceptance.
+- Release an executor after its result and child-writer release, while keeping
+  the result's write scope and dependent consumers protected until acceptance.
+  A scoped blocker holds its own work; independent lanes continue.
+- Require separate source ACK, fresh GO delivery and observed activity for new
+  protocol-2 runs. Reconcile the original uncertain delivery or native action;
+  never infer execution from an ACK or reuse an earlier conversation turn.
+- Gate each send on fresh surface settings, declared capabilities and exact
+  source inputs. Omit the chief's overall objective from ordinary task packets;
+  sharing it requires an explicit scoped reason.
+- Keep criterion failures and concrete alternative probes in the existing
+  roadmap. Reject placeholder success evidence and retain the remaining goal
+  and exact next action across a finite run's closure and restart.
+- Preserve historical protocol-1 journal replay, packet/checkpoint identities,
+  frozen work laws and target permissions. The active chief performs supported
+  provider actions; installation alone adds no unattended browser scheduler.
+
+# 0.8.0rc2073 — coordinate Chat and Work with durable recovery
+
+- Add typed parent-session and native-child coordination behind `agentos sessions`.
+  Plan up to three Chat Pro and six Work parents, including scoped level-5 review,
+  preserve distinct model/effort/speed observations, and gate a native child on
+  controls actually exposed by that parent. Bare sessions keeps Codex discovery.
+- Commit delivery and native action intents before external effects. Bind exact
+  task episodes, source ACKs, permanent conversations, nonces and write scopes;
+  reconcile uncertain attempts and independent reviews before accepting results.
+- Retain generation clocks across ordinary continuation. Checkpoint at 100
+  minutes, drain new work at 120, and hand off only from a current verified
+  archive with reconciled writers and the successor's matching receipt.
+- Add bounded private archive packing, atomic intake, indexed search, capacity
+  and mount identity checks, and verified cold restoration with an introduction.
+- Start unselected project work at development level 1 while preserving explicit
+  saved levels and the captured return from temporary diagnostics. Independent
+  supervision stays at level 5 without raising every worker's project level.
+- Connect the operator procedure to Atlas, model/browser routing and packaged
+  contracts. Preserve the frozen work laws, historical evidence and existing
+  production authorization. No autonomous background browser daemon is added.
+
+# 0.8.0rc2072 — integrate the QA stand and reconsider stalled approaches
+
+- Add the existing portable Crystal QA engine as a canonical, pinned module
+  behind `agentos qa`, with isolated Python 3.9+ worker compatibility and
+  unchanged reading of historical v1 plans, receipts and primary evidence.
+- Add light/full profiles, explicit platform scope, retained deferred
+  obligations, saved development levels, project starters and capability checks.
+  Missing SDKs, device drivers or executors remain visible limitations.
+- Connect scenario evidence to the existing investigation module. Compare the
+  same criterion across builds; distinguish a meaningful new finding from a
+  new checksum, preserve duplicate identity and retain protected/UNKNOWN scope.
+- Preserve held obligations while executing independent jobs in a mixed QA
+  run. Bind restrictions to the planned jobs and exact owning references;
+  never turn historical uncertainty into an unrelated global stop.
+- Route project development, diagnostic 0, causal debugging and Microscope to
+  a concrete alternative probe when the current mechanism is disproved or
+  makes no useful progress. Keep the frozen laws and their guards unchanged.
+- Verify QA source/package parity and runtime pins before building a release.
+  Keep project adapters, private settings and evidence outside public resources.
+- Preserve separate claims for integration acceptance, full product coverage,
+  package installation and observed adoption by a running worker.
+
+# 0.8.0rc2071 — exclude internal review workers from interactive session targets
+
+- Keep internal review sessions in metadata inventory while excluding explicit
+  guardian markers from the Telegram conversation chooser before its limit.
+- Validate the same selection on callbacks, clear obsolete targets, and check
+  known metadata again before an explicit UUID resume consumes its dispatch
+  claim. Preserve ordinary, agent-created, spawned and legacy conversations.
+- Match UUID identity regardless of letter case; a positive review marker in
+  any known duplicate prevents interactive selection. Retain metadata identity
+  precedence over compound filenames and existing filesystem-time semantics.
+- Skip unrelated non-object metadata and files that disappear during discovery,
+  so the wider pre-dispatch read does not break otherwise valid continuations.
+- Preserve configured discovery roots, bounded metadata reading, existing
+  dispatch authority and GNU Screen behavior. Qualification uses synthetic
+  messages and executors; live Telegram delivery and loaded-client adoption
+  remain separate evidence.
+
+- Reconcile two stale packaged instruction hashes with the already reviewed
+  project-entry and Atlas sources. The integrated Function Extractor reaches
+  its intended STRICT graph-limit result; unchanged integrity guards still
+  reject tampered modules. Skill content and work-law pins are unchanged.
+
+- Reject stale packaged-module and current coordinator-document references
+  before wheel construction. Restore current index pins to accepted document
+  bytes while retaining historical provenance and frozen work-law content.
+
+# 0.8.0rc2070 — preserve scoped continuation and verify evidence identity
+
+- Carry the saved development level and scope through `atlas profile` into
+  workflow guidance, independently of MINIMAL/FULL mode. Reuse the workflow
+  argument validator and preserve read-only and target-authority boundaries.
+- Include the active diagnostic pass and current return choice in portable
+  native checkpoints, including an implicit default and a later owner choice.
+  Keep old published revisions immutable and apply the recipient's existing
+  secret filter before publication.
+- Reconcile an interrupted pre-upgrade checkpoint through its exact existing
+  journal and publication identity. Repeated recovery retains that revision;
+  a later independent diagnostic pass receives its own portable context.
+- Require runtime/experiment metrics in Crystal Microscope to cite qualifying
+  evidence from their declared run. Supplemental comparison references remain
+  supported; structural validation still does not verify the claim itself.
+- Qualify declared readers of changed shared instructions or release pointers
+  through their existing bindings and any guards. Recheck a changed target or
+  candidate between plan and apply; verify the actual input and next permitted
+  useful request afterward. Reuse existing checks and writer ownership.
+- Correct the selected Atlas inventory for the microscope routing introduced in
+  rc2069, retaining original source provenance. Run the existing read-only Atlas
+  source/mirror check on the clean release export before building the wheel.
+- Fix public archive timestamps to UTC and the child wheel builder's umask to
+  022. Reproduce identical artifacts across different producer timezones and
+  default permissions without changing the parent environment or older pins.
+
+# 0.8.0rc2069 — Crystal Microscope for traceable systems and research
+
+- Add a bounded read-only microscope method and installable extension skill.
+  Connect structure, observed execution and measured cost, with typed relations
+  beyond a call tree and scoped zoom through contracts, code, dependencies and
+  supported runtime/hardware evidence. Preserve the existing solution laws,
+  development levels, diagnostic return, modular stand and authority boundaries.
+- Provide an optional standard-library JSON validator and offline viewer with
+  an explicit measurement passport, UNKNOWN, evidence references and exact-byte
+  export. Structural validation does not verify claims or start instrumentation.
+  Existing richer project viewers require no forced migration.
+- Explain source/build identity, observation effects, data timing, causal limits,
+  human-readable event details and scoped A/B/C comparisons. These apply the
+  existing integrity requirements rather than claiming them as new laws.
+- Deliver two exact canonical method references through the existing resource
+  synchronizer, with preflight, current-byte conflict checks and individual atomic
+  replacements. Preserve unknown resources and the generic document scope.
+- Route project entry and Atlas to the method when relevant. Keep private project
+  transcripts, measurements and artifacts outside the public distribution.
+- Add exact repeated `integrate codex --skill NAME` selection for independent
+  extension delivery. Retain unselected files/receipt history without claiming
+  fresh verification; selected symlinks and ownership conflicts still fail.
+  Default full installation and agents-only behavior remain available.
+- Reconcile the English-language check with the already approved, separately
+  pinned work-law texts. Keep their bytes and protected checks unchanged, and
+  continue checking the rest of PROCESS for unintended language drift.
+
 # 0.8.0rc2068 — freeze short work laws and explain their practical application
 
 - Express the existing twelve solution-integrity laws and established workflow

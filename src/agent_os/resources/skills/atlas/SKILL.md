@@ -46,11 +46,16 @@ end-to-end scenario, then deepen a selected module or microprocess recursively
 and reconnect its result. Simple implementations and explicit stubs are valid
 stage results; do not require every lower-level detail before the first stand.
 Keep the applicable development level in the existing plan/context, as described
-in `operating-modes.md`. Offer the initial five-button choice only for genuinely
-new development from scratch that has not begun, unless the owner already chose
-a level. Patches, fixes, enhancements and continuation inherit the applicable
-level or default 3 without a chooser. The level does not change MINIMAL/FULL
+in `operating-modes.md`. Use level 1 for new unselected work and explain the five-level choice when
+requested. Patches, fixes, enhancements and continuation inherit the applicable
+level or default 1 without a chooser. The level does not change MINIMAL/FULL
 scope or authority.
+
+Use the project's existing QA adapter through `agentos qa`; read AgentOS
+`docs/QA_STAND.md` for the light/full profiles, agreed platform matrix and
+automatic approach review. A repeated unmet criterion across builds calls for
+a different discriminating probe, preserving actual protected/UNKNOWN scope.
+Keep its result in the existing task; do not create another project registry.
 
 Use temporary **diagnostic level 0** on an explicit audit request or before
 substantial work with material uncertainty about the project's state or direction.
@@ -62,6 +67,13 @@ mode; a newer explicit owner choice prevails. Review the need after significant
 milestones using changed evidence, without repeating unchanged full audits.
 `project-audit` supports this review against its declared inventory; it is not
 whole-project behavioral acceptance. Read-only diagnosis needs no Atlas bootstrap.
+
+For a system map, a material chain or resource question, use the installed
+`crystal-microscope` skill and `agentos workflow guidance --method crystal-microscope`.
+Keep structure, observed execution and cost distinct; trace selected boundaries
+through contracts, code and actual dependencies. Use the current dossier/journal
+and retained level. Loading this method starts no collector or diagnostic run,
+grants no target authority and does not require a full-depth audit for every edit.
 
 For a specific malfunction needing causal investigation, select
 `agentos workflow guidance --method causal-debugging`, or read the **Causal debugging**
@@ -88,6 +100,13 @@ already saved source delta.
 Use `atlasctl docs PROJECT --source-root PATH` per [document-sync.md](references/document-sync.md).
 Signatures are in `scripts/WORKSPACE_OPERATIONS.json`; API cards use [catalogs.md](references/catalogs.md).
 If absent from PATH, use the pinned command path without rediscovering transport. To open project contracts and the roadmap, handle `agentos atlas views PROJECT` in this session; do not self-forward. `ARTIFACTS_READY` means verified retained HTML/JSON, not `OPENED`. Confirm opening through the supported interface or deliver those files as downloads; a queued request is not opening evidence. See `workspace.md` for freshness and legacy routes.
+
+For a chief coordinating ChatGPT Chat/Work parents, use AgentOS
+`docs/CHATGPT_ORCHESTRATION.md` and the `agentos sessions` contract. Keep the
+existing Atlas project/writer as the source owner; the session ledger records
+execution assignments, not another project matrix. Exact counts include a
+scoped independent supervisor. Use durable checkpoint archives and reconcile
+original uncertain operations before repeating effects or transferring writes.
 
 ## Detect Atlas before project development
 

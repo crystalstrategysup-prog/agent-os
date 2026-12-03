@@ -20,6 +20,8 @@ the existing work record. Observe the actual target volume, inode and known quot
 limits, including parallel writers; a read-only resource plan reserves nothing.
 This applies at every development level without adding a per-file intake.
 
+For a role question, select `agentos sessions faq --role chief|helper|parent|native` or the matching section in `resources/docs/SESSION_ROLE_FAQ.md`. Record a real protective exit in the existing feedback path with the protected work, next owner, evidence and required development level.
+
 For an assigned native-session package, preserve its original goal and exact
 delegator. Read the native return contract in `resources/docs/WORK_COORDINATION.md`.
 Bind existing human authorization for return messages before promising delivery;
@@ -28,6 +30,59 @@ evidence, remainder and next owner, and preserve a final. If you delegate, remai
 accountable through bounded wait, receipt and review or an owned blocker
 checkpoint. No additional worker, timer or controller is implied. Updated
 instructions do not automatically change already-running chats.
+
+For authorized ChatGPT multi-session development, read the installed
+`resources/docs/CHATGPT_ORCHESTRATION.md` and `CHATGPT_SESSIONS_CONTRACT.md`.
+For a new run use protocol 4 and read `resources/docs/CHATGPT_CHIEF.md`.
+Persist the full owner task and permitted inputs in `chief_instructions` at init.
+The Starter reads the full `sessions packet --kind chief-bootstrap` and sends
+the exact first `message` from one durable `chief_bootstrap_send` intent. Large
+successors use its bounded reference and verify the full packet and archive. Read back
+the actual first-message index, permanent conversation and separate source ACK.
+The MAIN Chat/Pro Chief must obtain exactly three OWN DIRECT native assistants:
+`roadmap_coord`, `contract_control`, `evidence_acceptance`, each with exact native
+`model="gpt-6.2-astra"`, `reasoning_effort="ultra"`, `fork_turns="none"`.
+Supply the task and inputs explicitly. Record actual handles and accepted
+controls separately from unknown provider-effective settings. Use each returned
+report in a concrete later decision; record a reason and owned next action for
+a rejected or deferred result. Missing controls keep this profile incomplete.
+The Chief's own assistants are separate from hired parents and their workers.
+Each hired Chat delegates substantive work to its own GPT-6.2 Astra workers.
+Each hired Work delegates to its own GPT-6.2 Sol workers, normally medium/high.
+Preserve parent-owned controls and returned worker evidence. Bind independent
+Chief acceptance to the exact hired RESULT and actual `evidence_acceptance`
+episode before accepting that task. Continue disjoint ready work during review.
+On reopen reuse the bound handles and reconcile original uncertain operations.
+On rotation deliver the same persisted profile and source in the successor's
+first packet. The successor creates its own direct team on its own conversation.
+Each supervisor, from the outer Starter to a helper managing its own native
+children or lower sessions, stays active through ordinary waits. Check actual
+progress, correctness and next actions through the direct owner. Set an absolute
+UTC check 180 seconds ahead, or 60 seconds on an explicitly observed ultrafast
+service tier. Ultra reasoning alone uses 180 seconds. Check early arrivals and
+nearer deadlines promptly, perform independent work, then read the clock again. Use short `sessions wait` slices
+with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Report progress in about three minutes, keeping uncertain effects protected while separate work proceeds. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
+
+When the selected run supports the result cursor, read `sessions inbox` at
+entry, after each substantive step, before assigning work and while waiting.
+Handle parent returns first. Save each decision, its owner and next action.
+Distribute independent actions across the three direct helpers and reuse them.
+A helper can deliver the authorized packet through confirmed parent-chat
+controls, or prepare it for the Chief. Preserve receipt, source ACK, GO and
+first post-GO activity separately. Reopen at the saved cursor and reconcile
+the original uncertain operation. Read the next batch after processing.
+Bind the current project plan to `sessions roadmap` and use `sessions next`.
+Prepare one successor per busy executor while useful independent work exists.
+On RESULT with released writers, dispatch the next independent task and review
+the returned result in the same active control loop; its scope and consumers
+remain protected until acceptance. ACK alone does not start work: persist and
+observe the bound GO and first activity. Reconcile unknown original attempts,
+continue other eligible lanes, and preserve the exact next action durably.
+The roadmap and GO loop requires protocol 2 or later. Retained protocol-3 journals keep their published event format, Chief review
+and explicit v2-to-v3 upgrade. New strict first-message/profile runs use protocol
+4; do not rewrite an existing journal or relabel a later correction as its first
+message. A completed run
+does not establish an accepted product goal or an active background schedule.
 
 Answer questions, searches, read-only audits, and API discovery directly under
 existing read access, including from an unregistered directory. None requires
@@ -44,6 +99,13 @@ module or microprocess with the same method. Simple implementations and explicit
 stubs can complete a declared stage; no advance decomposition of every leaf is
 required. A path/digest/ACK without its body does not load the method.
 
+Use the existing `agentos qa` stand and `resources/docs/QA_STAND.md` for builds,
+debug and checks across the agreed platform matrix. Reuse project adapters;
+provide light and full profiles without silently dropping unavailable targets.
+Read its approach review when the same user criterion remains blocked across
+builds. Select a concrete alternative probe while retaining the exact rights,
+uncertain-operation scope and saved level; another checksum is not progress.
+
 The shared Solution integrity laws apply at every level. Standalone research or
 calculations may load `agentos workflow guidance --method solution-integrity`
 without task intake; use the same canonical section if the CLI is unavailable.
@@ -58,6 +120,17 @@ findings, remaining gaps and next action, then return to the saved mode, honorin
 any explicit newer owner choice. At major milestones review changed evidence;
 do not repeat a full audit for every small step. Read-only diagnosis needs no
 intake; completion does not establish READY, repaired findings or authority.
+
+Use **Crystal Microscope** when the next result requires an execution map,
+mechanism explanation or performance diagnosis. Load `agentos workflow guidance
+--method crystal-microscope` with the saved development level/scope, then follow
+the packaged `crystal-microscope` skill and `resources/docs/CRYSTAL_MICROSCOPE.md`.
+Without the CLI, read the shared laws and that marked PROCESS section directly.
+Reuse the current map and deepen the selected chain through functions, dependency
+methods and relevant measurements; distinguish source relationships from observed
+calls. This method applies within levels 1–5 and temporary 0 without replacing
+either choice, launching a profiler, granting authority or requiring a new full
+audit after every increment.
 
 The development level defaults to **3** on a **1–5** scale. The owner may set or
 change it at any time for a project, stage or module; retain the latest scoped

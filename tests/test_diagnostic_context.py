@@ -107,9 +107,9 @@ def test_native_default_was_captured_without_inventing_a_saved_owner_choice(setu
     with pytest.raises(GateError, match="context_development_task_choice_missing"):
         context_gate.build(tmp_path, req)
     diagnosis.start(root, task, **run_args(root, home, task), scope="project", reason="Inspect current structure.")
-    assert context_gate.build(tmp_path, req)["development"] == {"level": 3, "scope": "task"}
+    assert context_gate.build(tmp_path, req)["development"] == {"level": 1, "scope": "task"}
     diagnosis.finish(root, task, **run_args(root, home, task), result=finish_result())
-    assert context_gate.build(tmp_path, req)["development"] == {"level": 3, "scope": "task"}
+    assert context_gate.build(tmp_path, req)["development"] == {"level": 1, "scope": "task"}
     assert "development" not in project.load_task(root, task)["answers"]
 
 

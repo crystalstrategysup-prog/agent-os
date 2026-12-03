@@ -34,7 +34,7 @@ the same method at that level and reconnect its result; do not require every
 lowest-level detail upfront. Follow **Project development** in AgentOS
 `docs/PROCESS.md`, carrying the applicable development level in the existing
 plan/packet as described in `operating-modes.md`. Patches, fixes, enhancements and
-continuation inherit that level or default 3; do not reopen the new-development
+continuation inherit that level or default 1; do not reopen the new-development
 choice for a session or recursive step. Bind dependencies to the required
 result or artifact version. A change to one dependency does not halt independent work.
 
