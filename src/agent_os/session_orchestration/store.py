@@ -3,7 +3,8 @@
 import os
 import secrets
 import stat
-from datetime import UTC, datetime
+import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from ..handoff_store import (
@@ -16,7 +17,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier
-from . import chief, chief_profile, chief_profile_review, results, stall
+from . import bootstrap_reference, chief, chief_profile, chief_profile_review, results, stall
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -35,6 +36,14 @@ from .validation import (
 MAX_JOURNAL = 16 * 1024 * 1024
 MAX_COMMAND = 128 * 1024
 MAX_EVENTS = 8192
+
+# Bound the exception to one external prerequisite of one ready action.
+WAIT_READY_TARGET = {
+    'prepare_dispatch': 'task_id', 'prepare_go': 'task_id', 'assign_roadmap_item': 'item_id',
+    'assign_chief_review': 'task_id', 'record_chief_review': 'task_id',
+    'use_chief_helper_result': 'result_id', 'verify_before_accepting': 'task_id',
+    'prepare_chief_helper': 'role', 'send_chief_first_message': 'chief_id',
+}
 
 
 def queue(state, now, events=(), *, original_bindings=False):
@@ -286,8 +295,12 @@ class RunStore:
 
     def next(self, parent=None):
         """Ready work and lookahead, without claiming or sending anything."""
-        state, _events = self._read()
-        result = queue(state, self.clock(), _events)
+        state, events = self._read()
+        return self._next_view(state, events, self.clock(), parent)
+
+    @staticmethod
+    def _next_view(state, events, now, parent):
+        result = queue(state, now, events)
         if parent is not None:
             identifier(parent)
             require(parent in state['parents'], 'unknown_id')
@@ -297,6 +310,97 @@ class RunStore:
                                  or action.get('subject') in {parent, state['chief_id']}]
             result['parent_id'] = parent
         return result
+
+    def wait(self, until=None, after_revision=None, parent=None, awaiting=(), *, ultrafast=False):
+        """Yield within the caller's response. One short slice, no lock, daemon or new owner."""
+        requested_due = instant(until) if until is not None else None
+        require(type(ultrafast) is bool, 'invalid_wait_service_tier')
+        due = None
+        seen = number(after_revision, 0, MAX_EVENTS)
+        require(isinstance(awaiting, (tuple, list)) and len(awaiting) <= 32, 'invalid_wait_target')
+        pending = set()
+        for key in awaiting:
+            require(isinstance(key, str), 'invalid_wait_target')
+            kind, separator, target = key.partition(':')
+            require(kind in WAIT_READY_TARGET and separator and identifier(target), 'invalid_wait_target')
+            pending.add(key)
+        slice_end = time.monotonic() + 45  # Leave room for journal readback on 60-second transports.
+        started = self.clock()
+        while True:
+            # Capture the file identity before reading: an atomic append racing this read
+            # either appears in the projection or wakes the wait, even at the same file size.
+            stamp = self.file.lstat()
+            state, events = self._read()
+            now = self.clock()
+            view = self._next_view(state, events, now, parent)
+            if due is None:
+                # Only the supervisor's actual speed qualifies. A child's requested speed or
+                # Ultra reasoning effort says nothing about its manager's service tier.
+                observed_fast = parent is not None and state['parents'][parent]['observed']['speed'].casefold() == 'ultrafast'
+                interval = 60 if ultrafast or observed_fast else 180
+                due = started + timedelta(seconds=interval)
+                if requested_due is not None:
+                    due = min(due, requested_due)
+            if parent is not None:
+                # Unlike the Chief's next --parent planning filter, this is the manager's own wait.
+                view['actions'] = [row for row in view['actions'] if row.get('parent_id') == parent and
+                                   row['action'] in {'observe_progress_or_result', 'observe_started',
+                                                     'read_native_activity', 'reconcile_native_operation',
+                                                     'reconcile_result_operation', 'observe_result_operation',
+                                                     'confirm_parent_availability'}]
+                view.pop('unread_results', None)
+                view.pop('chief_adoption', None)
+                view.pop('roadmap', None)
+                if 'lanes' in view:
+                    view['lanes'] = {k: v for k, v in view['lanes'].items() if k == parent}
+            require(seen <= state['revision'], 'wait_future_revision')
+            timers = [state['rotation'], *(p['rotation'] for k, p in state['parents'].items()
+                                           if parent is None or k == parent)]
+            boundaries = [instant(t[key]) for t in timers if t['phase'] == 'active'
+                          for key in ('checkpoint_at', 'deadline') if started < instant(t[key])
+                          and (key == 'deadline' or t['checkpoint'] is None)]
+            boundaries.extend(instant(t['deadline']) for t in state['tasks'].values()
+                              if t['phase'] not in {'accepted', 'withdrawn', 'returned', 'result'}
+                              and (parent is None or t['parent_id'] == parent) and started < instant(t['deadline']))
+            boundary = min(boundaries, default=None)
+            actions = {row['action'] for row in view['actions']}
+            ready = []
+            for row in view['actions']:
+                action = row['action']
+                field = WAIT_READY_TARGET.get(action)
+                if field and row.get(field):
+                    key = f'{action}:{row[field]}'
+                    if key not in pending:
+                        ready.append(key)
+            if view.get('phase') == 'completed':
+                outcome = 'completed'
+            elif 'handle_parent_result' in actions:
+                outcome = 'unread_results'
+            elif state['revision'] != seen:
+                outcome = 'journal_changed'
+            elif now >= due:
+                outcome = 'due'
+            elif ready:
+                outcome = 'ready_work'
+            elif boundary is not None and now >= boundary:
+                outcome = 'time_boundary'
+            elif time.monotonic() >= slice_end:
+                outcome = 'slice_elapsed'
+            else:
+                wake_at = min(due, boundary) if boundary is not None else due
+                # UTC controls the operator's check. Monotonic time bounds one invocation.
+                while True:
+                    remaining = min((wake_at - self.clock()).total_seconds(), slice_end - time.monotonic())
+                    if remaining <= 0:
+                        break
+                    latest = self.file.lstat()
+                    if (latest.st_dev, latest.st_ino, latest.st_mtime_ns) != (stamp.st_dev, stamp.st_ino, stamp.st_mtime_ns):
+                        break
+                    time.sleep(min(1, remaining))
+                continue
+            view['wait'] = {'outcome': outcome, 'next_check_at': timestamp(due),
+                            'checked_at': timestamp(now), 'interval_seconds': interval, 'ready_actions': ready}
+            return view
 
     def create(self, command):
         fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
@@ -359,6 +463,9 @@ class RunStore:
                     if parent_submission:
                         owner = event['chief_id']
                     compared = data
+                    if (kind in {'plan', 'assign'} and 'active_wait_version' not in data
+                            and 'active_wait_version' in event['data']):
+                        compared = {**data, 'active_wait_version': event['data']['active_wait_version']}
                     if kind == 'init':
                         compared = dict(data)
                         for key in init_defaults:
@@ -376,6 +483,11 @@ class RunStore:
             require(len(events) == revision, 'revision_conflict')
             require(len(events) < MAX_EVENTS, 'journal_bound')
             require(not state or owner == state['chief_id'], 'chief_owner_mismatch')
+            # Freeze the supervisor instruction in new task episodes only; old receipts and
+            # attempts still render their exact historical packet during reducer replay.
+            if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
+                                    and any(isinstance(row, dict) and 'task' in row for row in data['lanes'])):
+                data = {'active_wait_version': 1, **data}
             if kind == 'init' and 'chief_source' in init_defaults:
                 data = {**data, 'chief_source': chief_profile.default_source()}
                 raw = encoded(data)
@@ -388,6 +500,17 @@ class RunStore:
                 provider = data.get('provider_id')
                 require(isinstance(provider, str) and provider.strip().upper() != UNKNOWN, 'child_provider_unconfirmed')
             state = reduce_event(state, self.run_id, event)
+            bootstrap_message = None
+            if kind == 'chief_bootstrap_send':
+                item = chief_profile.generation(state, data['generation'])
+                attempt = item['attempts'][-1]
+                bootstrap_message = chief_profile.render_message(attempt.get('reference', item['packet']))
+                # Keep historical reducers/replays identical; only a new Send must fit the text budget.
+                if data['generation'] > 1:
+                    require(len(bootstrap_message.encode()) <= bootstrap_reference.MAX_FIRST_MESSAGE,
+                            'successor_bootstrap_locator_required')
+                if 'reference' in attempt:
+                    require(data['handoff_locator']['journal_root'] == str(self.root), 'bootstrap_journal_root_mismatch')
             native_child = None
             if kind in {'child_plan', 'chief_helper_plan', 'child_control'}:
                 native_child = next(c for c in state['children'].values() if c['operation']['id'] == event_id)
@@ -408,9 +531,11 @@ class RunStore:
                     result.update(message=case['message'], message_sha256=case['continuation']['message_sha256'],
                                   checkpoint_sha256=case['checkpoint_sha256'])
             elif kind == 'chief_bootstrap_send':
-                value = chief_profile.generation(state, data['generation'])
-                result.update(packet=value['packet'], message=chief_profile.render_message(value['packet']),
-                              surface_ref=data['surface_ref'], url=data.get('url'))
+                result.update(message=bootstrap_message, surface_ref=data['surface_ref'], url=data.get('url'))
+                if 'reference' in attempt:
+                    result.update(packet_sha256=attempt['packet_sha256'], message_sha256=attempt['message_sha256'])
+                else:
+                    result['packet'] = item['packet']
             elif kind == 'chief_helper_intent':
                 value = chief_profile.generation(state, data['generation'])['helpers'][data['role']]['operations'][-1]
                 result.update(operation=value, native_control=value['action'], arguments=value['call'])

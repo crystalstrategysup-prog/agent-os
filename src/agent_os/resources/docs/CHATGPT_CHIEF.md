@@ -53,6 +53,20 @@ journal and its saved cursor on every pass. Assign each hired parent its
 bound return route. The parent verifies its own workers' output and uses
 `sessions submit-result` to record one RESULT there. The Chief can then see it from any working directory.
 
+Each supervisor stays in its active response during ordinary waits for
+transport, ACK, GO, review or children. This includes the outer Starter,
+Chief, hired managers and helpers supervising their own workers or lower
+sessions. Check attributable progress, correctness and the next action through
+their direct owner. Set the absolute UTC `next_check_at` to the current time
+plus 180 seconds, or 60 seconds for an explicitly observed ultrafast service
+tier. Ultra reasoning effort alone uses the ordinary interval. An earlier
+result, signal or deadline calls for immediate review. Continue independent
+work, then check the clock immediately before waiting. If the time has passed,
+read the inbox/status immediately. Otherwise use bounded `sessions wait`
+slices with the same deadline. On an interruption or update read the original
+journal. An explicitly arranged recovery checkpoint has its own resume
+procedure. Ordinary waiting needs no new user turn.
+
 Handle arrivals in order before choosing affected roadmap work. Check the
 permanent parent URL, task and episode, input version, exact artifact version,
 evidence, satisfied and outstanding criteria, writer release and outstanding
@@ -100,7 +114,7 @@ helper can receive useful new work through `followup_task`; a running helper can
 receive guidance through `send_message`. Do not create duplicate helpers just
 because the browser tab or local process changed.
 
-A new Chief conversation is a new generation. Its first message carries the
+A new Chief conversation is a new generation. Its first message identifies the
 same frozen owner profile, source, archived work and original unresolved IDs.
 The successor adopts its own source and obtains its own three direct helpers.
 Equal path strings across conversations do not transfer native control. Retain
@@ -110,6 +124,50 @@ handoff ACK. This procedure creates no browser session, native assistant,
 scheduler or provider permission by itself; the operator performs and verifies
 those supported actions.
 
+## Deliver a large successor packet
+
+After the real handoff offer, read the successor's full packet from the same
+run. For a new successor send whose full message exceeds 16,384 UTF-8 bytes,
+supply `handoff_locator` in `chief_bootstrap_send.data`. Give the authorized
+journal host and absolute journal root, archive host and absolute receiver
+root, and, when needed, the absolute `source_runtime` on the journal host
+containing the source recorded for this run. When the coordinator uses a
+separately staged build, provide both its absolute `coordinator_runtime` on
+the journal host and its verified `coordinator_wheel_sha256`. Use this build
+for current coordinator commands. The locator may also be used for
+a smaller successor message. Verify the receiver and the successor's read
+access to both locations. The recorded source may be older than the
+implementation transporting this attempt.
+
+The reference-mode send receipt returns the exact first `message`,
+`message_sha256`, `packet_sha256` and the original binding. This message uses
+`agentos.chief-bootstrap-ref/v1` and fits in 16,384 UTF-8 bytes. Retrieve the
+complete original packet using `sessions packet --kind chief-bootstrap
+--generation N` on the recorded run. The Starter sends those exact bytes on the bound
+empty Chat/Pro surface and records their `message_sha256`. Keep each
+unresolved attempt on its original surface. A fresh intent after an
+authoritative absence retains the original attempt and its outcome.
+
+In the new Chief conversation, resolve the original full packet from the
+identified run/generation and read the actual checkpoint and receiver object.
+Check the offer, identities, full rendered bytes and archive bytes against
+their respective digests. Record the operations that actually read them.
+Compute `full_read_sha256` over the UTF-8 attempt ID, one LF byte, then the
+exact full rendered message bytes. A CLI display may add a trailing newline;
+use the bytes covered by `full_message_sha256`. Verify the recorded method
+implementation and policy using the source for this generation. Delivery of
+the reference, reading the entire handoff, adoption of that source and
+transfer of the writer are separate observations.
+
+A fresh transport implementation can deliver an existing generation's
+frozen packet. Record the transport build and its evidence separately from
+the archived workload source. After the first reference-mode event, use a
+reference-aware coordinator for current journal reads and writes. Use the
+recorded runtime separately to verify the historical source. Reopen the same
+run with its original cursor,
+deadlines, attempts and earlier dispositions. Complete the writer transfer
+only on the qualified `handoff_ack`.
+
 ## Typed protocol-4 events
 
 Each mutation uses a unique `event_id`, the current `expected_revision` and the
@@ -118,9 +176,9 @@ authenticate provider claims or perform the external native/browser call.
 
 | Event | Required observation and result |
 | --- | --- |
-| `chief_bootstrap_send` | `generation`, selected `surface_ref`, `sender_ref`, `mode:chat_pro`, observed `model:6 Pro`, `user_message_count:0`, fresh `checked_at`, `evidence`, optional already permanent `url`. The new intent returns the exact `packet` and `message` and one external attempt. |
-| `chief_bootstrap_readback` | Original `generation`, `attempt_id`, `surface_ref`, `outcome`, `checked_at`, `evidence`. Delivered adds the permanent `url`, exact `packet_sha256`, distinct actual `user_ref` and `assistant_ref`, `user_message_index:0` and actual `accepted_at`. Unknown or absent must retain the original URL, including an unbound URL. |
-| `chief_adopt` | Exact packet `identity`, `generation`, `url`, `packet_sha256`, `profile_sha256`, `source_sha256`, first reply `assistant_ref`, `checked_at`, `evidence`. `source_readback` contains actual `implementation_sha256`, `policy_sha256`, `checked_at`, `evidence`. `capabilities` names `native_children`, `model`, `reasoning_effort`, `fork_turns`, each supported, unavailable or UNKNOWN. |
+| `chief_bootstrap_send` | `generation`, selected `surface_ref`, `sender_ref`, `mode:chat_pro`, observed `model:6 Pro`, `user_message_count:0`, fresh `checked_at`, `evidence`, optional already permanent `url`. For a successor, optional `handoff_locator` contains `journal_host`, `journal_root`, `archive_host`, `archive_root` and optional `source_runtime`. Supply `coordinator_runtime` and `coordinator_wheel_sha256` together when identifying a separate coordinator build. The locator is required on a new oversized successor send. The inline intent returns the full `packet`, exact `message` and one original attempt. A reference-mode receipt binds the bounded `message`, `message_sha256` and `packet_sha256` to its original attempt. The recorded reference is available from that attempt on reopen. |
+| `chief_bootstrap_readback` | Original `generation`, `attempt_id`, `surface_ref`, `outcome`, `checked_at`, `evidence`. Delivered adds the permanent `url`, exact `packet_sha256`, distinct actual `user_ref` and `assistant_ref`, `user_message_index:0` and actual `accepted_at`. Reference-mode delivery also includes the exact first `message_sha256`. Unknown or absent must retain the original URL, including an unbound URL. |
+| `chief_adopt` | Exact packet `identity`, `generation`, `url`, `packet_sha256`, `profile_sha256`, `source_sha256`, first reply `assistant_ref`, `checked_at`, `evidence`. `source_readback` contains actual `implementation_sha256`, `policy_sha256`, `checked_at`, `evidence`. For a reference-mode successor, `handoff_readback` contains `packet_sha256`, `full_message_sha256`, `full_read_sha256`, `checkpoint_sha256`, `archive_sha256`, fresh `checked_at` and primary read `evidence`. `capabilities` names `native_children`, `model`, `reasoning_effort`, `fork_turns`, each supported, unavailable or UNKNOWN. |
 | `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. |
 | `chief_helper_intent` | `generation`, exact `role`, supported `action` and concrete `instruction`. Returns native `arguments`. `spawn_agent` includes the exact model, reasoning effort and empty fork. Reuse calls target the existing actual handle. Optional `review_task` binds an acceptance work episode to the current hired RESULT digest. |
 | `chief_helper_readback` | Original generation/role/operation/URL, outcome, `checked_at`, `evidence`. Confirmed adds actual `provider_id`, `native_path:/root/ROLE`, `parent_path:/root`, distinct `invocation_ref`, observed `activity`. A confirmed spawn includes exact `accepted_controls`; unobserved `provider_effective` stays UNKNOWN. |

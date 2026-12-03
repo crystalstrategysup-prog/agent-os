@@ -10,7 +10,8 @@ from copy import deepcopy
 from pathlib import Path
 
 from .. import __version__
-from ..safeio import digest, identifier
+from ..safeio import digest, identifier, sha
+from . import bootstrap_reference
 from .chief import CHAT_POLICY, WORK_POLICY
 from .validation import (
     UNKNOWN,
@@ -147,7 +148,7 @@ def unique_url(state, item, url):
 
 def send(state, data, event):
     fields(data, ('generation', 'surface_ref', 'sender_ref', 'mode', 'model', 'user_message_count',
-                   'checked_at', 'evidence'), ('url',))
+                   'checked_at', 'evidence'), ('url', 'handoff_locator'))
     item = generation(state, data['generation'])
     # A successor's first message is sent by the still-current ledger writer.
     require(item['generation'] == state['chief']['generation'] or
@@ -170,13 +171,20 @@ def send(state, data, event):
         unique_url(state, item, data['url'])
     observation = {**data, 'surface_ref': identifier(data['surface_ref']),
                    'sender_ref': evidence_text(data['sender_ref']), 'evidence': evidence_text(data['evidence'])}
-    item['attempts'].append({'event_id': event['event_id'], 'at': event['at'], 'outcome': 'unknown',
-                             'observation': observation, 'packet_sha256': item['packet']['packet_sha256']})
+    attempt = {'event_id': event['event_id'], 'at': event['at'], 'outcome': 'unknown',
+               'observation': observation, 'packet_sha256': item['packet']['packet_sha256']}
+    if 'handoff_locator' in data:
+        ref = bootstrap_reference.reference(item['packet'], data['handoff_locator'], event['event_id'],
+                                            render_message(item['packet']).encode())
+        message = render_message(ref).encode()
+        require(len(message) <= bootstrap_reference.MAX_FIRST_MESSAGE, 'bootstrap_reference_too_large')
+        attempt.update(reference=ref, message_sha256=sha(message))
+    item['attempts'].append(attempt)
 
 
 def readback(state, data, event):
     fields(data, ('generation', 'attempt_id', 'surface_ref', 'outcome', 'checked_at', 'evidence'),
-           ('url', 'packet_sha256', 'user_ref', 'assistant_ref', 'user_message_index', 'accepted_at'))
+           ('url', 'packet_sha256', 'user_ref', 'assistant_ref', 'user_message_index', 'accepted_at', 'message_sha256'))
     item = generation(state, data['generation'])
     require(item['attempts'] and item['attempts'][-1]['event_id'] == data['attempt_id'], 'chief_attempt_mismatch')
     attempt = item['attempts'][-1]
@@ -186,6 +194,10 @@ def readback(state, data, event):
     fresh(event['at'], data['checked_at'], (attempt.get('readback') or {}).get('checked_at', attempt['at']))
     proof = evidence_text(data['evidence'])
     outcome = enum(data['outcome'], ('unknown', 'absent', 'delivered'))
+    if 'reference' in attempt and outcome == 'delivered':
+        require(data.get('message_sha256') == attempt['message_sha256'], 'chief_message_mismatch')
+    else:
+        require('message_sha256' not in data, 'unexpected_bootstrap_message_hash')
     if outcome == 'delivered':
         require(data.get('packet_sha256') == item['packet']['packet_sha256'], 'chief_packet_mismatch')
         require(type(data.get('user_message_index')) is int and data['user_message_index'] == 0,
@@ -209,7 +221,7 @@ def readback(state, data, event):
 
 def adopt(state, data, event):
     fields(data, ('generation', 'identity', 'url', 'packet_sha256', 'profile_sha256', 'source_sha256',
-                   'source_readback', 'assistant_ref', 'capabilities', 'checked_at', 'evidence'))
+                   'source_readback', 'assistant_ref', 'capabilities', 'checked_at', 'evidence'), ('handoff_readback',))
     item = generation(state, data['generation'])
     require(item['delivery'] is not None and item['adoption'] is None, 'chief_delivery_required')
     p = item['packet']
@@ -217,6 +229,13 @@ def adopt(state, data, event):
             all(data[key] == p[key] for key in ('packet_sha256', 'profile_sha256', 'source_sha256')),
             'chief_adoption_mismatch')
     require(data['assistant_ref'] == item['delivery']['assistant_ref'], 'chief_adoption_turn_mismatch')
+    attempt = item['attempts'][-1]
+    if 'reference' in attempt:
+        handoff = data.get('handoff_readback')
+        bootstrap_reference.check_handoff_readback(handoff, attempt, render_message(p).encode())
+        fresh(event['at'], handoff['checked_at'], item['delivery']['accepted_at'])
+    else:
+        require('handoff_readback' not in data, 'unexpected_handoff_readback')
     proof = data['source_readback']
     fields(proof, ('implementation_sha256', 'policy_sha256', 'checked_at', 'evidence'))
     require(all(proof[key] == p['source'][key] for key in ('implementation_sha256', 'policy_sha256')),

@@ -1133,6 +1133,35 @@
       "contract": "Read the current ready frontier and one-step lookahead, optionally for --parent. Suggestions reserve nothing; commit each action with the current revision before any supported external effect."
     },
     {
+      "name": "sessions wait",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Wait one bounded slice after --after-revision. The ordinary check interval is 180 seconds, or 60 for explicitly selected ultrafast service. Reuse --until for the absolute deadline across slices. Wake for an unread parent result, a changed revision, a ready independent action or the next check. The supervising caller reads the actual expected surface. --parent scopes the manager view. --awaiting identifies an individual action and target."
+    },
+    {
+      "name": "sessions inbox",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read the canonical parent RESULT rows after the durable Chief handling cursor and the recorded decisions and outstanding obligations."
+    },
+    {
+      "name": "sessions submit-result",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Publish one bound aggregate RESULT from its assigned parent with the original identity and URL. The Chief independently handles acceptance, review and subsequent dispatch."
+    },
+    {
       "name": "sessions history",
       "effect": "read_only",
       "status_values": [

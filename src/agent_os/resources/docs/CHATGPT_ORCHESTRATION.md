@@ -85,8 +85,12 @@ settings separate.
 
 On an ordinary reopen, inspect the same Chief conversation and helper handles
 before issuing another instruction. On a new Chief generation, retain the old helpers and any unresolved
-operations under their original owner, deliver the bound successor first packet
-and verify its source adoption before transferring the ledger writer. Establish the successor's three helpers in its own conversation
+operations under their original owner. For a large successor packet, bind the
+reference to the canonical journal and verified receiver in the original send
+intent. Send its exact returned first message. The successor reads the entire
+packet, checkpoint, archive and recorded source before the qualified writer
+transfer. Record the new transport build and original source pins separately.
+Establish the successor's three helpers in its own conversation
 and retain the earlier identities in history. Hired parents keep their existing
 work and bindings.
 
@@ -107,6 +111,21 @@ working parents active, hold dependent consumers until acceptance and retain
 unfinished deliveries and reviews after the cursor moves. A new arrival during
 handling is picked up at the next read. Once the pending list is empty, resume
 integration and prepare more work.
+
+During an ordinary wait each supervisor keeps its current response active.
+The outer Starter monitors the Chief, the Chief monitors its managers, and
+each manager or helper monitors its own workers or lower sessions. Inspect
+real progress, check the work against its criteria and assign the next
+permitted action through the direct owner. After a journal read, hold its revision and set the next absolute
+UTC check to the current time plus 180 seconds, or 60 seconds for an explicitly
+observed ultrafast service tier. Reasoning effort is a separate setting. An
+ordinary check set at 12:00 is due at 12:03. If independent work or reasoning
+lasts until 12:04, check the inbox immediately. If it ends before 12:03, use a
+bounded `sessions wait --root ROOT --run RUN --until TIME --after-revision N`
+and preserve the target through successive slices. A parent can add
+`--parent P`. New work, an earlier clock boundary or a fresh signal may bring
+the check forward. Re-read after each substantive step. The manager remains
+available to its existing workers without asking the owner to resume.
 
 Assign available helpers independent actions in parallel and use their returned
 evidence. A helper with observed parent-chat access may contact its assigned

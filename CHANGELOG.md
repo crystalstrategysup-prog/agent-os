@@ -15,6 +15,16 @@
   same-tab Stop attempts and one checkpoint continuation with delivery/start
   evidence. Independent child and external operation outcomes remain visible.
 
+- Deliver large successor handoffs through a bounded first message linked to
+  the original run and verified archive. Track physical delivery, the
+  successor's full-packet and archive readback, and source adoption separately.
+
+- Keep supervisors of subordinate sessions or native workers active during
+  ordinary waits. Set a three-minute absolute check, or one minute for an
+  explicitly observed ultrafast service tier. The read-only
+  `sessions wait` command checks that deadline and wakes for journal
+  progress or ready work in bounded slices.
+
 # 0.8.0rc2076 — bind the Chief's first message and direct helpers
 
 - Freeze the owner task, pinned method and named direct-helper profile for a

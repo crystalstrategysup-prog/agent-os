@@ -7,6 +7,8 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from agent_os.handoff_store import encoded
+from agent_os.safeio import digest
 from agent_os.session_orchestration.store import RunStore
 
 
@@ -85,6 +87,43 @@ class Coordination(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.event('plan', {'chat_pro': 0, 'work': 2})
         self.assertEqual(len(self.store.status()['parents']), 9)
+
+    def test_old_and_new_assignment_retries_preserve_the_frozen_parent_instruction(self):
+        self.lane()
+        self.event('assign', {'task_id': 'direct', 'parent_id': 'lane', 'write_scope': [], 'dependencies': [],
+                              'objective': 'Review the library'}, key='direct-id')
+        self.event('plan', {'chat_pro': 1, 'work': 1, 'lanes': [
+            {'parent_id': 'chat-review', 'mode': 'chat_pro', 'task': {'task_id': 'bulk', 'write_scope': [],
+             'dependencies': [], 'objective': 'Review the schema'}}]}, key='plan-id')
+        current = self.store.file.read_bytes()
+        for current_format in (False, True):
+            with self.subTest(current_format=current_format), tempfile.TemporaryDirectory() as directory:
+                reopened = RunStore(Path(directory), 'integrate', clock=lambda: self.now)
+                journal = json.loads(current)
+                originals = []
+                for event in journal['events']:
+                    if event['kind'] not in ('assign', 'plan'):
+                        continue
+                    original = {key: event[key] for key in ('event_id', 'kind', 'chief_id')}
+                    original['expected_revision'] = event['revision'] - 1
+                    original['data'] = {k: v for k, v in event['data'].items() if k != 'active_wait_version'}
+                    originals.append(original)
+                    self.assertEqual(event['data']['active_wait_version'], 1)
+                    if not current_format:
+                        event['data'] = original['data']
+                journal['sha256'] = digest([journal['schema'], journal['run_id'], journal['events']])
+                frozen = encoded(journal)
+                reopened.file.write_bytes(frozen)
+                packets = [reopened.packet(task) for task in ('direct', 'bulk')]
+                self.assertEqual([('next_check_at' in p['receipt_protocol']) for p in packets], [current_format] * 2)
+                for original in originals:
+                    receipt = reopened.apply(original)
+                    self.assertFalse(receipt['committed'])
+                    self.assertFalse(receipt['external_attempt_once'])
+                    with self.assertRaisesRegex(ValueError, 'event_id_conflict'):
+                        reopened.apply({**original, 'data': {**original['data'], 'changed': True}})
+                self.assertEqual(reopened.file.read_bytes(), frozen)
+                self.assertEqual([reopened.packet(task) for task in ('direct', 'bulk')], packets)
 
     def test_unknown_send_survives_restart_no_second_writer(self):
         self.lane()

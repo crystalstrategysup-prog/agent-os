@@ -1,5 +1,6 @@
 """Public-store regressions for a Chief's first message and own native lineage."""
 
+import hashlib
 import tempfile
 import unittest
 from copy import deepcopy
@@ -42,21 +43,36 @@ class MainChief(unittest.TestCase):
                                  'chief_id': state['chief_id'], 'kind': kind, 'data': data})
 
     def sent(self, generation=1, url=None, **changes):
+        if generation > 1:
+            changes.setdefault('handoff_locator', {'journal_host': 'fixture', 'journal_root': str(self.root),
+                                                   'archive_host': 'fixture', 'archive_root': '/fixture/archives'})
         return self.emit('chief_bootstrap_send', **{
             'generation': generation, 'surface_ref': 'chief-tab-' + str(generation), 'sender_ref': 'starter-first-message',
             'mode': 'chat_pro', 'model': '6 Pro', 'user_message_count': 0, 'checked_at': self.at,
             'evidence': 'Observed the empty selected Chat Pro composer', **({'url': url} if url else {}), **changes})
 
     def delivery(self, sent, generation=1, url=None):
+        binding = ({k: sent[k] for k in ('packet_sha256', 'message_sha256')} if 'message_sha256' in sent
+                   else {'packet_sha256': sent['packet']['packet_sha256']})
         return {'generation': generation, 'attempt_id': sent['event_id'], 'surface_ref': sent['surface_ref'],
-                'url': url or self.url, 'outcome': 'delivered', 'packet_sha256': sent['packet']['packet_sha256'],
+                'url': url or self.url, 'outcome': 'delivered', **binding,
                 'user_ref': 'first-user-' + str(generation), 'assistant_ref': 'first-assistant-' + str(generation),
                 'user_message_index': 0, 'accepted_at': self.at, 'checked_at': self.at,
                 'evidence': 'Actual first user message and distinct subsequent assistant'}
 
     def adoption(self, generation=1, url=None):
         p = self.store.packet(kind='chief-bootstrap', generation=generation)
-        return {'generation': generation, 'identity': p['identity'], 'url': url or self.url,
+        handoff = {}
+        if generation > 1:
+            attempt = self.store.status()['chief']['generations'][str(generation)]['attempts'][-1]
+            ref = attempt['reference']
+            bound_bytes = attempt['event_id'].encode() + b'\n' + chief.render_message(p).encode()
+            handoff = {'handoff_readback': {
+                'packet_sha256': p['packet_sha256'], 'full_message_sha256': ref['full_message_sha256'],
+                'full_read_sha256': hashlib.sha256(bound_bytes).hexdigest(),
+                'checkpoint_sha256': ref['checkpoint']['sha256'], 'archive_sha256': ref['archive']['sha256'],
+                'checked_at': self.at, 'evidence': 'Synthetic read of the bound fixture packet and archive'}}
+        return {'generation': generation, 'identity': p['identity'], 'url': url or self.url, **handoff,
                 **{key: p[key] for key in ('packet_sha256', 'profile_sha256', 'source_sha256')},
                 'source_readback': {**{key: p['source'][key] for key in ('implementation_sha256', 'policy_sha256')},
                                     'checked_at': self.at, 'evidence': 'Read the pinned policy and actual module inventory'},

@@ -151,7 +151,7 @@ def assign(state, data, event):
     if strict:
         data = roadmap.bind_roadmap_assignment(state, data)
     fields(data, ('task_id', 'parent_id', 'objective', 'write_scope', 'dependencies'),
-           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', *extra))
+           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', 'active_wait_version', *extra))
     parent = lookup(state['parents'], data['parent_id'])
     active(state, parent, event['at'])
     key = identifier(data['task_id'])
@@ -183,6 +183,8 @@ def assign(state, data, event):
             'worktree': relpath(data['worktree']) if 'worktree' in data else None,
             'instructions': string(data['instructions'], 8000) if 'instructions' in data else None,
             'continues': data.get('continues'), 'receipts': {}, 'reviews': [], 'open_reviews': [], 'phase': 'planned', 'attempt_id': None}
+    if 'active_wait_version' in data:
+        task['active_wait_version'] = number(data['active_wait_version'], 1, 1)
     if strict:
         needed = requirements(data.get('requirements', {}))
         require(all(task[k] is not None for k in needed['source']), 'required_source_missing')
@@ -221,6 +223,15 @@ def assignment(state, key):
         packet['receipt_protocol'] = ('Return identity unchanged with ACK. Start writes only on chief confirmation of running. '
                                       'Stay inside assigned scope, reserve any native child scopes through the chief, and release '
                                       'all writers before RESULT. Preserve attempt IDs for uncertain effects.')
+    if 'active_wait_version' in task:
+        packet['receipt_protocol'] += (
+            ' If you supervise subordinate sessions or native children, keep this response active during ordinary waits. '
+            'Check their real progress, evidence, correctness and next action. Continue independent work. Otherwise set '
+            'an absolute UTC next_check_at 180 seconds from now, or 60 seconds only on an explicitly selected ultrafast '
+            'service tier. Ultra reasoning alone uses 180 seconds. An earlier actual deadline or new result wins. Use a bounded timed '
+            'wait or yield; check the actual clock before sleeping. On wake inspect the real external receipt or activity '
+            'and the shared journal. If overdue check immediately. Resume waiting on the same deadline when appropriate. '
+            'A pending receipt or helper alone does not end your response. Preserve original effects and authority.')
     if 'execution_mode' in task:
         packet['schema'] = 'agentos.chatgpt-task/v3'
         packet['delegation'] = chief.CHAT_POLICY if task['execution_mode'] == 'chat_pro' else chief.WORK_POLICY

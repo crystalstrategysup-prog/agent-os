@@ -8,8 +8,39 @@ New runs default to protocol 4. It freezes the strict owner profile, actual
 loaded implementation/policy and full `chief_instructions` at init. Read
 `packet --kind chief-bootstrap [--generation N]` before delivery, and follow
 [the exact first-message and own-helper protocol](CHATGPT_CHIEF.md).
-The Starter records first-message delivery; the Chief records actual source
-adoption, its three direct handles, each returned report and concrete use.
+The Starter records first-message delivery. On a new successor send with a
+full rendering larger than 16,384 UTF-8 bytes, provide the authorized
+`handoff_locator`. The receipt supplies a bounded first message and
+binds it to the full historical packet by digest. The original packet remains
+readable via `sessions packet --kind chief-bootstrap --generation N`.
+The successor resolves and verifies the packet,
+checkpoint and archive in its own `handoff_readback`, then records adoption of
+the pinned source. The run tracks its three direct handles, each returned
+report and concrete use.
+`sessions wait --root ROOT --run RUN --after-revision N [--until UTC_TIME]`
+is a read-only way for an active coordinator to await the next check. Scope a
+parent check with `--parent P`. The first call without `--until` sets the
+absolute UTC target to the current clock plus 180 seconds, or 60 seconds for an
+explicitly observed ultrafast service tier (`--ultrafast` or the current
+parent’s recorded `observed.speed`). Ultra reasoning effort alone uses the
+ordinary interval. Read `wait.interval_seconds` and `wait.next_check_at`.
+Pass the original target in `--until` on subsequent slices. An earlier
+requested boundary is honored and a later one is capped at the policy horizon. A supervisor already waiting on an external
+action can repeat `--awaiting ACTION:ID` for its actual outstanding requests,
+for example `--awaiting send_chief_first_message:cursor-chief-g2`. Check
+`wait.ready_actions` for scoped action keys. Other eligible work still wakes
+the supervisor. The response contains the current next actions
+and `wait.outcome`, `wait.next_check_at`, `wait.checked_at`. Outcomes include
+`completed`, `unread_results`, `journal_changed`, `due`, `ready_work`,
+`time_boundary` and `slice_elapsed`. One wait slice is at most 45 seconds inside the 60-second outer bound.
+Continue eligible work or poll again in the current response with the original
+UTC target. Read the clock again before waiting. If already due, read the
+journal immediately. The wait reads the run journal. For an expected browser ACK,
+host receipt or native completion outside that journal, inspect its original
+surface at the scheduled check or on the next returned slice. Record the actual
+observation before treating it as progress. A planned same-Chief restore uses
+its own checkpoint.
+
 The named legacy `packet --kind chief --chief ID` remains readable for its
 recorded generation. Packet reads perform no external action.
 

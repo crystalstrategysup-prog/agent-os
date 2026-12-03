@@ -24,6 +24,20 @@ cover duplicate or stale decisions, concurrent arrivals, conflicting writers,
 legacy replay and restart with uncertain operations. Keep unobserved behavior
 explicit in the release evidence.
 
+A supervisor awaiting an ordinary ACK, review or worker report stays in its
+current response. Exercise this both for the outer coordinator and a manager
+with its own workers. Verify the 180-second ordinary interval and the
+60-second interval for an explicitly observed ultrafast service tier. Include
+a supervisor with ultra reasoning and ordinary service. Schedule a check from
+an observed clock, run unrelated
+work past the check, and observe an immediate journal read. Verify that an
+earlier worker return also wakes the supervisor and receives a substantive
+progress and correctness check through its direct owner. Observe a manager
+read an actual external ACK, host receipt or native report on its original
+surface and take the resulting action in that same response. In a separate
+controlled restore exercise, record the actual suspended response and resumed
+cursor. Only that exercise intentionally ends the active response.
+
 ## Strict first-message profile (protocol 4)
 
 Qualify a fresh generated first packet and a successor packet against their

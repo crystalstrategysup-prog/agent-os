@@ -33,8 +33,9 @@ For authorized ChatGPT multi-session development, read the installed
 `resources/docs/CHATGPT_ORCHESTRATION.md` and `CHATGPT_SESSIONS_CONTRACT.md`.
 For a new run use protocol 4 and read `resources/docs/CHATGPT_CHIEF.md`.
 Persist the full owner task and permitted inputs in `chief_instructions` at init.
-The Starter sends the generated `sessions packet --kind chief-bootstrap` as the
-first user message, using one durable `chief_bootstrap_send` intent. Read back
+The Starter reads the full `sessions packet --kind chief-bootstrap` and sends
+the exact first `message` from one durable `chief_bootstrap_send` intent. Large
+successors use its bounded reference and verify the full packet and archive. Read back
 the actual first-message index, permanent conversation and separate source ACK.
 The MAIN Chat/Pro Chief must obtain exactly three OWN DIRECT native assistants:
 `roadmap_coord`, `contract_control`, `evidence_acceptance`, each with exact native
@@ -52,6 +53,14 @@ episode before accepting that task. Continue disjoint ready work during review.
 On reopen reuse the bound handles and reconcile original uncertain operations.
 On rotation deliver the same persisted profile and source in the successor's
 first packet. The successor creates its own direct team on its own conversation.
+Each supervisor, from the outer Starter to a helper managing its own native
+children or lower sessions, stays active through ordinary waits. Check actual
+progress, correctness and next actions through the direct owner. Set an absolute
+UTC check 180 seconds ahead, or 60 seconds on an explicitly observed ultrafast
+service tier. Ultra reasoning alone uses 180 seconds. Check early arrivals and
+nearer deadlines promptly, perform independent work, then read the clock again. Use short `sessions wait` slices
+with that same target, or read immediately if already due.
+
 When the selected run supports the result cursor, read `sessions inbox` at
 entry, after each substantive step, before assigning work and while waiting.
 Handle parent returns first. Save each decision, its owner and next action.
