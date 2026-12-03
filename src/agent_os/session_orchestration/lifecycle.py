@@ -277,6 +277,9 @@ def reduce_event(state, run, event):
     elif kind == 'chief_review':
         reviewer = chief_profile_review if chief_profile.enabled(state) else chief
         reviewer.review(state, data, event)
+    elif kind == 'project_bind':
+        from .project_work import bind
+        bind(state, data)
     elif kind == 'owner_reassign':
         reassignment.claim(state, data, event)
     elif kind == 'feedback':

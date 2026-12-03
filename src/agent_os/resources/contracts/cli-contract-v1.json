@@ -1106,6 +1106,15 @@
       "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
     },
     {
+      "name": "sessions project-work",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "List the existing runs for a project with optional scope search, delegation, current Chief URL and timestamped evidence, while keeping declared phase separate. Optional project_id at intake or project_bind records the mapping in the existing run."
+    },
+    {
       "name": "sessions status",
       "effect": "read_only",
       "status_values": [

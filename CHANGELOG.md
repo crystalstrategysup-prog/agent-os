@@ -1,5 +1,7 @@
 # 0.8.0rc2077 — continue development from the parent-result cursor
 
+- Find existing project work by project ID and optional scope, including delegated runs and the last recorded action, evidence, time and Chief URL.
+
 - Allow the supervising Chief working with the owner to reassign the Chief in the same run. A known active incumbent requires the owner’s disposition. Previous operations and history are retained.
 
 - Read pending hired-parent returns and their saved dispositions from the

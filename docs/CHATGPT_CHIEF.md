@@ -124,6 +124,8 @@ without the predecessor's cooperation. If the incumbent is actually working,
 use the owner’s specific disposition or ask for it once. Keep outstanding
 writer scopes and external effects separately visible.
 
+Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]`. Read the actual Chief URL, latest action, UTC and evidence, including delegated runs.
+
 ## Deliver a large successor packet
 
 After the real handoff offer, read the successor's full packet from the same

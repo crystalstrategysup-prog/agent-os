@@ -96,6 +96,8 @@ Establish the successor's three helpers in its own conversation
 and retain the earlier identities in history. Hired parents keep their existing
 work and bindings.
 
+To find who is working on the project or a particular area, use `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]`. Compare the named Chief and actual activity with its evidence and time. Follow delegated runs when another Chief owns that area.
+
 An owner working with the supervising Chief authorizes that supervisor to
 reassign the Chief in the existing run. Use `sessions reassign-chief` and
 record the direct instruction, latest observation and the actual supervising

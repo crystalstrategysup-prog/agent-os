@@ -10,11 +10,11 @@ from pathlib import Path
 
 from ..handoff_store import parse
 from ..safeio import GateError
-from . import role_faq
+from . import project_work, role_faq
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'reassign-chief', 'history', 'faq', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'reassign-chief', 'history', 'project-work', 'faq', 'archive')
 
 
 def read_command(path):
@@ -41,6 +41,10 @@ def main(argv=None):
             p.add_argument('--role', required=True, choices=role_faq.HEADINGS)
             continue
         p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
+        if cmd == 'project-work':
+            p.add_argument('--project', required=True, help='Stable project ID')
+            p.add_argument('--scope', help='Narrow the view to a goal or area')
+            continue
         p.add_argument('--run', required=True, help='Exact run ID')
         if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback', 'reassign-chief'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
@@ -62,7 +66,9 @@ def main(argv=None):
     register_archive_cli(commands)
     args = parser.parse_args(argv)
     try:
-        if args.action == 'faq':
+        if args.action == 'project-work':
+            result = project_work.lookup(args.root, args.project, args.scope)
+        elif args.action == 'faq':
             result = role_faq.read(args.role)
         elif args.action == 'archive':
             from ..session_archive import dispatch_archive

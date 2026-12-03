@@ -451,7 +451,7 @@ class RunStore:
 
     def create(self, command):
         fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                                               'chief_profile', 'chief_source', 'chief_instructions'))
+                                                               'chief_profile', 'chief_source', 'chief_instructions', 'project_id', 'scope', 'supervising_run'))
         require(type(command.get('protocol_version', 4)) is int and command.get('protocol_version', 4) in {2, 3, 4},
                 'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}

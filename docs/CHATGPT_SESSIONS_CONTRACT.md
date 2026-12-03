@@ -52,6 +52,19 @@ then record the actual episode result and `chief_review` using `generation`,
 optional `resolves`. Apply that report through `chief_use` naming this review
 event. An unrelated report or a stale RESULT digest cannot accept the task.
 
+## Find work under a project
+
+`sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]`
+lists work for the existing AgentOS project. With no scope filter, it includes
+work delegated to other Chiefs or sessions. A development retains its original
+run ID and objective. Optional `scope` describes which part of the project is
+being handled and `supervising_run` identifies the delegating run. In a new
+run supply `project_id`, and these optional fields as needed. A current writer
+can add `project_bind` with that information to an older run. Keep earlier run
+IDs, event history and archives. The view distinguishes recorded bindings from
+archival evidence and unbound work. Inspect the actual Chief URL and latest
+evidenced activity and UTC time alongside the declared phase.
+
 ## Owner-directed Chief reassignment
 
 `sessions reassign-chief --root ROOT --run RUN --input FILE|-` appends one
