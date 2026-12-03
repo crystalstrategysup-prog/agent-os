@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief, chief_helpers, chief_profile, chief_profile_review, feedback, results, stall, supervisor_orders
+from . import chief, chief_helpers, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervisor_orders
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -119,9 +119,12 @@ def recovery_digest(state, subject):
 def rotate(state, kind, data, event):
     at = event['at']
     common = ('subject', 'evidence')
-    required = {'checkpoint': ('remaining', 'next_action'), 'drain': (), 'handoff_offer': ('successor_id', 'writers_released'),
+    directed = state.get('owner_reassignment') and data.get('subject') == state['chief_id']
+    required = {'checkpoint': ('remaining', 'next_action'), 'drain': (), 'handoff_offer': ('successor_id',) if directed else ('successor_id', 'writers_released'),
                 'handoff_ack': ('successor_id', 'offer_id', 'checkpoint_sha256', 'nonce')}[kind]
     optional = {'handoff_ack': ('url', 'surface_ref', 'observed'), 'checkpoint': ('supersedes',)}.get(kind, ())
+    if directed and kind == 'handoff_offer':
+        optional = ('writers_released',)
     fields(data, (*common, *required), optional)
     subject = identifier(data['subject'])
     timer = timer_for(state, subject)
@@ -148,9 +151,11 @@ def rotate(state, kind, data, event):
         require(timer['checkpoint'] is not None and timer['phase'] == 'active', 'checkpoint_required')
         timer['phase'] = 'draining'
     elif kind == 'handoff_offer':
-        require(data['writers_released'] is True, 'outgoing_writer_release_required')
+        require(directed or data['writers_released'] is True, 'outgoing_writer_release_required')
         require(timer['phase'] == 'draining' and not timer['offer'], 'drain_required')
-        require(timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
+        # A directed transfer keeps the same live journal: late participant receipts
+        # remain above the saved cursor without requiring another predecessor cycle.
+        require(directed or timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
         require(any(a['checkpoint_sha256'] == timer['checkpoint']['sha256'] for a in state['archives'].values()), 'durable_archive_receipt_required')
         successor = identifier(data['successor_id'])
         used = set(state['parents']) | {state['chief_id']} | {h['subject'] for h in state['handoffs']}
@@ -167,7 +172,9 @@ def rotate(state, kind, data, event):
     else:
         offer = timer['offer']
         require(offer and all(data[k] == offer[k] for k in ('successor_id', 'offer_id', 'checkpoint_sha256', 'nonce')), 'handoff_receipt_mismatch')
-        require(timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
+        # A directed transfer keeps the same live journal: late participant receipts
+        # remain above the saved cursor without requiring another predecessor cycle.
+        require(directed or timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
         successor = offer['successor_id']
         require(successor not in state['parents'] and successor != state['chief_id'], 'successor_in_use')
         next_chief = chief_profile.qualified_successor(state, successor) if chief_profile.enabled(state) and subject == state['chief_id'] else None
@@ -181,6 +188,8 @@ def rotate(state, kind, data, event):
             state.update(chief_id=successor, rotation=window(at))
             if next_chief is not None:
                 state['chief']['generation'] = next_chief['generation']
+            if directed:
+                state['handoffs'][-1]['owner_reassignment'] = state.pop('owner_reassignment')
         else:
             old = state['parents'][subject]
             new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'], **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
@@ -268,6 +277,8 @@ def reduce_event(state, run, event):
     elif kind == 'chief_review':
         reviewer = chief_profile_review if chief_profile.enabled(state) else chief
         reviewer.review(state, data, event)
+    elif kind == 'owner_reassign':
+        reassignment.claim(state, data, event)
     elif kind == 'feedback':
         feedback.submit(state, data, event)
     elif kind == 'feedback_update':

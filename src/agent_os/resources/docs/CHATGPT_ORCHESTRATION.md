@@ -96,6 +96,14 @@ Establish the successor's three helpers in its own conversation
 and retain the earlier identities in history. Hired parents keep their existing
 work and bindings.
 
+An owner working with the supervising Chief authorizes that supervisor to
+reassign the Chief in the existing run. Use `sessions reassign-chief` and
+record the direct instruction, latest observation and the actual supervising
+Chief. When the incumbent is working, use the owner’s specific disposition for that incumbent. Ask only when it is missing. An unavailable surface may leave its
+activity unknown. Preserve the cursor, writers and outstanding effects under
+their original identities. The new Chief adopts its source and establishes
+its own roster through the existing method.
+
 ## Handle parent returns from the journal
 
 Give each hired manager the return route for its own assignment in the

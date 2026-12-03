@@ -52,6 +52,21 @@ then record the actual episode result and `chief_review` using `generation`,
 optional `resolves`. Apply that report through `chief_use` naming this review
 event. An unrelated report or a stale RESULT digest cannot accept the task.
 
+## Owner-directed Chief reassignment
+
+`sessions reassign-chief --root ROOT --run RUN --input FILE|-` appends one
+`owner_reassign` event with an original event ID and current expected revision.
+The owner working with the supervising Chief may authorize this reassignment
+directly. Name `incumbent_id`, `successor_id`, the actual `supervising_chief`,
+`owner_instruction_ref`, observed `incumbent_activity` (active, inactive or
+unknown) and `observation`. If the incumbent is active, record
+`owner_disposition` specifying what to do with it. An existing specific
+owner decision suffices; ask only if that decision is missing. The former Chief need not
+perform the transfer. The journal changes its authorized writer while retaining
+the cursor, original actors, history, clocks, scopes and unresolved attempts.
+An expired clock or an unavailable page does not establish that external
+work has stopped. The successor confirms its own source and capabilities.
+
 ## Publish a parent return and advance the cursor
 
 Use the existing canonical run. Provide its hired manager with the authorized

@@ -1,5 +1,7 @@
 # 0.8.0rc2077 — continue development from the parent-result cursor
 
+- Allow the supervising Chief working with the owner to reassign the Chief in the same run. A known active incumbent requires the owner’s disposition. Previous operations and history are retained.
+
 - Read pending hired-parent returns and their saved dispositions from the
   existing run journal. Keep result versions, evidence, open criteria,
   released scope, review ownership and uncertain operations attributable.

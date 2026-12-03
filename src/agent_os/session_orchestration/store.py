@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, chief, chief_profile, chief_profile_review, feedback, results, stall, supervisor_orders
+from . import bootstrap_reference, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -56,6 +56,9 @@ def queue(state, now, events=(), *, original_bindings=False):
     roadmap = roadmap_view(state, timestamp(now))
     if strict(state) or 'roadmap' in state:
         view.update(roadmap=roadmap, goal_status=roadmap['goal_status'])
+    if state.get('owner_reassignment'):
+        view['owner_reassignment'] = state['owner_reassignment']
+        view['journal_writer'] = state['owner_reassignment']['supervising_chief']
     if chief_profile.enabled(state):
         view['chief_adoption'] = chief_profile.view(state)
     inbox = results.rows(state, events)
@@ -256,7 +259,9 @@ class RunStore:
             fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'))
             require(type(event['revision']) is int and event['revision'] == revision, 'journal_revision')
             key = identifier(event['event_id'])
-            require(key not in seen and (state is None or event['chief_id'] == state['chief_id']), 'journal_identity')
+            participant = event['kind'] in ('result', 'feedback')
+            require(key not in seen and (state is None or reassignment.writer(state, event['kind'], event['data'],
+                    event['chief_id'], participant=participant)), 'journal_identity')
             seen.add(key)
             state = reduce_event(state, self.run_id, event)
         return state, events
@@ -265,6 +270,8 @@ class RunStore:
         state, _events = self._read()
         result = {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
                   'current_live_child_count': UNKNOWN}
+        if state.get('owner_reassignment'):
+            result['journal_writer'] = state['owner_reassignment']['supervising_chief']
         if 'result_cursor_version' in state or 'feedback' in state or any('result_handling' in t for t in state['tasks'].values()):
             inbox = results.rows(state, _events)
             count = sum(row.get('kind') == 'feedback' for row in inbox['unread'])
@@ -465,10 +472,19 @@ class RunStore:
         return self._commit('init', data, command['event_id'], 0, command['chief_id'],
                             init_defaults=defaults)
 
+    def reassign_chief(self, command):
+        fields(command, ('event_id', 'expected_revision', 'data'))
+        data = command['data']
+        require(isinstance(data, dict) and isinstance(data.get('supervising_chief'), str),
+                'owner_reassignment_identity')
+        return self._commit('owner_reassign', data, command['event_id'], command['expected_revision'],
+                            data['supervising_chief'])
+
     def apply(self, command):
         fields(command, ('event_id', 'expected_revision', 'kind', 'data'), ('chief_id',))
         kind = identifier(command['kind'])
         require(kind != 'init', 'use_init')
+        require(kind != 'owner_reassign', 'use_reassign_chief')
         if kind == 'feedback':
             data = command['data']
             require(isinstance(data, dict) and isinstance(data.get('reporter'), dict)
@@ -536,12 +552,13 @@ class RunStore:
                     return {**artifact, 'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
             if parent_submission:
-                owner = state['chief_id']
+                owner = (state.get('owner_reassignment') or {}).get('supervising_chief', state['chief_id'])
                 if revision is None:
                     revision = len(events)
             require(len(events) == revision, 'revision_conflict')
             require(len(events) < MAX_EVENTS, 'journal_bound')
-            require(not state or owner == state['chief_id'], 'chief_owner_mismatch')
+            require(not state or reassignment.writer(state, kind, data, owner, participant=parent_submission),
+                    'chief_owner_mismatch')
             # Freeze the supervisor instruction in new task episodes only; old receipts and
             # attempts still render their exact historical packet during reducer replay.
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
@@ -607,6 +624,9 @@ class RunStore:
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
                       'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+            if kind == 'owner_reassign':
+                result['handoff_writer'] = state['owner_reassignment']['supervising_chief']
+                result['successor_id'] = data['successor_id']
             if kind == 'feedback':
                 result['artifact'] = state['feedback'][event_id]['artifact']
             if kind in stall.EFFECTS:

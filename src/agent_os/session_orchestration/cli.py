@@ -14,7 +14,7 @@ from . import role_faq
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'history', 'faq', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'reassign-chief', 'history', 'faq', 'archive')
 
 
 def read_command(path):
@@ -42,7 +42,7 @@ def main(argv=None):
             continue
         p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
         p.add_argument('--run', required=True, help='Exact run ID')
-        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback'):
+        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback', 'reassign-chief'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
         if cmd == 'packet':
             target = p.add_mutually_exclusive_group()
@@ -76,6 +76,8 @@ def main(argv=None):
                     result = store.chief_packet(args.chief)
                 else:
                     result = store.packet(args.task, args.kind, args.generation)
+            elif args.action == 'reassign-chief':
+                result = store.reassign_chief(read_command(args.input))
             elif args.action == 'submit-feedback':
                 result = store.submit_feedback(read_command(args.input))
             elif args.action == 'submit-result':

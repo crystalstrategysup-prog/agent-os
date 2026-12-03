@@ -4,7 +4,7 @@ Open the question or role you need. `agentos sessions faq --role chief|helper|pa
 
 ## Common questions
 
-**1. Where do I continue after an interruption?** Reopen the same run and read its inbox, current owner, saved cursor, decisions, outstanding operations and next actions. Reconnect to the original conversation or native handle. A clock expiring calls for reconciliation or an orderly handoff. A new turn preserves the existing history and deadlines.
+**1. Where do I continue after an interruption?** Reopen the same run and read its inbox, current owner, saved cursor, decisions, outstanding operations and next actions. Reconnect to the original conversation or native handle. A clock expiring calls for reconciliation or an orderly handoff. A new turn preserves the existing history and deadlines. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. If the incumbent is actually working, use the owner’s recorded disposition, or ask what should happen to it if none was given. A previous Chief’s cooperation is optional on this owner-directed route.
 
 **2. What proves work started?** Receipt of the exact assignment and its source ACK establish delivery and source understanding. A distinct GO names that assignment. Record the first observed action after that GO, including its evidence and time. Planned work, a displayed response or journal registration alone cannot establish when the work ran.
 

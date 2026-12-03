@@ -116,15 +116,13 @@ helper can receive useful new work through `followup_task`; a running helper can
 receive guidance through `send_message`. Do not create duplicate helpers just
 because the browser tab or local process changed.
 
-A new Chief conversation is a new generation. Its first message identifies the
-same frozen owner profile, source, archived work and original unresolved IDs.
-The successor adopts its own source and obtains its own three direct helpers.
-Equal path strings across conversations do not transfer native control. Retain
-the predecessor's handles and uncertain operations under their original owner
-for reconciliation. The single ledger writer changes only at the qualified
-handoff ACK. This procedure creates no browser session, native assistant,
-scheduler or provider permission by itself; the operator performs and verifies
-those supported actions.
+A new Chief adopts its own source and establishes three direct helpers.
+Retain the predecessor's handles, clocks and uncertain effects. Normally use
+a qualified handoff ACK. When the owner is working with the supervising
+Chief, that supervisor may use `sessions reassign-chief` in the same run
+without the predecessor's cooperation. If the incumbent is actually working,
+use the owner’s specific disposition or ask for it once. Keep outstanding
+writer scopes and external effects separately visible.
 
 ## Deliver a large successor packet
 
@@ -167,8 +165,8 @@ the archived workload source. After the first reference-mode event, use a
 reference-aware coordinator for current journal reads and writes. Use the
 recorded runtime separately to verify the historical source. Reopen the same
 run with its original cursor,
-deadlines, attempts and earlier dispositions. Complete the writer transfer
-only on the qualified `handoff_ack`.
+deadlines, attempts and earlier dispositions. The cooperative transfer uses the qualified
+`handoff_ack`.
 
 ## Typed protocol-4 events
 

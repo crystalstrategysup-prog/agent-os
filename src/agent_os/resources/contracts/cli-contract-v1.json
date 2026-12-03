@@ -1151,6 +1151,17 @@
       "contract": "Read the canonical parent RESULT rows after the durable Chief handling cursor and the recorded decisions and outstanding obligations."
     },
     {
+      "name": "sessions reassign-chief",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Record one owner-directed reassignment for a named successor and fence the former journal writer. An observed active incumbent needs a specific owner disposition. The supervising Chief completes the existing source adoption and handoff."
+    },
+    {
       "name": "sessions submit-feedback",
       "effect": "private_journal_commit",
       "status_values": [

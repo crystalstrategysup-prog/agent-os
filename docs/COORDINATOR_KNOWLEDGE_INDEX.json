@@ -100,13 +100,13 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "41d169483a7f997d47ed564cf64060b53af9d5a8aa83d5b542c3267bdfff971b",
+      "sha256": "603fe0023201d2b44b334d9287ddb6d5302741b8af6f693778b3e8c51c468e0e",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "4af32416bbf87573ce62c5828800a1fdb2ed47d27ea3b4f488b9944588efb999",
+      "sha256": "e102ff7e3426bdc4858a448f551e8827f8e0fa88a05658ab649610dfee33f7f5",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,13 +124,13 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "85c7e39fac5125c3cc9b7693ca4edb5bad9f062ef021bcbdde9ff39c35c87ce4",
+      "sha256": "865ce7d8b338f5433359819eb2433b6afb0c96a84cf2ba7b7b043ea8690ec9a3",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "session_role_faq",
       "path": "SESSION_ROLE_FAQ.md",
-      "sha256": "726b3e5053f711627bedd677e9e622c2b2cb0dd80908bb7dbe214c961b7968e1",
+      "sha256": "4765c2461b543d659b3a674f440141ea364eb10e034cf0182f07fd42f98fdf51",
       "status": "SOURCE_CONTRACT"
     }
   ],
