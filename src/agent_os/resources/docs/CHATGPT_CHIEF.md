@@ -1,0 +1,95 @@
+# Main Chat Chief: first message, own helpers and rotation
+
+The selected Main Chat Chief profile requires exactly three **own direct native**
+assistants: `roadmap_coord`, `contract_control`, `evidence_acceptance`. Each uses
+the supported native controls `model="gpt-6.2-astra"`,
+`reasoning_effort="ultra"`, `fork_turns="none"`. These assistants belong directly
+to this Chief's conversation. Hired Chat/Work parents, their children and the
+level-5 supervisory lane are separate participants and budgets. Their presence
+does not satisfy this profile. Keep the exact requested controls and report an
+unavailable or unknown control; do not silently reduce the count or effort.
+
+The Starter creates a protocol-4 run and reads `sessions packet --kind
+chief-bootstrap`. It commits `chief_bootstrap_send`, then sends the returned
+message as the **first user message** in the new Chief conversation. Include the
+owner's complete task and permitted project context in `chief_instructions` at
+init, before this packet is frozen. Use the same packet path for a successor
+after `handoff_offer`. A later corrective message does not qualify the original
+startup. Record actual first-message delivery separately from source adoption.
+
+On receiving this message the Chief reads its pinned method and source snapshot,
+checks its own actual native controls and roster, and acknowledges this exact
+generation, packet and source. Then it gives the three assistants useful,
+independent, bounded work. Supply the task, inputs and constraints explicitly:
+`fork_turns="none"` carries no parent history. The roles are:
+
+* `roadmap_coord`: propose ready work, dependencies and one-step lookahead across
+  the hired sessions. Keep the original goal and owned next actions visible.
+* `contract_control`: check source, contracts, input pins, scope reservations and
+  unresolved effects. Return a specific check or finding and its evidence.
+* `evidence_acceptance`: independently compare actual artifacts with the declared
+  criteria. Return acceptance evidence or a precise reason to return the work.
+
+The Chief owns authoritative decisions and product integration. Record each
+native intent before calling the supported control, and reconcile its original
+operation ID after an uncertain outcome. Bind the actual returned handle to the
+same Chief conversation, generation and role. Requested controls, observed call
+arguments and provider-effective settings are different facts. Preserve UNKNOWN
+when effective settings cannot be inspected. A card or an ACK alone is not a
+returned result and does not establish current activity.
+
+Use each returned result in a concrete later roadmap, contract or acceptance
+decision. Record that decision and its effect, or a reasoned rejection/defer
+with an owner and next action. Three unused reports do not qualify adoption.
+Continue independent authorized work while a missing role is being resolved;
+keep the exact three-role obligation explicitly incomplete.
+
+On reopening the same permanent conversation, read the retained source/profile,
+original clocks and operations. Inspect the actual own roster, reuse matching
+qualified handles and reconcile unknown calls before any new turn. A completed
+helper can receive useful new work through `followup_task`; a running helper can
+receive guidance through `send_message`. Do not create duplicate helpers just
+because the browser tab or local process changed.
+
+A new Chief conversation is a new generation. Its first message carries the
+same frozen owner profile, source, archived work and original unresolved IDs.
+The successor adopts its own source and obtains its own three direct helpers.
+Equal path strings across conversations do not transfer native control. Retain
+the predecessor's handles and uncertain operations under their original owner
+for reconciliation. The single ledger writer changes only at the qualified
+handoff ACK. This procedure creates no browser session, native assistant,
+scheduler or provider permission by itself; the operator performs and verifies
+those supported actions.
+
+## Typed protocol-4 events
+
+Each mutation uses a unique `event_id`, the current `expected_revision` and the
+current `chief_id` after a handoff. These events record observations; they cannot
+authenticate provider claims or perform the external native/browser call.
+
+| Event | Required observation and result |
+| --- | --- |
+| `chief_bootstrap_send` | `generation`, selected `surface_ref`, `sender_ref`, `mode:chat_pro`, observed `model:6 Pro`, `user_message_count:0`, fresh `checked_at`, `evidence`, optional already permanent `url`. The new intent returns the exact `packet` and `message` and one external attempt. |
+| `chief_bootstrap_readback` | Original `generation`, `attempt_id`, `surface_ref`, `outcome`, `checked_at`, `evidence`. Delivered adds the permanent `url`, exact `packet_sha256`, distinct actual `user_ref` and `assistant_ref`, `user_message_index:0` and actual `accepted_at`. Unknown or absent must retain the original URL, including an unbound URL. |
+| `chief_adopt` | Exact packet `identity`, `generation`, `url`, `packet_sha256`, `profile_sha256`, `source_sha256`, first reply `assistant_ref`, `checked_at`, `evidence`. `source_readback` contains actual `implementation_sha256`, `policy_sha256`, `checked_at`, `evidence`. `capabilities` names `native_children`, `model`, `reasoning_effort`, `fork_turns`, each supported, unavailable or UNKNOWN. |
+| `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. |
+| `chief_helper_intent` | `generation`, exact `role`, supported `action` and concrete `instruction`. Returns native `arguments`. `spawn_agent` includes the exact model, reasoning effort and empty fork. Reuse calls target the existing actual handle. Optional `review_task` binds an acceptance work episode to the current hired RESULT digest. |
+| `chief_helper_readback` | Original generation/role/operation/URL, outcome, `checked_at`, `evidence`. Confirmed adds actual `provider_id`, `native_path:/root/ROLE`, `parent_path:/root`, distinct `invocation_ref`, observed `activity`. A confirmed spawn includes exact `accepted_controls`; unobserved `provider_effective` stays UNKNOWN. |
+| `chief_helper_observe` | Same actual role, URL, provider/path/parent binding plus `activity`, fresh `checked_at` and `evidence`; an older idle observation cannot overwrite a newer running one. |
+| `chief_helper_result` | Same direct binding plus exact `episode`, `work_operation_id`, distinct `result_ref`, `summary`, primary `evidence`, actual `completed_at` and optional `report_sha256`. |
+| `chief_use` | `generation`, `role`, `episode`, original `result_id`, `disposition`, `reason`, `evidence`. Applied requires a later material `decision_event`. Rejected/deferred requires `owner` and `next_action`. Resolve a deferral with `resolves` naming that use event. A hired-result review must name its own `chief_review` decision. |
+| `chief_limit` | `generation`, `role`, missing `control`, concrete `reason`, `owner`, `next_action`, `evidence`. It records an incomplete obligation without weakening the profile. |
+
+A single ledger writer can use a two-phase first turn: the original first
+message already carries the complete work and all three native roles; the Chief
+first returns its actual source/capability ACK, then the Starter records delivery
+and adoption. An automatic continuation transfers the private ledger writer and
+resumes that same original task. It must not add the missing mandate afterward
+or ask the owner to repeat an already authorized instruction.
+
+Retained v1/v2/v3 journals and the explicit v2-to-v3 `upgrade` keep their original
+semantics. Starting v4 is explicit new-run intake, not an in-place reinterpretation
+of an older journal. Preserve the previous checkpoint and original operation IDs.
+A current `qualified` profile requires all three actual handles, completed report
+use and no unresolved native operation. An unfinished profile or deferred old
+report keeps the goal incomplete with `remaining` and `next_action` at finish.

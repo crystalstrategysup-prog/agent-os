@@ -38,28 +38,33 @@ to the next work and preserves unaffected execution.
 
 ## Activate the chief and its native assistants
 
-The starter sends the generated chief packet as the **first** assignment in
-the selected Chief Chat. Bind the owner objective, source reference and digest
-to that chief generation. Commit the bootstrap intent, send the packet once,
-and read the matching user turn and subsequent assistant reply on the permanent
-conversation. The chief reads the source and confirms its digest, packet and
-native-control capabilities. Recover an uncertain send using its original
-attempt. The [session contract](CHATGPT_SESSIONS_CONTRACT.md#chief-activation)
-gives the event fields.
+New runs use protocol 4. Read [CHATGPT_CHIEF](CHATGPT_CHIEF.md), including its
+typed event fields. At init freeze the complete owner objective, permitted
+inputs and instructions together with the installed method and source bytes.
+The starter reads `sessions packet --kind chief-bootstrap`, records one durable
+`chief_bootstrap_send`, and sends that exact returned message as the **first**
+user message of the selected Chief Chat. Confirm index zero, the original
+attempt, permanent conversation and subsequent source ACK separately. A later
+corrective message does not qualify that first startup.
 
-The main Chief uses Chat in Pro mode. Read the selected surface and Pro label,
-then record what the native control actually exposes. Its three direct
-assistants request native GPT-6.2 Astra at Ultra. Their work concerns hired
-Chat/Work **parents** and the outcomes those parents return. The Chief owns the
-owner goal, roadmap, deadlines and coordination across parents. Keep these
-three assistant handles outside the hired-parent counts and reuse each for
-its next scoped duty, including after a completed turn.
+The MAIN Chief uses Chat in Pro mode and exactly three own direct native roles:
+`roadmap_coord`, `contract_control`, `evidence_acceptance`. Each uses the exact
+supported call controls `model="gpt-6.2-astra"`, `reasoning_effort="ultra"`,
+`fork_turns="none"`. Supply useful independent work, complete task inputs and
+constraints to each, because no history is inherited. Keep unavailable controls
+or slots explicit without reducing the promised profile. Hired parents and
+their children do not satisfy these three roles. Keep actual returned handles,
+launch arguments and provider-effective observations distinct.
+
+Read each report and use it in a concrete later roadmap, contract or acceptance
+decision, with the event and evidence in `chief_use`. A deferred report retains
+its owner and next action. Three cards or unused reports do not qualify adoption.
 
 | Chief duty | Work on the hired parent | Return to the Chief |
 | --- | --- | --- |
-| Roadmap and dependencies | Read the parent's progress, current writer and available inputs. Prepare the next independent parent assignment while the current one runs. | Eligible assignment, scope, owner, criterion and outstanding dependencies. |
-| Technical controls | Check the parent's source/capability readback, release and original operation IDs. Route an unresolved question to that parent. | Verified inputs or the affected scope, its owner and next permitted read. |
-| Independent acceptance | Compare the artifact returned by the parent against the stated criterion, with an independent check. | Verdict, artifact revision and verification evidence, or the repair and write scope still required. |
+| `roadmap_coord` | Read the parent's progress, current writer and available inputs. Prepare the next independent parent assignment while the current one runs. | Eligible assignment, scope, owner, criterion and outstanding dependencies. |
+| `contract_control` | Check the parent's source/capability readback, release and original operation IDs. Route an unresolved question to that parent. | Verified inputs or the affected scope, its owner and next permitted read. |
+| `evidence_acceptance` | Compare the artifact returned by the parent against the stated criterion, with an independent check. | Verdict, artifact revision and verification evidence, or the repair and write scope still required. |
 
 Each hired Chat or Work session owns its scoped roadmap. That parent assigns,
 monitors and receives from its own native workers. Chat delegates substantive
@@ -79,9 +84,9 @@ settings, values accepted by the control, and observed provider-effective
 settings separate.
 
 On an ordinary reopen, inspect the same Chief conversation and helper handles
-before issuing another instruction. On a new Chief generation, reconcile and
-release old Chief-owned assistants, deliver the bound successor bootstrap and
-verify its ACK. Establish the successor's three helpers in its own conversation
+before issuing another instruction. On a new Chief generation, retain the old helpers and any unresolved
+operations under their original owner, deliver the bound successor first packet
+and verify its source adoption before transferring the ledger writer. Establish the successor's three helpers in its own conversation
 and retain the earlier identities in history. Hired parents keep their existing
 work and bindings.
 
@@ -124,7 +129,7 @@ provider-wide defaults, pricing, concurrency or guaranteed runtime identity.
 | Work | Prefer latest available Sol, currently 6.2; medium normally, high for a justified difficult task | Own GPT-6.2 Sol workers; select effort for each task, normally medium or high | Prefer Ultrafast when available and authorized; record actual selected control |
 | Exceptional Work architecture | Astra only for a justified exceptional scoped assignment | Prefer Sol children within the Work effort ceiling | Standard, without acceleration |
 
-Retained protocol-1 and protocol-2 runs keep their original packet identities and settings rules. An exact owner request takes precedence for its scope. Model, reasoning and
+Retained protocol-1, protocol-2 and protocol-3 runs keep their original packet identities and settings rules. An exact owner request takes precedence for its scope. Model, reasoning and
 speed are separate fields. Re-read after changing a family: it can reset effort.
 Do not silently substitute an unavailable model or effort. Record requested,
 assigned, UI-observed and runtime-observed settings separately with source and

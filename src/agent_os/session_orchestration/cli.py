@@ -41,10 +41,11 @@ def main(argv=None):
         if cmd in ('init', 'plan', 'roadmap', 'apply'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
         if cmd == 'packet':
-            target = p.add_mutually_exclusive_group(required=True)
+            target = p.add_mutually_exclusive_group()
             target.add_argument('--task')
             target.add_argument('--chief')
-            p.add_argument('--kind', choices=('assignment', 'go', 'chief'), default='assignment')
+            p.add_argument('--kind', choices=('assignment', 'go', 'chief', 'chief-bootstrap'), default='assignment')
+            p.add_argument('--generation', type=int)
         if cmd == 'next':
             p.add_argument('--parent', help='Filter action view for one exact parent; no automatic external send')
     from ..session_archive import register_archive_cli
@@ -58,7 +59,11 @@ def main(argv=None):
             store = RunStore(args.root, args.run)
             if args.action == 'packet':
                 require((args.kind == 'chief') == (args.chief is not None), 'packet_subject_mismatch')
-                result = store.chief_packet(args.chief) if args.kind == 'chief' else store.packet(args.task, args.kind)
+                if args.kind == 'chief':
+                    require(args.generation is None, 'packet_subject_mismatch')
+                    result = store.chief_packet(args.chief)
+                else:
+                    result = store.packet(args.task, args.kind, args.generation)
             elif args.action == 'next':
                 result = store.next(args.parent)
             elif args.action in ('init', 'apply', 'plan', 'roadmap'):

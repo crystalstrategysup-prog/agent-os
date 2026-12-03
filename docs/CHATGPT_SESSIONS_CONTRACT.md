@@ -4,7 +4,26 @@
 
 ## Chief activation
 
-New runs use protocol 3. The first Chief packet binds the owner's objective
+New runs default to protocol 4. It freezes the strict owner profile, actual
+loaded implementation/policy and full `chief_instructions` at init. Read
+`packet --kind chief-bootstrap [--generation N]` before delivery, and follow
+[the exact first-message and own-helper protocol](CHATGPT_CHIEF.md).
+The Starter records first-message delivery; the Chief records actual source
+adoption, its three direct handles, each returned report and concrete use.
+The named legacy `packet --kind chief --chief ID` remains readable for its
+recorded generation. Packet reads perform no external action.
+
+Hired parent delegation, parent-owned native worker results and digest-bound
+Chief acceptance remain required in protocol 4. Use `chief_helper_intent` with
+`role:evidence_acceptance` and `review_task` for the exact returned hired task,
+then record the actual episode result and `chief_review` using `generation`,
+`episode`, `result_id`, `task_id`, `verdict`, `verification`, `evidence` and
+optional `resolves`. Apply that report through `chief_use` naming this review
+event. An unrelated report or a stale RESULT digest cannot accept the task.
+
+## Published protocol-3 Chief activation
+
+Retained runs using protocol 3 keep the following published wire format. The first Chief packet binds the owner's objective
 and source to the named Chief and its selected surface. The starter owns
 delivery and readback. The Chief selects Chat/Pro and owns the roadmap, parent assignments, result
 dispositions and continuity. It has exactly three direct GPT-6.2 Astra Ultra
@@ -32,7 +51,7 @@ from the selected task before submitting the event.
 
 ```sh
 agentos sessions init --root ./private-coordination --run catalog --input - <<'JSON'
-{"event_id":"start","chief_id":"chief-a","objective":"Correct catalog labels and verify the delivered result"}
+{"event_id":"start","chief_id":"chief-a","protocol_version":3,"objective":"Correct catalog labels and verify the delivered result"}
 JSON
 agentos sessions apply --root ./private-coordination --run catalog --input - <<'JSON'
 {"event_id":"activate-chief","expected_revision":1,"kind":"chief_bootstrap","data":{
@@ -83,7 +102,7 @@ the packet from that item and binds a specific assignment episode.
 
 `poll` shows the roadmap's goal status, coverage, item states and suggested
 actions. `next` shows the actions for the active chief, optionally for one
-parent. Protocol 3 exposes each lane's current assignment, next item,
+parent. Protocols 3 and 4 expose each lane's current assignment, next item,
 held next items and results awaiting review as `current`, `next`, `held_next`
 and `awaiting_review`. On `refill_independent_next`, prepare an admissible
 successor or record the precise outstanding condition. The review actions
@@ -163,7 +182,7 @@ Read-only assignments use `write_scope:[]`. Canonical file/directory prefixes ar
 | --- | --- |
 | `child_plan` | Bound running task `identity`, native relative-to-session canonical `path` such as `/root/catalog`, `objective`, `write_scope`; optional `role`, `settings` (`model`, `effort`, `reason`). Optional `confirmed_inheritance` binds exact inherited model/effort settings to this particular parent and spawn. The event ID is the spawn attempt. The initial receipt returns `child_id`, native action and settings backed by observed controls. An unresolved spawn keeps its scope reserved. |
 | `child_readback` | `child_id`, `operation_id`, `outcome` (`confirmed`, `unknown`, authoritative `absent`), `evidence`. Confirmed results require the actual provider control handle in `provider_id`. A canonical path such as `/root/canary` is sufficient when the provider returns that handle. Its scope includes the parent conversation. A literal `UNKNOWN` cannot confirm the child's identity. Optional `activity`, actual `observed` settings and `release:true` document an operator-read return and writer release. Parent/path/episode and provider ID stay bound. Historical observations carry their source/time; names, request settings and recorded children do not establish a current running count. |
-| `child_control` | For protocol 3 supply the child's own `owner_id`. Include `child_id`, `action` (`send_message`, `followup_task`, `interrupt_agent`) and `instruction`. Precommits one distinct operation against the same native child. Sending input is separate from requesting another turn. Reconcile the original operation before any further control. |
+| `child_control` | For protocols 3 and 4 supply the child's own `owner_id`. Include `child_id`, `action` (`send_message`, `followup_task`, `interrupt_agent`) and `instruction`. Precommits one distinct operation against the same native child. Sending input is separate from requesting another turn. Reconcile the original operation before any further control. |
 
 A new spawn requires observed support for native child creation and for selection of the requested model and effort. When a native control inherits either setting, a specifically qualified spawn may supply `confirmed_inheritance` with `session_id`, the exact inherited `settings` (`model` and/or `effort`), a native contract/runtime `evidence` reference and `checked_at`. The readback must follow the task dispatch and latest parent UI observation. A parent composer label alone does not establish what its native children inherit. An unknown capability or mismatching inheritance holds that attempt before dispatch; an earlier unresolved operation remains available for reconciliation. Speed is optional and is only passed when this particular parent's recorded child control supports it. Version 2 rejects the contradictory child observation `activity:running` with `release:true` and retains the reservation.
 

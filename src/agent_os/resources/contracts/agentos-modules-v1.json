@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2075",
+      "version": "0.8.0rc2076",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "ab4c603dca915eff92b8a49b79fb2e5c488be4050a5c81a3ee182643efb843b1"
+          "sha256": "65188b661021eabf72e8d3d09ce04be65cff21748bfd86984d9e2d1fb2ae64da"
         }
       ]
     },

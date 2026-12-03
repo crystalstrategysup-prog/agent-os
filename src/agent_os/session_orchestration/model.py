@@ -3,7 +3,7 @@
 import re
 
 from ..safeio import digest, identifier
-from . import chief, execution, roadmap
+from . import chief, chief_profile, execution, roadmap
 from .validation import (
     MODES,
     ROLES,
@@ -44,18 +44,24 @@ def active(state, parent, at):
         require(timer['phase'] == 'active' and instant(at) < instant(timer['deadline']), 'rotation_drain_required')
 
 
-def init(run, data, at):
-    fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version'))
+def init(run, data, at, token=None):
+    fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
+                                               'chief_profile', 'chief_source', 'chief_instructions'))
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
-    version = {'protocol_version': number(data['protocol_version'], 2, 3)} if 'protocol_version' in data else {}
+    version = {'protocol_version': number(data['protocol_version'], 2, 4)} if 'protocol_version' in data else {}
     state = {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
     if chief.enabled(state):
         state['chief_generations'] = {}
         chief.prepare_generation(state, state['chief_id'])
+    if chief_profile.enabled(state):
+        chief_profile.initialize(state, data, token, at)
+    else:
+        require(not any(key in data for key in ('chief_profile', 'chief_source', 'chief_instructions')),
+                'chief_profile_requires_protocol_v4')
     return state
 
 
@@ -66,6 +72,8 @@ def new_parent(state, data, at):
     role = enum(data['role'], ROLES)
     require(key not in state['parents'] and key != state['chief_id'], 'id_conflict')
     require(key not in state.get('chief_generations', {}), 'id_conflict')
+    require(not chief_profile.enabled(state) or all(g['chief_id'] != key for g in
+            state['chief']['generations'].values()), 'id_conflict')
     require(len(state['parents']) < 256, 'parent_bound')
     siblings = [p for p in state['parents'].values() if p['rotation']['phase'] != 'handed_off']
     require(sum(p['mode'] == mode for p in siblings) < (3 if mode == 'chat_pro' else 6), 'parent_cap')
@@ -91,6 +99,10 @@ def supervisor_present(state):
 def bind_url(state, parent, url):
     conversation(url)
     require(all(g.get('url') != url for g in state.get('chief_generations', {}).values()), 'conversation_in_use')
+    if chief_profile.enabled(state):
+        require(all(g['url'] != url and not any(a['outcome'] != 'absent' and
+                    a['observation'].get('url') == url for a in g['attempts'])
+                    for g in state['chief']['generations'].values()), 'conversation_in_use')
     require(parent['url'] in {None, url}, 'conversation_mismatch')
     require(all(p['url'] != url or p is parent for p in state['parents'].values()), 'conversation_in_use')
     parent.update(url=url, session_id=url.rsplit('/', 1)[1])
@@ -117,6 +129,10 @@ def configure(state, data, at):
                 for p in state['parents'].values()), 'surface_in_use')
     if chief.enabled(state):
         chief.check_destination(state, parent, ref, data.get('url'))
+    if chief_profile.enabled(state):
+        require(all(not any(a['outcome'] != 'absent' and a['observation']['surface_ref'] == ref
+                            for a in g['attempts']) for g in state['chief']['generations'].values()),
+                'chief_surface_in_use')
     if 'url' in data:
         bind_url(state, parent, data['url'])
     parent.update(phase='configured', surface_ref=ref, observed=observed(data['observed']),
@@ -175,7 +191,7 @@ def assign(state, data, event):
             previous = [t for t in state['tasks'].values() if t.get('roadmap_item') == item and t['phase'] == 'returned']
             if previous:
                 task['open_reviews'] = previous[-1]['open_reviews'][:]
-    if chief.enabled(state):
+    if chief.enabled(state) or chief_profile.enabled(state):
         task['execution_mode'] = parent['mode']
     state['tasks'][key] = task
 
@@ -225,6 +241,8 @@ def ready(state, task, at, *, after_release=False):
     active(state, parent, at)
     if chief.enabled(state):
         chief.ready_to_dispatch(state)
+    if chief_profile.enabled(state):
+        require(chief_profile.generation(state)['adoption'] is not None, 'chief_adoption_required')
     lane_ready(parent, task.get('requirements', {}).get('capabilities', ()))
     if execution.strict(state):
         roadmap.roadmap_ready(state, task)

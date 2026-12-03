@@ -11,7 +11,7 @@ MAX_PREFLIGHT_AGE = timedelta(minutes=5)
 
 
 def strict(state):
-    return state.get('protocol_version') in (2, 3)
+    return state.get('protocol_version') in (2, 3, 4)
 
 
 def reserves_scope(state, task):

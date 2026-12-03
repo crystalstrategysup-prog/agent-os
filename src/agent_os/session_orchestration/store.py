@@ -16,7 +16,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier
-from . import chief
+from . import chief, chief_profile, chief_profile_review
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -44,6 +44,8 @@ def queue(state, now):
     roadmap = roadmap_view(state, timestamp(now))
     if strict(state) or 'roadmap' in state:
         view.update(roadmap=roadmap, goal_status=roadmap['goal_status'])
+    if chief_profile.enabled(state):
+        view['chief_adoption'] = chief_profile.view(state)
     if state['rotation']['phase'] == 'completed':
         return {**view, 'phase': 'completed', 'finished_at': state['rotation']['finished_at'],
                 **({'completion': state['completion']} if strict(state) else {})}
@@ -65,6 +67,8 @@ def queue(state, now):
             add('checkpoint', subject=subject, deadline=timer['deadline'])
     if chief.enabled(state):
         actions.extend(chief.actions(state))
+    if chief_profile.enabled(state):
+        actions.extend(chief_profile.actions(state))
     if not supervisor_present(state) and not chief.enabled(state):
         add('assign_independent_supervisor', preferred_mode='chat_pro', development_level=5)
     if strict(state) and 'roadmap' not in state:
@@ -92,8 +96,9 @@ def queue(state, now):
                 add('hold_task', task_id=t['task_id'], reason=str(exc))
             else:
                 add('prepare_dispatch', task_id=t['task_id'])
-        elif chief.enabled(state) and phase == 'result':
-            actions.append(chief.review_action(state, t))
+        elif (chief.enabled(state) or chief_profile.enabled(state)) and phase == 'result':
+            reviewer = chief_profile_review if chief_profile.enabled(state) else chief
+            actions.append(reviewer.review_action(state, t))
         else:
             action = {'dispatch_unknown': 'reconcile_original_send', 'dispatched': 'read_bound_ack',
                       'ack': 'prepare_go' if strict(state) else 'confirm_start',
@@ -124,7 +129,7 @@ def queue(state, now):
         if child['status'] != 'released':
             add('reconcile_native_operation' if child['operation']['outcome'] == 'unknown' else 'read_native_activity',
                 child_id=child['child_id'], operation_id=child['operation']['id'], parent_id=child['parent_id'])
-    if chief.enabled(state):
+    if chief.enabled(state) or chief_profile.enabled(state):
         view['lanes'] = lane_pipeline(state, timestamp(now), actions)
     if strict(state):
         priority = {'checkpoint_and_drain': 0, 'drain': 0, 'read_successor_ack': 1,
@@ -134,7 +139,10 @@ def queue(state, now):
                     'plan_chief_helper': 3, 'prepare_dispatch': 3, 'prepare_go': 3, 'assign_roadmap_item': 3,
                     'read_bound_ack': 4, 'observe_started': 4, 'verify_before_accepting': 5,
                     'verify_result': 5, 'prepare_next': 6, 'recover_input': 6,
-                    'review_approach': 6, 'hold_task': 10}
+                    'review_approach': 6, 'hold_task': 10,
+                    'send_chief_first_message': 1, 'read_chief_source_adoption': 2,
+                    'reconcile_chief_native_operation': 2, 'prepare_chief_helper': 3,
+                    'use_chief_helper_result': 4}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
     return view
 
@@ -220,19 +228,29 @@ class RunStore:
                   'current_live_child_count': UNKNOWN}
         if strict(state) or 'roadmap' in state:
             result['roadmap_progress'] = roadmap_view(state, timestamp(self.clock()))
+        if chief_profile.enabled(state):
+            result['chief_adoption'] = chief_profile.view(state)
         return result
 
     def history(self):
         _state, events = self._read()
         return events
 
-    def packet(self, task, kind='assignment'):
-        require(kind in {'assignment', 'go'}, 'packet_kind')
+    def packet(self, task=None, kind='assignment', generation=None):
+        require(kind in {'assignment', 'go', 'chief-bootstrap'}, 'packet_kind')
         state, _events = self._read()
+        if kind == 'chief-bootstrap':
+            require(task is None, 'chief_packet_has_no_task')
+            return chief_profile.packet(state, generation)
+        require(task is not None and generation is None, 'task_packet_requires_task')
         return go_packet(state, task) if kind == 'go' else assignment(state, task)
 
     def chief_packet(self, owner):
         state, _events = self._read()
+        if chief_profile.enabled(state):
+            values = [g for g in state['chief']['generations'].values() if g['chief_id'] == owner]
+            require(len(values) == 1, 'chief_generation_unknown')
+            return chief_profile.packet(state, values[0]['generation'])
         row = chief.generation(state, owner)
         require('packet' in row, 'chief_bootstrap_intent_required')
         return row['packet']
@@ -256,13 +274,25 @@ class RunStore:
         return result
 
     def create(self, command):
-        fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version'))
-        require(type(command.get('protocol_version', 3)) is int and command.get('protocol_version', 3) in {2, 3},
+        fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
+                                                               'chief_profile', 'chief_source', 'chief_instructions'))
+        require(type(command.get('protocol_version', 4)) is int and command.get('protocol_version', 4) in {2, 3, 4},
                 'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}
-        data.setdefault('protocol_version', 3)
+        defaults = []
+        if 'protocol_version' not in data:
+            data['protocol_version'] = 4
+            defaults.append('protocol_version')
+        if data['protocol_version'] == 4:
+            if 'chief_profile' not in data:
+                data['chief_profile'] = chief_profile.profile()
+                defaults.append('chief_profile')
+            if 'chief_source' not in data:
+                # Resolve the installed source only for a new init under the
+                # journal lock. Retrying old intake needs no new source files.
+                defaults.append('chief_source')
         return self._commit('init', data, command['event_id'], 0, command['chief_id'],
-                            defaulted_protocol='protocol_version' not in command)
+                            init_defaults=defaults)
 
     def apply(self, command):
         fields(command, ('event_id', 'expected_revision', 'kind', 'data'), ('chief_id',))
@@ -270,7 +300,7 @@ class RunStore:
         require(kind != 'init', 'use_init')
         return self._commit(kind, command['data'], command['event_id'], command['expected_revision'], command.get('chief_id'))
 
-    def _commit(self, kind, data, event_id, revision, actor, *, defaulted_protocol=False):
+    def _commit(self, kind, data, event_id, revision, actor, *, init_defaults=()):
         identifier(event_id)
         number(revision, 0, MAX_EVENTS)
         require(isinstance(data, dict), 'event_object_required')
@@ -291,17 +321,24 @@ class RunStore:
             for event in events:
                 if event['event_id'] == event_id:
                     compared = data
-                    if kind == 'init' and defaulted_protocol:
-                        # Recover an exact retry across both historical default-version changes.
-                        compared = {key: value for key, value in data.items() if key != 'protocol_version'}
-                        if 'protocol_version' in event['data']:
-                            compared['protocol_version'] = event['data']['protocol_version']
+                    if kind == 'init':
+                        compared = dict(data)
+                        for key in init_defaults:
+                            if key in event['data']:
+                                compared[key] = event['data'][key]
+                            else:
+                                compared.pop(key, None)
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     return {'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
             require(len(events) == revision, 'revision_conflict')
             require(len(events) < MAX_EVENTS, 'journal_bound')
             require(not state or owner == state['chief_id'], 'chief_owner_mismatch')
+            if kind == 'init' and 'chief_source' in init_defaults:
+                data = {**data, 'chief_source': chief_profile.default_source()}
+                raw = encoded(data)
+                require(len(raw) <= MAX_COMMAND, 'command_bound')
+                scan_secrets(raw)
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
                      'kind': kind, 'data': data, 'token': secrets.token_hex(16)}
@@ -321,8 +358,15 @@ class RunStore:
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan'}}
-            if kind == 'chief_bootstrap':
+                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+            if kind == 'chief_bootstrap_send':
+                value = chief_profile.generation(state, data['generation'])
+                result.update(packet=value['packet'], message=chief_profile.render_message(value['packet']),
+                              surface_ref=data['surface_ref'], url=data.get('url'))
+            elif kind == 'chief_helper_intent':
+                value = chief_profile.generation(state, data['generation'])['helpers'][data['role']]['operations'][-1]
+                result.update(operation=value, native_control=value['action'], arguments=value['call'])
+            elif kind == 'chief_bootstrap':
                 row = chief.generation(state, data['chief_id'])
                 result.update(packet=row['packet'], surface_ref=row['surface_ref'], url=row['url'])
             elif kind in {'dispatch', 'go'}:
@@ -333,7 +377,7 @@ class RunStore:
             elif native_child is not None:
                 result.update(child_id=native_child['child_id'], operation=native_child['operation'],
                               applicable_settings=native_child['applicable_settings'])
-                if chief.enabled(state):
+                if chief.enabled(state) or chief_profile.enabled(state):
                     owner = native_child['parent_id']
                     surface = (state['chief_generations'] if native_child.get('lineage') == 'chief'
                                else state['parents'])[owner]

@@ -8,6 +8,17 @@
 
 Existing workers are observed without automatic restart. Known credentials or provider failures require their own current authority. A source test or completed child does not accept the parent/business result. Every partial result states the remaining criterion and its next owner.
 
+## rc2076 — strict Chief startup with preserved published delegation
+
+1. Preserve the published rc2075 bytes and v1/v2/v3 replay. Add protocol 4 for
+   the persisted exact three-role owner profile and actual loaded source.
+2. Qualify first-message delivery, source adoption, native calls, reports and
+   their concrete use, including reopen and successor rotation.
+3. Retain hired-parent delegation and result-bound independent acceptance;
+   exercise real fixture repair while independent work continues.
+4. Qualify clean exact builds, a fresh bounded Chief pilot, canonical publication,
+   selected installations and a privately archived cold-restorable checkpoint.
+
 ## rc2075 — transfer the Chief mandate on first contact
 
 The owner can start a fresh Chief or resume a generation with the same

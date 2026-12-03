@@ -2,6 +2,24 @@
 
 A coordinator must be able to recover a particular assignment after a lost response, identify its current writer, and continue the original objective within its original time window. Qualify the transitions below against an isolated run before relying on them for work. Keep live conversation addresses, receipts, project archives and service volume locations in the private run record. Use synthetic identities for source tests and public examples.
 
+## Strict first-message profile (protocol 4)
+
+Qualify a fresh generated first packet and a successor packet against their
+persisted profile/source. Verify exact first-message delivery, actual source
+adoption, three own direct native handles with all three native controls,
+independent returned reports and their concrete subsequent use. Reject a missing
+or weakened profile, a non-first delivery, a foreign URL, stale source/activity,
+reused reference and old episode result substituted for a current review.
+
+Preserve the published protocol-3 chain: hired Chat/Work workers return actual
+artifacts to their own parent; independent B starts while A is reviewed; failed
+A returns for repair and its consumer waits for the repaired accepted episode.
+In v4 bind `evidence_acceptance` to the precise hired RESULT digest and returned
+helper episode. Reopen the journal and exercise deferred results, late predecessor
+reports and unknown effects without duplicate native calls. A live bounded pilot
+must observe the actual first user message and three own native calls; synthetic
+ledger receipts alone do not qualify provider behavior.
+
 ## Initial Chief delivery and adoption
 
 1. Start a fresh run. Read the first Chief message on the selected surface.

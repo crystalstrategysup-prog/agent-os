@@ -14,8 +14,8 @@ import agent_os
 
 
 class ChiefPipelineAcceptance(SessionJournalFixture):
-    # Exercise what a new, unversioned public init actually selects.
-    init_options: ClassVar[dict] = {}
+    # Preserve the published protocol-3 wire when the current default advances.
+    init_options: ClassVar[dict] = {'protocol_version': 3}
     duties = ('roadmap', 'contracts', 'acceptance')
     policy_source: ClassVar[dict] = {'ref': 'fixture-chief-instructions', 'sha256': sha256(b'owner-instructions').hexdigest()}
     controls: ClassVar[dict] = {'native_children': 'supported', 'child_model': 'supported', 'child_effort': 'supported'}

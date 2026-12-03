@@ -48,7 +48,7 @@ def plan_child(state, data, event):
     if role == 'supervisor':
         require(not scopes and not supervisor_present(state), 'independent_supervisor_required')
     settings = data.get('settings', {})
-    if state.get('protocol_version') == 3:
+    if state.get('protocol_version') in (3, 4):
         expected = 'gpt-6.2-astra' if parent['mode'] == 'chat_pro' else 'gpt-6.2-sol'
         require(settings.get('model', expected) == expected, 'parent_native_model_required')
     child = reserve_child(state, parent, path, scopes, role, data['objective'], task['task_id'],
@@ -101,7 +101,7 @@ def qualify_new_spawn(state, child):
 
 
 def control_child(state, data, event):
-    managed = state.get('protocol_version') == 3
+    managed = state.get('protocol_version') in (3, 4)
     required = ('child_id', 'action', 'instruction', 'owner_id') if managed else ('child_id', 'action', 'instruction')
     fields(data, required, ('review_task',) if managed else ())
     child = lookup(state['children'], data['child_id'])
@@ -165,7 +165,7 @@ def read_child(state, data, at):
 
 def child_result(state, data, event):
     fields(data, ('child_id', 'activity_ref', 'summary', 'evidence'))
-    require(state.get('protocol_version') == 3, 'chief_protocol_required')
+    require(state.get('protocol_version') in (3, 4), 'chief_protocol_required')
     child = lookup(state['children'], data['child_id'])
     require(child['task_id'] and child['status'] == 'bound' and child['operation']['outcome'] == 'confirmed',
             'bound_task_child_required')

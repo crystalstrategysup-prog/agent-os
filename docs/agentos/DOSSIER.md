@@ -42,3 +42,12 @@ workers at task-selected effort. Parent-scoped handles own native controls. The 
 source ACK, helper readbacks, returned artifact and independent acceptance are
 separate facts. The release adoption scenario is in
 [the acceptance contract](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#initial-chief-delivery-and-adoption).
+
+## rc2076 strict startup successor
+
+The selected baseline is published rc2075 at
+bb9652f41d48f9bb355dc19ddc68f86b0f0dd468. Its v3 Chief and hired-parent wire is
+retained. The narrower successor adds protocol 4 to bind first-message position,
+installed source, exact empty-fork native controls, three named own helpers and
+use of all returned reports. The first message and rotation carry this profile;
+post-start corrective prose cannot qualify a missing initial mandate.

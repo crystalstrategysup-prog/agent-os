@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief
+from . import chief, chief_helpers, chief_profile, chief_profile_review
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -98,6 +98,8 @@ def recovery_digest(state, subject):
         payload.extend([chief.generation(state, subject), chief.helpers(state, subject)])
     if strict(state):
         payload.append({'protocol_version': state['protocol_version']})
+    if chief_profile.enabled(state) and subject == state['chief_id']:
+        payload.append(chief_profile.work_snapshot(state))
     return digest(payload)
 
 def rotate(state, kind, data, event):
@@ -146,12 +148,15 @@ def rotate(state, kind, data, event):
             require(not any(t['parent_id'] == subject and t['phase'] not in TERMINAL for t in state['tasks'].values()), 'parent_assignments_unreleased')
         timer['offer'] = {'offer_id': event['event_id'], 'successor_id': successor, 'nonce': event['token'],
                           'checkpoint_sha256': timer['checkpoint']['sha256'], 'evidence': evidence}
+        if chief_profile.enabled(state) and subject == state['chief_id']:
+            chief_profile.offered(state, event)
     else:
         offer = timer['offer']
         require(offer and all(data[k] == offer[k] for k in ('successor_id', 'offer_id', 'checkpoint_sha256', 'nonce')), 'handoff_receipt_mismatch')
         require(timer['checkpoint']['work_sha256'] == recovery_digest(state, subject), 'checkpoint_work_changed')
         successor = offer['successor_id']
         require(successor not in state['parents'] and successor != state['chief_id'], 'successor_in_use')
+        next_chief = chief_profile.qualified_successor(state, successor) if chief_profile.enabled(state) and subject == state['chief_id'] else None
         timer['phase'] = 'handed_off'
         state['handoffs'].append({'subject': subject, 'at': at, 'timer': timer, 'ack_evidence': evidence})
         if subject == state['chief_id']:
@@ -160,6 +165,8 @@ def rotate(state, kind, data, event):
                 require(chief.generation(state, successor)['phase'] == 'ack', 'successor_bootstrap_ack_required')
                 chief.generation(state, subject)['phase'] = 'retired'
             state.update(chief_id=successor, rotation=window(at))
+            if next_chief is not None:
+                state['chief']['generation'] = next_chief['generation']
         else:
             old = state['parents'][subject]
             new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'], **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
@@ -176,6 +183,13 @@ def finish(state, data, at):
     require(all(t['phase'] in TERMINAL for t in state['tasks'].values()), 'unfinished_assignments')
     require(all(c['status'] == 'released' and c['operation']['outcome'] != 'unknown'
                 for c in state['children'].values()), 'child_release_required')
+    if chief_profile.enabled(state):
+        for generation in state['chief']['generations'].values():
+            require(not any(attempt['outcome'] == 'unknown' for attempt in generation['attempts']), 'chief_bootstrap_unknown')
+            for helper in generation['helpers'].values():
+                require(all(op['outcome'] != 'unknown' for op in helper['operations']), 'chief_native_operation_unknown')
+                require(helper['provider_id'] is None or helper['activity'] in {'completed', 'idle', 'interrupted'},
+                        'chief_helper_still_active')
     checkpoint = timer['checkpoint']
     require(checkpoint is not None, 'checkpoint_required')
     require(checkpoint['work_sha256'] == recovery_digest(state, state['chief_id']), 'checkpoint_work_changed')
@@ -189,7 +203,10 @@ def finish(state, data, at):
         progress = roadmap_view(state, at)
         explicit_remaining = 'remaining' in data or 'next_action' in data
         completion['goal_status'] = progress['goal_status']
-        if progress['goal_status'] != 'accepted' or explicit_remaining:
+        incomplete_chief = chief_profile.enabled(state) and (chief_profile.view(state)['status'] != 'qualified' or chief_profile.pending_reports(state))
+        if chief_profile.enabled(state):
+            completion['chief_adoption'] = chief_profile.view(state)
+        if progress['goal_status'] != 'accepted' or explicit_remaining or incomplete_chief:
             completion.update(remaining=string(data.get('remaining'), 4000),
                               next_action=string(data.get('next_action')))
             if progress['goal_status'] == 'accepted':
@@ -199,10 +216,15 @@ def finish(state, data, at):
 
 def reduce_event(state, run, event):
     kind, data, at = event['kind'], event['data'], event['at']
+    before = chief_profile.decision_basis(state) if state and chief_profile.enabled(state) else None
     require(state is None or state['rotation']['phase'] != 'completed', 'run_completed')
     if state is None:
         require(kind == 'init', 'run_not_initialized')
-        state = init(run, data, at)
+        state = init(run, data, at, event['token'])
+    elif chief_profile.enabled(state) and kind in chief_profile.HANDLERS:
+        chief_profile.HANDLERS[kind](state, data, event)
+    elif chief_profile.enabled(state) and kind in chief_helpers.HANDLERS:
+        chief_helpers.HANDLERS[kind](state, data, event)
     elif kind == 'upgrade':
         fields(data)
         require(state.get('protocol_version') == 2, 'upgrade_requires_v2')
@@ -216,7 +238,8 @@ def reduce_event(state, run, event):
     elif kind in ('chief_bootstrap', 'chief_bootstrap_readback', 'chief_ack', 'chief_capabilities', 'chief_helper_hold', 'chief_helper_plan'):
         chief.apply(state, kind, data, event)
     elif kind == 'chief_review':
-        chief.review(state, data, event)
+        reviewer = chief_profile_review if chief_profile.enabled(state) else chief
+        reviewer.review(state, data, event)
     elif kind == 'child_result':
         child_result(state, data, event)
     elif kind in ('parent', 'plan'):
@@ -311,4 +334,6 @@ def reduce_event(state, run, event):
     else:
         require(False, 'unknown_event_kind')
     state['revision'] = event['revision']
+    if chief_profile.enabled(state) and before is not None:
+        chief_profile.remember_decision(state, event, before)
     return state

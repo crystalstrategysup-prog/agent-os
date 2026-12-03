@@ -31,17 +31,27 @@ instructions do not automatically change already-running chats.
 
 For authorized ChatGPT multi-session development, read the installed
 `resources/docs/CHATGPT_ORCHESTRATION.md` and `CHATGPT_SESSIONS_CONTRACT.md`.
-For a new run use the rc2075 Chief bootstrap as the first message. Read back
-the exact packet, permanent conversation, source digest and Chief ACK. The
-Chat/Pro Chief uses three direct native GPT-6.2 Astra Ultra assistants to
-monitor hired parents and accept their parent-level results. The duties cover
-roadmap/dependencies, technical controls and independent acceptance. Each hired
-Chat or Work session supervises its own native workers. A hired Chat uses
-GPT-6.2 Astra at task-selected effort. A hired Work session uses GPT-6.2 Sol
-at task-selected effort, normally medium or high. Direct controls belong to
-the worker's parent. Route assignments down and results up that lineage. On reopen,
-recover existing handles. For a new generation, reconcile outgoing operations
-and establish the successor’s direct helpers on its bound conversation.
+For a new run use protocol 4 and read `resources/docs/CHATGPT_CHIEF.md`.
+Persist the full owner task and permitted inputs in `chief_instructions` at init.
+The Starter sends the generated `sessions packet --kind chief-bootstrap` as the
+first user message, using one durable `chief_bootstrap_send` intent. Read back
+the actual first-message index, permanent conversation and separate source ACK.
+The MAIN Chat/Pro Chief must obtain exactly three OWN DIRECT native assistants:
+`roadmap_coord`, `contract_control`, `evidence_acceptance`, each with exact native
+`model="gpt-6.2-astra"`, `reasoning_effort="ultra"`, `fork_turns="none"`.
+Supply the task and inputs explicitly. Record actual handles and accepted
+controls separately from unknown provider-effective settings. Use each returned
+report in a concrete later decision; record a reason and owned next action for
+a rejected or deferred result. Missing controls keep this profile incomplete.
+The Chief's own assistants are separate from hired parents and their workers.
+Each hired Chat delegates substantive work to its own GPT-6.2 Astra workers.
+Each hired Work delegates to its own GPT-6.2 Sol workers, normally medium/high.
+Preserve parent-owned controls and returned worker evidence. Bind independent
+Chief acceptance to the exact hired RESULT and actual `evidence_acceptance`
+episode before accepting that task. Continue disjoint ready work during review.
+On reopen reuse the bound handles and reconcile original uncertain operations.
+On rotation deliver the same persisted profile and source in the successor's
+first packet. The successor creates its own direct team on its own conversation.
 Bind the current project plan to `sessions roadmap` and use `sessions next`.
 Prepare one successor per busy executor while useful independent work exists.
 On RESULT with released writers, dispatch the next independent task and review
@@ -49,7 +59,10 @@ the returned result in the same active control loop; its scope and consumers
 remain protected until acceptance. ACK alone does not start work: persist and
 observe the bound GO and first activity. Reconcile unknown original attempts,
 continue other eligible lanes, and preserve the exact next action durably.
-The roadmap and GO loop requires protocol 2 or later. The Chief bootstrap and direct-helper receipts require protocol 3 (rc2075 or later). A completed run
+The roadmap and GO loop requires protocol 2 or later. Retained protocol-3 journals keep their published event format, Chief review
+and explicit v2-to-v3 upgrade. New strict first-message/profile runs use protocol
+4; do not rewrite an existing journal or relabel a later correction as its first
+message. A completed run
 does not establish an accepted product goal or an active background schedule.
 
 Answer questions, searches, read-only audits, and API discovery directly under
