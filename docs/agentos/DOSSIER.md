@@ -8,7 +8,7 @@ In scope: reviewed source, contracts, mirrored documents, affected tests and a s
 
 Source: current canonical repository architecture/contracts and the authorized guarded-session correction. Artifacts, installation, current client loading, existing worker behavior and business acceptance are distinct evidence layers.
 
-## Current continuation: rc2074
+## Retained rc2074 context
 
 The selected baseline is v0.8.0rc2073 at commit
 3880301578ac572c0c073f89cea5f676fff45bf8. The current change connects roadmap
@@ -43,7 +43,7 @@ source ACK, helper readbacks, returned artifact and independent acceptance are
 separate facts. The release adoption scenario is in
 [the acceptance contract](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#initial-chief-delivery-and-adoption).
 
-## rc2076 strict startup successor
+## Current continuation: rc2076 strict startup
 
 The selected baseline is published rc2075 at
 bb9652f41d48f9bb355dc19ddc68f86b0f0dd468. Its v3 Chief and hired-parent wire is
