@@ -13,7 +13,7 @@ from ..safeio import GateError
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'history', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'inbox', 'submit-result', 'history', 'archive')
 
 
 def read_command(path):
@@ -38,7 +38,7 @@ def main(argv=None):
         p = commands.add_parser(cmd)
         p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
         p.add_argument('--run', required=True, help='Exact run ID')
-        if cmd in ('init', 'plan', 'roadmap', 'apply'):
+        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
         if cmd == 'packet':
             target = p.add_mutually_exclusive_group()
@@ -64,6 +64,8 @@ def main(argv=None):
                     result = store.chief_packet(args.chief)
                 else:
                     result = store.packet(args.task, args.kind, args.generation)
+            elif args.action == 'submit-result':
+                result = store.submit_result(read_command(args.input))
             elif args.action == 'next':
                 result = store.next(args.parent)
             elif args.action in ('init', 'apply', 'plan', 'roadmap'):

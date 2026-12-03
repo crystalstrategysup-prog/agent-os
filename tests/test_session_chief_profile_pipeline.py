@@ -175,10 +175,32 @@ def run():
             "sessions_parent_native_result_required",
         )
         physical_red = p.delegated_output("a", b"RED", "medium")
-        A = p.apply("result", "result-a", **p.result_data("a"))
+        def publish_and_route(task, artifact_sha, done, successor=None):
+            packet = p.store.packet(task)
+            parent_id = packet["identity"]["parent_id"]
+            report = {
+                "parent_url": p.store.status()["parents"][parent_id]["url"],
+                "source_version": packet["base"], "result_version": artifact_sha,
+                "artifacts": [{"ref": "catalog/labels", "sha256": artifact_sha}],
+                "criteria_done": packet["criteria"] if done else [],
+                "criteria_open": [] if done else packet["criteria"],
+                "next_eligible": True, "operations": [],
+            }
+            received = p.store.submit_result({
+                "event_id": "result-" + task, "data": {**p.result_data(task), "report": report}})
+            unread = p.store.inbox()["unread"]
+            assert len(unread) == 1 and unread[0]["result_event_id"] == received["event_id"]
+            h.emit("result_handled", task_id=task, result_sha256=unread[0]["result_sha256"],
+                   checks=["Compared assigned version, label digest, scope and remaining criteria."],
+                   reviewer="evidence_acceptance", next_owner=parent_id if successor else "main",
+                   next_action="Start prices" if successor else "Independently verify corrected label",
+                   blocked_items=["c"], **({"next_task": successor} if successor else {}))
+            return received
+
+        A = publish_and_route("a", physical_red, False, "b")
         assert any(
             a["action"] == "prepare_dispatch" and a.get("task_id") == "b"
-            for a in A["continuation"]["actions"]
+            for a in p.store.next()["actions"]
         )
         p.start("b", "chat-color")
         assert h.store.status()["tasks"]["a"]["phase"] == "result"
@@ -320,7 +342,7 @@ def run():
         p.bind("a2", "work-repair", "a")
         p.start("a2", "work-repair")
         physical_blue = p.delegated_output("a2", b"BLUE", "high")
-        p.apply("result", "result-a2", **p.result_data("a2"))
+        publish_and_route("a2", physical_blue, True)
         h.emit(
             "roadmap_probe",
             item_id="a",

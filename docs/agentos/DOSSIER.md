@@ -43,7 +43,7 @@ source ACK, helper readbacks, returned artifact and independent acceptance are
 separate facts. The release adoption scenario is in
 [the acceptance contract](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#initial-chief-delivery-and-adoption).
 
-## Current continuation: rc2076 strict startup
+## Retained rc2076 strict startup
 
 The selected baseline is published rc2075 at
 bb9652f41d48f9bb355dc19ddc68f86b0f0dd468. Its v3 Chief and hired-parent wire is
@@ -51,3 +51,19 @@ retained. The narrower successor adds protocol 4 to bind first-message position,
 installed source, exact empty-fork native controls, three named own helpers and
 use of all returned reports. The first message and rotation carry this profile;
 post-start corrective prose cannot qualify a missing initial mandate.
+
+## Current continuation — rc2077 result cursor
+
+The baseline is the published rc2076 commit
+`f2a3154b666c8d60c111dabcbbfd5e56855811e8`. Its journal already records
+parent RESULTs, released writers, prepared successors, GO/start, reviews,
+blockers and original operation IDs. The Chief could calculate these next
+actions, but the run had no durable boundary identifying which parent returns
+the Chief had already handled or the corresponding disposition for each.
+
+The owning session journal now needs to supply that boundary and the return
+view. Each hired manager owns publication of its consolidated result. The active
+Chief owns processing order, independent assignments and decisions, including
+who can act next. The [release scenario](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#live-result-cursor-release-check)
+connects journal records to real parent and reviewer activity. Keep the
+existing level-1 roadmap and single writer through release.

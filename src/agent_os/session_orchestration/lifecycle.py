@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief, chief_helpers, chief_profile, chief_profile_review
+from . import chief, chief_helpers, chief_profile, chief_profile_review, results, stall
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -100,6 +100,8 @@ def recovery_digest(state, subject):
         payload.append({'protocol_version': state['protocol_version']})
     if chief_profile.enabled(state) and subject == state['chief_id']:
         payload.append(chief_profile.work_snapshot(state))
+    if 'response_recoveries' in state and subject == state['chief_id']:
+        payload.append(state['response_recoveries'])
     return digest(payload)
 
 def rotate(state, kind, data, event):
@@ -181,6 +183,10 @@ def finish(state, data, at):
     require(not timer['offer'] and not any(p['rotation']['offer'] for p in state['parents'].values()
                 if p['rotation']['phase'] != 'handed_off'), 'handoff_offer_pending')
     require(all(t['phase'] in TERMINAL for t in state['tasks'].values()), 'unfinished_assignments')
+    require(not any(list(results.open_operations(t)) for t in state['tasks'].values()), 'result_operation_pending')
+    require(all('result' not in t['receipts'] or 'result_handling' in t
+                for t in state['tasks'].values() if 'result_cursor_version' in state or
+                'report' in t['receipts'].get('result', {})), 'result_handling_required')
     require(all(c['status'] == 'released' and c['operation']['outcome'] != 'unknown'
                 for c in state['children'].values()), 'child_release_required')
     if chief_profile.enabled(state):
@@ -190,6 +196,8 @@ def finish(state, data, at):
                 require(all(op['outcome'] != 'unknown' for op in helper['operations']), 'chief_native_operation_unknown')
                 require(helper['provider_id'] is None or helper['activity'] in {'completed', 'idle', 'interrupted'},
                         'chief_helper_still_active')
+    if state.get('response_recoveries'):
+        require(not stall.actions(state, instant(at)), 'response_recovery_pending')
     checkpoint = timer['checkpoint']
     require(checkpoint is not None, 'checkpoint_required')
     require(checkpoint['work_sha256'] == recovery_digest(state, state['chief_id']), 'checkpoint_work_changed')
@@ -225,6 +233,8 @@ def reduce_event(state, run, event):
         chief_profile.HANDLERS[kind](state, data, event)
     elif chief_profile.enabled(state) and kind in chief_helpers.HANDLERS:
         chief_helpers.HANDLERS[kind](state, data, event)
+    elif kind in stall.EVENTS:
+        stall.apply(state, kind, data, event)
     elif kind == 'upgrade':
         fields(data)
         require(state.get('protocol_version') == 2, 'upgrade_requires_v2')
@@ -240,6 +250,10 @@ def reduce_event(state, run, event):
     elif kind == 'chief_review':
         reviewer = chief_profile_review if chief_profile.enabled(state) else chief
         reviewer.review(state, data, event)
+    elif kind == 'result_handled':
+        results.handle(state, data, event)
+    elif kind in ('parent_ready', 'result_operation_readback'):
+        results.followup(state, kind, data, event)
     elif kind == 'child_result':
         child_result(state, data, event)
     elif kind in ('parent', 'plan'):

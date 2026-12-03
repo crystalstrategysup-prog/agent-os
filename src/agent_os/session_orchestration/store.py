@@ -16,7 +16,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier
-from . import chief, chief_profile, chief_profile_review
+from . import chief, chief_profile, chief_profile_review, results, stall
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -37,7 +37,7 @@ MAX_COMMAND = 128 * 1024
 MAX_EVENTS = 8192
 
 
-def queue(state, now):
+def queue(state, now, events=(), *, original_bindings=False):
     actions = []
     view = {'schema': 'agentos.chatgpt-poll/v1', 'run_id': state['run_id'], 'revision': state['revision'],
             'checked_at': timestamp(now), 'current_live_child_count': UNKNOWN, 'actions': actions}
@@ -46,6 +46,9 @@ def queue(state, now):
         view.update(roadmap=roadmap, goal_status=roadmap['goal_status'])
     if chief_profile.enabled(state):
         view['chief_adoption'] = chief_profile.view(state)
+    inbox = results.rows(state, events)
+    view['result_cursor'] = inbox['cursor']
+    view['unread_results'] = len(inbox['unread'])
     if state['rotation']['phase'] == 'completed':
         return {**view, 'phase': 'completed', 'finished_at': state['rotation']['finished_at'],
                 **({'completion': state['completion']} if strict(state) else {})}
@@ -144,6 +147,18 @@ def queue(state, now):
                     'reconcile_chief_native_operation': 2, 'prepare_chief_helper': 3,
                     'use_chief_helper_result': 4}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
+    actions.extend(stall.actions(state, now))
+    actions.extend(results.pending_actions(state))
+    for action in actions:
+        if (original_bindings or 'result_cursor_version' in state) and action['action'] in (
+                'reconcile_original_send', 'reconcile_original_go'):
+            task = state['tasks'][action['task_id']]
+            observation = task.get('go_observation' if action['action'] == 'reconcile_original_go' else
+                                   'dispatch_observation', state['parents'][task['parent_id']])
+            action.update(url=observation.get('url'), surface_ref=observation.get('surface_ref'))
+    actions[:0] = [{'action': 'handle_parent_result', **{k: row[k] for k in
+                   ('task_id', 'parent_id', 'parent_url', 'episode', 'result_event_id', 'result_revision', 'result_sha256')}}
+                   for row in inbox['unread']]
     return view
 
 
@@ -226,6 +241,9 @@ class RunStore:
         state, _events = self._read()
         result = {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
                   'current_live_child_count': UNKNOWN}
+        if 'result_cursor_version' in state or any('result_handling' in t for t in state['tasks'].values()):
+            inbox = results.rows(state, _events)
+            result.update(result_cursor=inbox['cursor'], unread_results=len(inbox['unread']))
         if strict(state) or 'roadmap' in state:
             result['roadmap_progress'] = roadmap_view(state, timestamp(self.clock()))
         if chief_profile.enabled(state):
@@ -255,14 +273,21 @@ class RunStore:
         require('packet' in row, 'chief_bootstrap_intent_required')
         return row['packet']
 
+    def inbox(self):
+        state, events = self._read()
+        inbox = results.rows(state, events)
+        # The current work queue is independent of the decision boundary.
+        inbox['open_actions'] = queue(state, self.clock(), original_bindings=True)['actions']
+        return inbox
+
     def poll(self):
-        state, _events = self._read()
-        return queue(state, self.clock())
+        state, events = self._read()
+        return queue(state, self.clock(), events)
 
     def next(self, parent=None):
         """Ready work and lookahead, without claiming or sending anything."""
         state, _events = self._read()
-        result = queue(state, self.clock())
+        result = queue(state, self.clock(), _events)
         if parent is not None:
             identifier(parent)
             require(parent in state['parents'], 'unknown_id')
@@ -284,6 +309,8 @@ class RunStore:
             data['protocol_version'] = 4
             defaults.append('protocol_version')
         if data['protocol_version'] == 4:
+            data['result_cursor_version'] = 1
+            defaults.append('result_cursor_version')
             if 'chief_profile' not in data:
                 data['chief_profile'] = chief_profile.profile()
                 defaults.append('chief_profile')
@@ -300,9 +327,18 @@ class RunStore:
         require(kind != 'init', 'use_init')
         return self._commit(kind, command['data'], command['event_id'], command['expected_revision'], command.get('chief_id'))
 
-    def _commit(self, kind, data, event_id, revision, actor, *, init_defaults=()):
+    def submit_result(self, command):
+        fields(command, ('event_id', 'data'), ('expected_revision',))
+        data = command['data']
+        require(isinstance(data, dict) and isinstance(data.get('report'), dict), 'parent_report_required')
+        result = self._commit('result', data, command['event_id'], command.get('expected_revision'),
+                              None, parent_submission=True)
+        return {k: v for k, v in result.items() if k != 'continuation'}
+
+    def _commit(self, kind, data, event_id, revision, actor, *, init_defaults=(), parent_submission=False):
         identifier(event_id)
-        number(revision, 0, MAX_EVENTS)
+        if not parent_submission or revision is not None:
+            number(revision, 0, MAX_EVENTS)
         require(isinstance(data, dict), 'event_object_required')
         raw = encoded(data)
         require(len(raw) <= MAX_COMMAND, 'command_bound')
@@ -320,6 +356,8 @@ class RunStore:
             owner = identifier(initial_actor if actor is None else actor)
             for event in events:
                 if event['event_id'] == event_id:
+                    if parent_submission:
+                        owner = event['chief_id']
                     compared = data
                     if kind == 'init':
                         compared = dict(data)
@@ -331,6 +369,10 @@ class RunStore:
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     return {'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
+            if parent_submission:
+                owner = state['chief_id']
+                if revision is None:
+                    revision = len(events)
             require(len(events) == revision, 'revision_conflict')
             require(len(events) < MAX_EVENTS, 'journal_bound')
             require(not state or owner == state['chief_id'], 'chief_owner_mismatch')
@@ -358,8 +400,14 @@ class RunStore:
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
-            if kind == 'chief_bootstrap_send':
+                      'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+            if kind in stall.EFFECTS:
+                case = state['response_recoveries'][data['recovery_id']]
+                result.update(attempt_id=event_id, target=case['binding'], observer=case['observer'])
+                if kind == 'response_continue':
+                    result.update(message=case['message'], message_sha256=case['continuation']['message_sha256'],
+                                  checkpoint_sha256=case['checkpoint_sha256'])
+            elif kind == 'chief_bootstrap_send':
                 value = chief_profile.generation(state, data['generation'])
                 result.update(packet=value['packet'], message=chief_profile.render_message(value['packet']),
                               surface_ref=data['surface_ref'], url=data.get('url'))
@@ -388,12 +436,13 @@ class RunStore:
             if kind == 'finish':
                 result['completion'] = state['completion']
             if kind == 'plan':
-                result['actions'] = queue(state, instant(at))['actions']
+                result['actions'] = queue(state, instant(at), events)['actions']
             if strict(state) and kind in {'chief_ack', 'chief_review', 'upgrade', 'roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet',
-                                           'roadmap_probe', 'result', 'accept', 'return', 'started', 'withdraw'}:
-                progress = queue(state, instant(at))
+                                           'roadmap_probe', 'result', 'result_handled', 'parent_ready', 'result_operation_readback', 'accept', 'return', 'started', 'withdraw'}:
+                progress = queue(state, instant(at), events)
                 result['continuation'] = {'revision': state['revision'], 'goal_status': progress['goal_status'],
-                                          'actions': progress['actions']}
+                                          'actions': progress['actions'], 'cursor': progress['result_cursor'],
+                                          'unread_results': progress['unread_results']}
                 if 'lanes' in progress:
                     result['continuation']['lanes'] = progress['lanes']
             return result

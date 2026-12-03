@@ -3,7 +3,7 @@
 import re
 
 from ..safeio import digest, identifier
-from . import chief, chief_profile, execution, roadmap
+from . import chief, chief_profile, execution, results, roadmap
 from .validation import (
     MODES,
     ROLES,
@@ -46,7 +46,7 @@ def active(state, parent, at):
 
 def init(run, data, at, token=None):
     fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                               'chief_profile', 'chief_source', 'chief_instructions'))
+                                               'chief_profile', 'chief_source', 'chief_instructions', 'result_cursor_version'))
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
@@ -54,6 +54,10 @@ def init(run, data, at, token=None):
     state = {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
+    if 'result_cursor_version' in data:
+        require(data['result_cursor_version'] == 1 and type(data['result_cursor_version']) is int
+                and chief_profile.enabled(state), 'invalid_result_cursor_version')
+        state['result_cursor_version'] = 1
     if chief.enabled(state):
         state['chief_generations'] = {}
         chief.prepare_generation(state, state['chief_id'])
@@ -220,6 +224,12 @@ def assignment(state, key):
     if 'execution_mode' in task:
         packet['schema'] = 'agentos.chatgpt-task/v3'
         packet['delegation'] = chief.CHAT_POLICY if task['execution_mode'] == 'chat_pro' else chief.WORK_POLICY
+    if 'result_cursor_version' in state:
+        packet['result_submission'] = {
+            'command': 'sessions submit-result', 'sender': 'assigned parent manager',
+            'binding': 'Original identity and permanent parent_url. Submit one aggregate report on the shared journal.',
+            'report_fields': ['parent_url', 'source_version', 'result_version', 'artifacts', 'criteria_done',
+                              'criteria_open', 'next_eligible', 'operations']}
     return {**packet, 'packet_sha256': digest(packet)}
 
 
@@ -271,6 +281,10 @@ def dispatch(state, data, event):
     fields(data, ('task_id', 'observation') if strict else ('task_id',))
     task = lookup(state['tasks'], data['task_id'])
     require(task['phase'] == 'planned', 'dispatch_already_started')
+    if 'result_cursor_version' in state:
+        require(all('result' not in previous['receipts'] or 'result_handling' in previous
+                    for previous in state['tasks'].values() if previous['parent_id'] == task['parent_id']),
+                'handle_parent_result_before_dispatch')
     if strict:
         earliest = task['receipts'].get('readback', {}).get('at', task['assigned_at'])
         execution.observe_for_send(state, task, data['observation'], event['at'], earliest)
@@ -322,6 +336,8 @@ def receipt(state, kind, data, at):
     required = {'ack': (), 'running': (), 'result': ('summary', 'writers_released'),
                 'accept': ('verification',), 'return': ('summary', 'writers_released')}[kind]
     optional = ('source_readback',) if kind == 'ack' else ('reason',) if kind == 'return' and execution.strict(state) else ()
+    if kind == 'result':
+        optional = ('report',)
     fields(data, ('identity', 'evidence', *required), optional)
     task = task_receipt(state, data)
     phases = {'ack': {'dispatched'}, 'running': {'ack'}, 'result': {'running'},
@@ -357,6 +373,12 @@ def receipt(state, kind, data, at):
     if kind == 'result' and 'execution_mode' in task:
         require(any(c['task_id'] == task['task_id'] and c.get('result') for c in state['children'].values()),
                 'parent_native_result_required')
+    if kind == 'result' and ('report' in data or 'result_cursor_version' in state):
+        results.check_report(state, task, data.get('report'))
+        if 'execution_mode' in task:
+            require(all(c.get('result') for c in state['children'].values()
+                        if c['task_id'] == task['task_id'] and c['role'] == 'worker' and c['provider_id']),
+                    'parent_native_result_required')
     if kind == 'accept':
         if 'execution_mode' in task:
             reviews = [r for r in task['reviews'] if r.get('lineage') == 'chief']
@@ -367,6 +389,8 @@ def receipt(state, kind, data, at):
         else:
             string(data['verification'])
         require(not task['open_reviews'], 'unresolved_independent_review')
+        if 'result_cursor_version' in state or 'report' in task['receipts']['result']:
+            require('result_handling' in task, 'result_handling_required')
     string(data['evidence'], 500)
     task['receipts'][kind] = {**data, 'at': at}
     task['phase'] = {'ack': 'ack', 'running': 'running', 'result': 'result', 'accept': 'accepted', 'return': 'returned'}[kind]

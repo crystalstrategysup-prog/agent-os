@@ -90,6 +90,31 @@ and verify its source adoption before transferring the ledger writer. Establish 
 and retain the earlier identities in history. Hired parents keep their existing
 work and bindings.
 
+## Handle parent returns from the journal
+
+Give each hired manager the return route for its own assignment in the
+canonical run. It receives and checks its workers' outputs and publishes one
+parent RESULT with `sessions submit-result`. Include the permanent conversation, task and episode, pinned
+source and exact result version, evidence, completed and outstanding criteria,
+writer release and unresolved operations. Keep files and archives as referenced
+artifacts. The committed event is the point at which the return becomes visible.
+
+Follow the [active Chief result cycle](CHATGPT_CHIEF.md#active-chief-result-cycle).
+Read `sessions inbox` at entry, after material work, before allocating the next
+task and while waiting. Deal with pending arrivals before roadmap choices they
+could change. Save each result's disposition, owner and next action. Keep
+working parents active, hold dependent consumers until acceptance and retain
+unfinished deliveries and reviews after the cursor moves. A new arrival during
+handling is picked up at the next read. Once the pending list is empty, resume
+integration and prepare more work.
+
+Assign available helpers independent actions in parallel and use their returned
+evidence. A helper with observed parent-chat access may contact its assigned
+recipients using the original Chief-authorized packet and durable send intent.
+Allocate each recipient to one sender. Where that control is unavailable, the
+helper prepares the packet for the Chief and checks available evidence. Require
+the destination, observed receiver and first actual action for any claimed start.
+
 ## Prepare one step ahead
 
 Use the current project roadmap as the source of the work. Give each selected

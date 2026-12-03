@@ -8,6 +8,23 @@
 
 Existing workers are observed without automatic restart. Known credentials or provider failures require their own current authority. A source test or completed child does not accept the parent/business result. Every partial result states the remaining criterion and its next owner.
 
+## rc2077 — process parent returns from a durable cursor
+
+Keep development at level 1 with scoped independent acceptance. Carry forward
+the existing journal, Chief profile, parent-owned workers and protected scopes.
+
+1. Bind each parent return to the exact episode, inputs, output, remaining
+   criteria and operations. Derive the incoming view and saved decisions from
+   the same journal across read, interruption and restart.
+2. Drive the active Chief and its three direct helpers from incoming work.
+   Start the released parent's disjoint next assignment during review. Preserve
+   dependent holds, branch-specific blockers and original uncertain sends.
+3. Run the [live acceptance sequence](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#live-result-cursor-release-check)
+   with actual parent contributions and concurrent work. Preserve its evidence
+   separately from source tests.
+4. After the live gate, verify the exact public candidate, release assets,
+   selected installations and a cold-restorable private checkpoint.
+
 ## rc2076 — strict Chief startup with preserved published delegation
 
 1. Preserve the published rc2075 bytes and v1/v2/v3 replay. Add protocol 4 for

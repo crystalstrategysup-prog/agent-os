@@ -1224,12 +1224,12 @@
       "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
     }
   ],
-  "distribution_version": "0.8.0rc2076",
+  "distribution_version": "0.8.0rc2077",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2076",
+  "release": "0.8.0rc2077",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

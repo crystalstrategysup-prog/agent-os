@@ -21,6 +21,80 @@ then record the actual episode result and `chief_review` using `generation`,
 optional `resolves`. Apply that report through `chief_use` naming this review
 event. An unrelated report or a stale RESULT digest cannot accept the task.
 
+## Publish a parent return and advance the cursor
+
+Use the existing canonical run. Provide its hired manager with the authorized
+return route and its assigned task identity. The manager collects its own
+native results, checks its assignment and releases its writers. It then calls
+`agentos sessions submit-result --root ROOT --run RUN --input FILE` using
+an object with the original `event_id`, `data` and optional `expected_revision`.
+The append commits RESULT to the same journal used by the Chief. Read the
+original event or receipt on a lost reply. Keep the private return address,
+task nonce, artifacts and conversation evidence outside public source.
+
+| Field in `data` | Meaning |
+| --- | --- |
+| `identity`, `evidence`, `summary`, `writers_released` | Bind the original parent task and episode, checkable evidence, outcome and observed writer release. |
+| `report.parent_url`, `source_version`, `result_version` | Under `report`, identify the permanent parent chat, its pinned source and the exact returned version. Match the assigned source pin. |
+| `report.artifacts` | Give each artifact's reference and SHA-256 as `{ref, sha256}`. |
+| `report.criteria_done`, `report.criteria_open` | Account for every assigned criterion by its exact text and assign it to one list. |
+| `report.next_eligible`, `report.operations` | Record whether the released parent can take new work. Identify running or uncertain operations with `operation_id`, `status`, `owner` and the original `url`. |
+
+Read `agentos sessions inbox --root ROOT --run RUN`. The response gives the
+journal revision, the saved `cursor`, `unread` returns, prior `handled`
+decisions and `open_actions`. An unread row identifies its original event
+and revision, exact result digest and parent report. Reading has no effect.
+For the first unread row, record `result_handled` through `sessions apply` with
+the usual Chief identity and revision guard. Bind `task_id`, `result_sha256`,
+substantive `checks`, `reviewer`, `next_owner`, `next_action`, optional
+`next_task` and `blocked_items`. Use the designated independent acceptance
+role on a strict Chief run. Reference actual blocked or dependent items and
+recheck current ownership and write scopes before dispatch.
+
+The durable decision advances the processing boundary. Review, acceptance,
+assignment, source ACK, GO, observed start, and unresolved deliveries retain
+their own events. Read again if another append races the decision, or a return
+arrives while the current batch is being handled. Keep original operation and
+event IDs when reconciling an uncertain effect. Previously accepted or returned
+legacy work stays attributable to its original disposition. Earlier unresolved
+RESULTs remain visible on reopen. Continue retained runs on their recorded
+protocol and bindings.
+
+If `next_eligible` is false the parent's slot stays reserved. `parent_ready`
+binds `task_id`, `result_sha256` and explicit release evidence. Reconcile each
+external operation with `result_operation_readback` on its original
+`task_id`, `operation_id` and `url` with `status` and `evidence`. Running and
+unknown operations stay visible until their own terminal readback.
+
+## Observer recovery events
+
+An observing Codex session, Chief or helper uses the same journal through
+`sessions apply`. `sessions next` exposes each decision and original attempt.
+The [operator procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response)
+describes what the observer must actually inspect. Only a new intent receipt
+with `external_attempt_once:true` can drive its one supported browser action.
+
+Every event names `recovery_id`, `url`, `surface_ref`, `document_ref` and
+the original `turn_ref`. Keep their values across reopen. `response_watch`
+also takes `observer`, `checkpoint`, `checkpoint_sha256`, exact `continuation`
+text, original `operations` IDs and `policy`. Subsequent events put their
+additional fields in `details`. Record separate `stop` and `continuation`
+authority, its `evidence`, and a `notification` choice of `report_deviations`
+or `routine`. Authority for each action is one of `authorized`,
+`approval_required`, `revoked`, `uncovered`, `human_required`,
+`authority_change` or `unknown_effect`. `response_policy` records a changed
+instruction or actual platform requirement.
+
+| Event | Operator evidence or effect |
+| --- | --- |
+| `response_observe` | Observe `visible_turn_ref`, `observed_at`, `answer_sha256`, `tools_sha256`, `stop_available`, `generation`, `work_cue` and distinct `evidence`. Generation is `generating`, `waiting_user`, `completed`, `stopped` or `unknown`. The work cue is `active`, `idle` or `unknown`. |
+| `response_notified` | Record `evidence` that the owner was notified. The configured approval policy remains in force. |
+| `response_stop` | Empty details. A newly authorized effect permits one click on the exact bound control. |
+| `response_stop_readback` | Give the original `attempt_id`, a fresh `observation` with the same fields as above, and `outcome` of `unknown`, `still_generating`, `stopped`, `completed`, `waiting_user` or `replaced`. Reconcile an unresolved click on its own attempt. |
+| `response_reconciled` | Give `evidence` and the `operations` checked. Each has the original `operation_id`, `status` of `running`, `unknown`, `absent` or `completed`, `needs_decision` for this continuation, and direct `evidence`. Continue reconciling outstanding operations even after the UI resumes. |
+| `response_continue` | Supply matching `checkpoint_sha256` and `message_sha256`. A newly committed event authorizes the one checkpoint message on the same tab. |
+| `response_continue_readback` | Bind `attempt_id`, `outcome` and `evidence`. For `delivered` or `started`, verify the exact `message_sha256` and distinct observed `user_ref`. For `started`, identify a distinct new `activity_ref`. Reconcile `unknown` on its original attempt. |
+
 ## Published protocol-3 Chief activation
 
 Retained runs using protocol 3 keep the following published wire format. The first Chief packet binds the owner's objective
@@ -151,9 +225,9 @@ against its full criteria.
 | `review`, `accept` | A running independent supervisor can file a review with `task_id`, `reviewer_task`, `verdict` (`pass`, `fail`, `partial`, `unknown`), `verification`, `evidence` and optionally supervisor `child_id`. A later passing recheck can explicitly `resolves` earlier open review IDs. `accept` requires result identity, evidence, verification and resolution of open findings. Accepted work can unblock dependencies. |
 | `withdraw`, `role` | Withdraw an undispatched `task_id` with `reason`. Change a released `parent_id` to a new `role` with `reason`. Existing task identities and prior receipts remain in history. |
 
-New runs use execution protocol 2. Historical unversioned journals retain their
+The execution lifecycle introduced in protocol 2 continues in later versions. Historical unversioned journals retain their
 original event and packet semantics on replay. Their legacy `running` event
-records the chief's disposition. Only version 2 records separate GO and
+records the chief's disposition. Version 2 and later record separate GO and
 first-activity receipts. Preserve that distinction when reporting old runs.
 An activity reference identifies one observed occurrence, not a reusable path
 or a checksum shared by several executions. Existing user/assistant turn

@@ -4,7 +4,7 @@
   "chatgpt_chief_increment": "0.8.0rc2076: protocol-4 first-message/source/profile and own report use; published v3 delegated acceptance retained.",
   "chief_activation_increment": "0.8.0rc2075 binds starter and successor delivery, three direct Chief assistants, hired-parent supervision of native work and independent acceptance of parent results to observable run events.",
   "core_version": "0.8.0rc2002+atlas.4",
-  "current_pin_successor": "117: exact packaged document pins; historical core_version remains provenance; no automatic live adoption.",
+  "current_pin_successor": "118: exact packaged document pins; historical core_version remains provenance; no automatic live adoption.",
   "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "documents": [
     {
@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "e5f2b1a7c1d9941ee86518638b00e7b35ce0d73bf903790f22e3f83a934a2d70",
+      "sha256": "213f20dc138220851337cd8cef45d5ca57e91123c6abb6bfb0461b1007c6e930",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,19 +100,19 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "1051037346274fe76ebc4fa6d80939e564974b30ba1f9dbf25287cf50082026c",
+      "sha256": "d985179c0cb10143b761f6238923c1933c8aab2dab6ab2f8347e7227f3f13d84",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "9ffbe13a79c6bda48e775b466f3513943e6de0e8da268f537fbde2ef930c55fc",
+      "sha256": "803746b1228a4b98bd85d93942c3e130d9353d3d46f08c5e28ac5a19a465a7af",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_orchestration_acceptance",
       "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
-      "sha256": "85139cbf354ac0e8b74a557a96a239f422a3e4f07d7947203858cc6fd3800423",
+      "sha256": "48cc3826bfd95b51b89c9cfedbd2275040c62a2995387dc9158a3f212cef3e41",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,7 +124,7 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "e4eb4da4d0592d96f4300129b9cc3e8a82f517761949df3e5a6f541bc2bd08d7",
+      "sha256": "df8ea8710f8cbc1e6970f5d0050f0dd9f5ad8eafc475ae06d7b6392167c37d26",
       "status": "SOURCE_CONTRACT"
     }
   ],
@@ -139,6 +139,7 @@
   "schema": "agentos.coordinator-knowledge-index/v1",
   "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints.",
   "session_pipeline_increment": "0.8.0rc2074 connects bounded roadmap lookahead, source/capability admission, observed GO/start and independent continuation during result review. Source qualification and live adoption remain separate.",
+  "session_result_cursor_increment": "0.8.0rc2077 binds each parent return and Chief handling decision to the run journal, with pending priority and separately visible open actions.",
   "solution_integrity_increment": "0.8.0rc2064: shared laws for development, diagnosis and standalone research; current affected document pins only, with historical provenance and separate behavior evidence preserved.",
   "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
   "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained."

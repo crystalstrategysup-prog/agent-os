@@ -766,6 +766,18 @@ the next independent action. An uncertain Send or host operation retains its
 original identity and is reconciled before any repeat. A local HOLD does not
 block independent permitted tasks.
 
+Read the current run's `sessions inbox` on entry, after material work, before
+another assignment and during waits. An authorized hired manager submits its
+one verified parent return through the same journal. The Chief handles pending
+returns first, saves the action and owner, and allocates independent work to
+its direct helpers. Review and unresolved effects remain visible after cursor
+advance. Resume at that cursor on reopen.
+
+When an outside Codex observer, Chief or its assigned helper monitors a stalled
+ChatGPT response, follow the [external observer procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response).
+Use separate restoration authority and notification policy. Act on verified
+same-tab progress observations and the original attempt history.
+
 For the owner-selected orchestration profile, checkpoint around minute 100 and
 drain by minute 120 without assuming that a timer stops processes. Follow-ups
 and reconnects retain the original clock. A new generation requires durable

@@ -2,6 +2,28 @@
 
 A coordinator must be able to recover a particular assignment after a lost response, identify its current writer, and continue the original objective within its original time window. Qualify the transitions below against an isolated run before relying on them for work. Keep live conversation addresses, receipts, project archives and service volume locations in the private run record. Use synthetic identities for source tests and public examples.
 
+## Live result-cursor release check
+
+Use the candidate's installed method and a private canonical run with one
+actual Chief and two actual hired parent conversations. Keep the source and
+result versions, journal revisions, original attempt IDs and provider
+observations together. Record the real settings and permanent addresses in
+private evidence.
+
+| Moment | Required observation |
+| --- | --- |
+| Both parents return | From a saved cursor, observe two independently identified parent RESULTs. Follow each parent's actual native work and each artifact back to its assignment. |
+| Chief handles incoming work | Observe the returns take precedence over affected roadmap choices. Trace the three direct helpers' concurrent assignments and returned evidence to decisions and responsible owners. |
+| A is under independent review | Show A's writer release, the reviewer's actual start, and B's fresh packet, source ACK, GO and first post-GO action on A's **same permanent parent conversation** before the review finishes. Keep a dependent consumer waiting. |
+| A separate branch needs input | Identify the missing input, its owner and the condition for resuming. Observe independent work continuing. |
+| A return arrives during handling | Capture the first read, the later journal entry while the prior batch is being handled, and its appearance in the next read. |
+| Reopen and drain | Read the saved cursor in a fresh process. Verify old decision and attempt identities, with no duplicate delivery. Reconcile any uncertain operation under its original ID. Capture an empty pending list together with still-open independent review or input obligations, and recover each decision from history. |
+
+A current public release requires the live sequence. Source tests additionally
+cover duplicate or stale decisions, concurrent arrivals, conflicting writers,
+legacy replay and restart with uncertain operations. Keep unobserved behavior
+explicit in the release evidence.
+
 ## Strict first-message profile (protocol 4)
 
 Qualify a fresh generated first packet and a successor packet against their

@@ -44,6 +44,55 @@ with an owner and next action. Three unused reports do not qualify adoption.
 Continue independent authorized work while a missing role is being resolved;
 keep the exact three-role obligation explicitly incomplete.
 
+## Active Chief result cycle
+
+Read `agentos sessions inbox --root ROOT --run RUN` at entry, after each
+substantive step, immediately before assigning the next roadmap item and while
+waiting for workers. A signal can bring a read forward. Use the same canonical
+journal and its saved cursor on every pass. Assign each hired parent its
+bound return route. The parent verifies its own workers' output and uses
+`sessions submit-result` to record one RESULT there. The Chief can then see it from any working directory.
+
+Handle arrivals in order before choosing affected roadmap work. Check the
+permanent parent URL, task and episode, input version, exact artifact version,
+evidence, satisfied and outstanding criteria, writer release and outstanding
+operations. Use `result_handled` to save a decision for that return with an owner
+and concrete next action. Record who reviews the artifact, which released parent can start a
+disjoint assignment, which consumers wait, and who supplies a missing input
+under what condition. Advancing the cursor leaves these obligations visible.
+Re-read after handling each batch so an arrival during review is seen on
+the next pass. An empty pending list leaves open reviews, deliveries, blockers
+and running work in their respective journal states.
+
+Distribute concurrent actions among available helpers. For example,
+`evidence_acceptance` starts independent review of A, `roadmap_coord` arranges
+B for A's released parent and `contract_control` investigates a second return's
+missing input. Reuse those assistants for the next useful assignments. Each
+can perform substantive work within its scope. A helper with confirmed access
+to the selected parent chat may deliver a Chief-authorized packet there using
+the original recorded intent and supported controls. Partition the recipients
+so only one sender owns an attempt. When six chats need contact, two per helper
+is one possible allocation. Without a delivery control, the helper prepares the
+exact packet and checks the evidence it can see. The Chief then owns the send.
+Return the actual recipient, permanent conversation, delivery readback and first
+observed activity. Assign the independent check to someone other than the
+author of the technical result.
+
+Start B on the same parent with its own exact task and episode, source ACK,
+GO and observed first action while review of A is still under way. Keep A's
+scope reserved and its consumers waiting for acceptance. When one input is
+blocked, continue handling independent returns and work. On reopen, read the
+saved cursor, decisions and outstanding attempts before taking a new action.
+Reconcile an uncertain delivery against its original operation and conversation.
+A read, a signal or a reopened session authorizes no repeat send.
+
+If another chat appears stuck, the Chief or assigned external observer uses
+the shared [same-tab recovery procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response)
+and its journal events. Compare two substantive observations of the same
+response. After over ten minutes without progress, notify the owner and use
+existing recovery authority. An explicit approval requirement applies to its
+specified action. Keep other parents active.
+
 On reopening the same permanent conversation, read the retained source/profile,
 original clocks and operations. Inspect the actual own roster, reuse matching
 qualified handles and reconcile unknown calls before any new turn. A completed

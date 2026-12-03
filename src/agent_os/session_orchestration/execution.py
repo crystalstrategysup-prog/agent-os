@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from ..safeio import digest, identifier
-from . import model
+from . import model, results
 from .validation import enum, evidence_text, fields, instant, require
 
 # A preflight is a current UI read, inside the command for this particular Send.
@@ -22,6 +22,8 @@ def reserves_scope(state, task):
 
 
 def reserves_parent(state, task):
+    if results.pending_availability(task):
+        return True
     if strict(state) and task['phase'] == 'result':
         released = task['receipts'].get('result', {}).get('writers_released') is True
         children_released = all(c['status'] == 'released' for c in state['children'].values()

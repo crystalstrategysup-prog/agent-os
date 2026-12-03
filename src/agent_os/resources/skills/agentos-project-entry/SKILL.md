@@ -52,6 +52,14 @@ episode before accepting that task. Continue disjoint ready work during review.
 On reopen reuse the bound handles and reconcile original uncertain operations.
 On rotation deliver the same persisted profile and source in the successor's
 first packet. The successor creates its own direct team on its own conversation.
+When the selected run supports the result cursor, read `sessions inbox` at
+entry, after each substantive step, before assigning work and while waiting.
+Handle parent returns first. Save each decision, its owner and next action.
+Distribute independent actions across the three direct helpers and reuse them.
+A helper can deliver the authorized packet through confirmed parent-chat
+controls, or prepare it for the Chief. Preserve receipt, source ACK, GO and
+first post-GO activity separately. Reopen at the saved cursor and reconcile
+the original uncertain operation. Read the next batch after processing.
 Bind the current project plan to `sessions roadmap` and use `sessions next`.
 Prepare one successor per busy executor while useful independent work exists.
 On RESULT with released writers, dispatch the next independent task and review

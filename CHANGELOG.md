@@ -1,3 +1,28 @@
+# 0.8.0rc2077 — continue development from the parent-result cursor
+
+- Read pending hired-parent returns and their saved dispositions from the
+  existing run journal. Keep result versions, evidence, open criteria,
+  released scope, review ownership and uncertain operations attributable.
+- Give pending returns priority at Chief entry, after material work, before
+  assignment and while waiting. Distribute independent actions among the three
+  direct helpers. An eligible released parent can start its next independent
+  task while review of its prior result is active.
+- Recover the original cursor and action identities on reopen. Keep outstanding
+  reviews, dependencies, deliveries and scoped blockers visible after handling.
+
+- Give external observers a journaled stalled-response procedure with separate
+  notification and recovery authority, two substantive progress checks, bounded
+  same-tab Stop attempts and one checkpoint continuation with delivery/start
+  evidence. Independent child and external operation outcomes remain visible.
+
+# 0.8.0rc2076 — bind the Chief's first message and direct helpers
+
+- Freeze the owner task, pinned method and named direct-helper profile for a
+  new protocol-4 run. Bind the actual first user message, source adoption,
+  native handle and report use to the Chief generation.
+- Retain hired-parent reporting and result-bound independent review across
+  ordinary reopen and generation handoff. Preserve earlier protocol histories.
+
 # 0.8.0rc2075 — deliver the Chief mandate on first contact
 
 - Bind the first or successor Chief packet to the owner objective and source.

@@ -35,7 +35,7 @@ PURPOSES = {
     'evidence_acceptance': 'Independently compare artifacts with criteria and return acceptance evidence or a finding.',
 }
 DECISIONS = {'plan', 'roadmap', 'roadmap_block', 'roadmap_unblock', 'roadmap_unmet', 'roadmap_probe',
-             'assign', 'dispatch', 'go', 'review', 'chief_review', 'accept', 'return', 'withdraw', 'role'}
+             'assign', 'dispatch', 'go', 'review', 'chief_review', 'accept', 'return', 'withdraw', 'role', 'result_handled'}
 
 
 def enabled(state):
@@ -267,6 +267,8 @@ def offered(state, event):
                 'parents': deepcopy(state['parents']), 'tasks': deepcopy(state['tasks']),
                 'hired_children': deepcopy(state['children']), 'prior_helpers': deepcopy(prior['helpers']),
                 'unresolved_chief_effects': pending_effects(state), 'pending_chief_reports': pending_reports(state)}
+    if 'response_recoveries' in state:
+        turnover['response_recoveries'] = deepcopy(state['response_recoveries'])
     team['generations'][str(value)] = new_generation(state, timer['offer']['successor_id'], value,
                                                      event['token'], event['at'], prior['packet']['instructions'], turnover)
 
