@@ -3,6 +3,7 @@
 import hashlib
 import json
 import unittest
+from unittest.mock import patch
 
 import test_session_chief_profile as chief_fixture
 from agent_os.safeio import GateError
@@ -40,6 +41,32 @@ class SuccessorCarrierAcceptance(unittest.TestCase):
         with self.assertRaises(GateError):
             operation()
         self.assertEqual(self.harness.store.file.read_bytes(), original)
+
+    def test_new_install_reads_committed_carrier_and_accepts_its_original_delivery(self):
+        h = self.harness
+        original = {
+            "event_id": "frozen-successor-first-send", "expected_revision": h.store.status()["revision"],
+            "chief_id": "main", "kind": "chief_bootstrap_send",
+            "data": {"generation": 2, "surface_ref": "successor-surface", "sender_ref": "fixture-sender",
+                     "mode": "chat_pro", "model": "6 Pro", "user_message_count": 0,
+                     "checked_at": h.at, "evidence": "Confirmed empty composer", "handoff_locator": self.locator},
+        }
+        sent = h.store.apply(original)
+        frozen = h.store.file.read_bytes()
+        with patch("agent_os.session_orchestration.bootstrap_reference.reference",
+                   side_effect=AssertionError("A later generator must never rewrite this committed first message")):
+            h.store = h.reopen()
+            attempt = h.store.status()["chief"]["generations"]["2"]["attempts"][-1]
+            self.assertEqual(render(attempt["reference"]), sent["message"].encode())
+            self.assertEqual(attempt["message_sha256"], sent["message_sha256"])
+            replay = h.store.apply(original)
+            self.assertFalse(replay["committed"])
+            self.assertFalse(replay["external_attempt_once"])
+            self.assertEqual(h.store.file.read_bytes(), frozen)
+            delivery = h.delivery(sent, 2, "https://chatgpt.com/c/frozen-successor")
+            h.emit("chief_bootstrap_readback", **delivery)
+            accepted = h.reopen().status()["chief"]["generations"]["2"]["delivery"]
+            self.assertEqual(accepted["message_sha256"], sent["message_sha256"])
 
     def test_original_unknown_cannot_be_retargeted_and_absence_releases_only_that_intent(self):
         h = self.harness

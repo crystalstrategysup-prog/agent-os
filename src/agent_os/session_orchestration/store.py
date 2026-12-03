@@ -16,7 +16,7 @@ from ..handoff_store import (
     scan_secrets,
     sync_directory,
 )
-from ..safeio import GateError, digest, identifier
+from ..safeio import GateError, digest, identifier, sha
 from . import bootstrap_reference, chief, chief_profile, chief_profile_review, results, stall
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
@@ -466,6 +466,9 @@ class RunStore:
                     if (kind in {'plan', 'assign'} and 'active_wait_version' not in data
                             and 'active_wait_version' in event['data']):
                         compared = {**data, 'active_wait_version': event['data']['active_wait_version']}
+                    if (kind == 'chief_bootstrap_send' and 'frozen_carrier' in event['data']
+                            and 'frozen_carrier' not in data):
+                        compared = {**data, 'frozen_carrier': event['data']['frozen_carrier']}
                     if kind == 'init':
                         compared = dict(data)
                         for key in init_defaults:
@@ -493,6 +496,16 @@ class RunStore:
                 raw = encoded(data)
                 require(len(raw) <= MAX_COMMAND, 'command_bound')
                 scan_secrets(raw)
+            if kind == 'chief_bootstrap_send':
+                require('frozen_carrier' not in data, 'carrier_is_store_owned')
+                if 'handoff_locator' in data:
+                    require('generation' in data, 'invalid_fields')
+                    packet = chief_profile.generation(state, data['generation'])['packet']
+                    ref = bootstrap_reference.reference(packet, data['handoff_locator'], event_id,
+                                                        chief_profile.render_message(packet).encode())
+                    message = chief_profile.render_message(ref)
+                    data = {**data, 'frozen_carrier': {'message': message, 'sha256': sha(message.encode())}}
+                    require(len(encoded(data)) <= MAX_COMMAND, 'command_bound')
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
                      'kind': kind, 'data': data, 'token': secrets.token_hex(16)}
@@ -504,7 +517,8 @@ class RunStore:
             if kind == 'chief_bootstrap_send':
                 item = chief_profile.generation(state, data['generation'])
                 attempt = item['attempts'][-1]
-                bootstrap_message = chief_profile.render_message(attempt.get('reference', item['packet']))
+                bootstrap_message = (data['frozen_carrier']['message'] if 'frozen_carrier' in data
+                                     else chief_profile.render_message(item['packet']))
                 # Keep historical reducers/replays identical; only a new Send must fit the text budget.
                 if data['generation'] > 1:
                     require(len(bootstrap_message.encode()) <= bootstrap_reference.MAX_FIRST_MESSAGE,

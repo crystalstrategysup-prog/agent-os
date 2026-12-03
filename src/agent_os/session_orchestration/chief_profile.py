@@ -148,7 +148,7 @@ def unique_url(state, item, url):
 
 def send(state, data, event):
     fields(data, ('generation', 'surface_ref', 'sender_ref', 'mode', 'model', 'user_message_count',
-                   'checked_at', 'evidence'), ('url', 'handoff_locator'))
+                   'checked_at', 'evidence'), ('url', 'handoff_locator', 'frozen_carrier'))
     item = generation(state, data['generation'])
     # A successor's first message is sent by the still-current ledger writer.
     require(item['generation'] == state['chief']['generation'] or
@@ -169,16 +169,25 @@ def send(state, data, event):
     fresh(event['at'], data['checked_at'], item['created_at'])
     if 'url' in data:
         unique_url(state, item, data['url'])
-    observation = {**data, 'surface_ref': identifier(data['surface_ref']),
+    require(('frozen_carrier' in data) == ('handoff_locator' in data), 'frozen_carrier_required')
+    observed_data = {k: v for k, v in data.items() if k != 'frozen_carrier'}
+    observation = {**observed_data, 'surface_ref': identifier(data['surface_ref']),
                    'sender_ref': evidence_text(data['sender_ref']), 'evidence': evidence_text(data['evidence'])}
     attempt = {'event_id': event['event_id'], 'at': event['at'], 'outcome': 'unknown',
                'observation': observation, 'packet_sha256': item['packet']['packet_sha256']}
     if 'handoff_locator' in data:
-        ref = bootstrap_reference.reference(item['packet'], data['handoff_locator'], event['event_id'],
-                                            render_message(item['packet']).encode())
-        message = render_message(ref).encode()
+        # Replay the physical text captured by the original intent. Future renderers
+        # may change their wording or formatting even when the historical source is fixed.
+        frozen = fields(data['frozen_carrier'], ('message', 'sha256'))
+        message = string(frozen['message'], bootstrap_reference.MAX_FIRST_MESSAGE).encode()
         require(len(message) <= bootstrap_reference.MAX_FIRST_MESSAGE, 'bootstrap_reference_too_large')
-        attempt.update(reference=ref, message_sha256=sha(message))
+        require(sha(message) == frozen['sha256'], 'frozen_carrier_digest')
+        ref = json.loads(message)
+        require(isinstance(ref, dict) and ref.get('schema') == 'agentos.chief-bootstrap-ref/v1'
+                and ref.get('attempt_id') == event['event_id'] and ref.get('locator') == data['handoff_locator']
+                and ref.get('identity') == item['packet']['identity']
+                and ref.get('packet_sha256') == item['packet']['packet_sha256'], 'frozen_carrier_binding')
+        attempt.update(reference=ref, message_sha256=frozen['sha256'])
     item['attempts'].append(attempt)
 
 
