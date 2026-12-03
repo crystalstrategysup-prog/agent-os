@@ -295,6 +295,8 @@ def offered(state, event):
                 'parents': deepcopy(state['parents']), 'tasks': deepcopy(state['tasks']),
                 'hired_children': deepcopy(state['children']), 'prior_helpers': deepcopy(prior['helpers']),
                 'unresolved_chief_effects': pending_effects(state), 'pending_chief_reports': pending_reports(state)}
+    if state.get('supervisor_orders'):
+        turnover['supervisor_orders'] = deepcopy(state['supervisor_orders'])
     if 'response_recoveries' in state:
         turnover['response_recoveries'] = deepcopy(state['response_recoveries'])
     team['generations'][str(value)] = new_generation(state, timer['offer']['successor_id'], value,

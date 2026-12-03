@@ -59,7 +59,7 @@ progress, correctness and next actions through the direct owner. Set an absolute
 UTC check 180 seconds ahead, or 60 seconds on an explicitly observed ultrafast
 service tier. Ultra reasoning alone uses 180 seconds. Check early arrivals and
 nearer deadlines promptly, perform independent work, then read the clock again. Use short `sessions wait` slices
-with that same target, or read immediately if already due.
+with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Report progress in about three minutes, keeping uncertain effects protected while separate work proceeds. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
 
 When the selected run supports the result cursor, read `sessions inbox` at
 entry, after each substantive step, before assigning work and while waiting.

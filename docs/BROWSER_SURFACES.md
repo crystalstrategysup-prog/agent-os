@@ -59,7 +59,7 @@ Keep the saved checkpoint, intended continuation and original external operation
 IDs. Maintain separate records of prior authority to stop and continue, any
 action-specific approval requirement and the owner's request for notifications.
 
-1. Compare two substantive observations more than ten minutes apart. Inspect
+1. For a new watch, compare two substantive observations spanning about five minutes without progress. Inspect
    visible answer content, tool activity, signs of ongoing work, requests for
    user input, completion and the Stop control. Changed content or tool evidence
    resets the interval. Genuine execution, user wait, completion, a different
@@ -74,7 +74,7 @@ action-specific approval requirement and the owner's request for notifications.
 3. On the same tab without reloading, observe the outcome against the original
    Stop attempt. After confirmed success there is no second click. If the same
    generation is still running and Stop is available again on a fresh check
-   at least 60 seconds after the first attempt, allow one second Stop. Reconcile
+   about one minute after the first physical Stop, allow one second Stop. Give that asynchronous action about another minute to confirm. An earlier status can say pending. Keep the directly observed outcome and timestamps. Reconcile
    an uncertain attempt before doing anything else to that response.
 4. Verify that the original response stopped in the same loaded document.
    Reconcile the original sends, tools, child work and possible external effects

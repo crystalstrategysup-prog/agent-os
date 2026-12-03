@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief, chief_helpers, chief_profile, chief_profile_review, results, stall
+from . import chief, chief_helpers, chief_profile, chief_profile_review, results, stall, supervisor_orders
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -108,6 +108,10 @@ def recovery_digest(state, subject):
         payload.append(chief_profile.work_snapshot(state))
     if 'response_recoveries' in state and subject == state['chief_id']:
         payload.append(state['response_recoveries'])
+    controls = {key: order for key, order in state.get('supervisor_orders', {}).items()
+                if subject == state['chief_id'] or order['parent_id'] == subject}
+    if controls:
+        payload.append(controls)
     return digest(payload)
 
 def rotate(state, kind, data, event):
@@ -202,6 +206,8 @@ def finish(state, data, at):
                 require(all(op['outcome'] != 'unknown' for op in helper['operations']), 'chief_native_operation_unknown')
                 require(helper['provider_id'] is None or helper['activity'] in {'completed', 'idle', 'interrupted'},
                         'chief_helper_still_active')
+    require(all(order['resolved'] for order in state.get('supervisor_orders', {}).values()),
+            'supervisor_order_pending')
     if state.get('response_recoveries'):
         require(not stall.actions(state, instant(at)), 'response_recovery_pending')
     checkpoint = timer['checkpoint']
@@ -232,6 +238,8 @@ def reduce_event(state, run, event):
     kind, data, at = event['kind'], event['data'], event['at']
     before = chief_profile.decision_basis(state) if state and chief_profile.enabled(state) else None
     require(state is None or state['rotation']['phase'] != 'completed', 'run_completed')
+    if state and state.get('supervisor_orders'):
+        supervisor_orders.guard(state, kind, data)
     if state is None:
         require(kind == 'init', 'run_not_initialized')
         state = init(run, data, at, event['token'])
@@ -239,6 +247,8 @@ def reduce_event(state, run, event):
         chief_profile.HANDLERS[kind](state, data, event)
     elif chief_profile.enabled(state) and kind in chief_helpers.HANDLERS:
         chief_helpers.HANDLERS[kind](state, data, event)
+    elif kind in supervisor_orders.EVENTS:
+        supervisor_orders.apply(state, kind, data, event)
     elif kind in stall.EVENTS:
         stall.apply(state, kind, data, event)
     elif kind == 'upgrade':

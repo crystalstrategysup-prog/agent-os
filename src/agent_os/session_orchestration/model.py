@@ -152,6 +152,10 @@ def assign(state, data, event):
         data = roadmap.bind_roadmap_assignment(state, data)
     fields(data, ('task_id', 'parent_id', 'objective', 'write_scope', 'dependencies'),
            ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', 'active_wait_version', *extra))
+    if state.get('supervisor_orders'):
+        # A bulk plan also enters here for each nested assignment.
+        from .supervisor_orders import guard
+        guard(state, 'assign', data)
     parent = lookup(state['parents'], data['parent_id'])
     active(state, parent, event['at'])
     key = identifier(data['task_id'])
@@ -258,6 +262,9 @@ def lane_ready(parent, required_capabilities=()):
 
 
 def ready(state, task, at, *, after_release=False):
+    if state.get('supervisor_orders'):
+        from .supervisor_orders import guard
+        guard(state, 'dispatch', {'task_id': task['task_id']})
     parent = state['parents'][task['parent_id']]
     active(state, parent, at)
     if chief.enabled(state):

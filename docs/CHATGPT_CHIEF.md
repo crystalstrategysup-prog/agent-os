@@ -103,7 +103,7 @@ A read, a signal or a reopened session authorizes no repeat send.
 If another chat appears stuck, the Chief or assigned external observer uses
 the shared [same-tab recovery procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response)
 and its journal events. Compare two substantive observations of the same
-response. After over ten minutes without progress, notify the owner and use
+response. After about five minutes without substantive progress, notify the owner and use
 existing recovery authority. An explicit approval requirement applies to its
 specified action. Keep other parents active.
 

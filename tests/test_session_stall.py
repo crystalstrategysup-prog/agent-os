@@ -1,9 +1,12 @@
 """Drive the public journal and replay boundary with a simulated external observer."""
 import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from agent_os.handoff_store import encoded
+from agent_os.safeio import digest
 from agent_os.session_orchestration.store import RunStore
 
 
@@ -138,7 +141,7 @@ def test_only_the_affected_step_waits_for_authority(tmp_path, reason):
 def test_two_stops_only_with_new_same_document_readback_after_one_minute(tmp_path):
     o = Observer(tmp_path)
     o.observe(0)
-    o.observe(600)
+    o.observe(299)
     assert o.action() == ['observe_response']
     o.observe(1)
     o.event('response_notified', {'evidence': 'Owner status notification delivered'})
@@ -154,8 +157,11 @@ def test_two_stops_only_with_new_same_document_readback_after_one_minute(tmp_pat
         o.event('response_stop', {})
     o.observe(1)
     assert o.event('response_stop', {}, 'stop-2')['external_attempt_once']
+    original_second = o.now
     o.event('response_stop_readback', {'attempt_id': 'stop-2', 'outcome': 'still_generating', 'observation': o.snapshot()})
-    o.observe(65)
+    row = next(a for a in o.store.next()['actions'] if a.get('recovery_id') == 'catalog')
+    assert datetime.fromisoformat(row['next_check_at']) == original_second + timedelta(seconds=60)
+    o.observe(87)
     with pytest.raises(ValueError):
         o.event('response_stop', {})
     o.stopped('stop-2')
@@ -174,3 +180,22 @@ def test_other_response_cannot_receive_second_stop_or_stale_continuation(tmp_pat
         o.resume()
     with pytest.raises(ValueError):
         o.event('response_stop', {})
+
+
+def test_historical_watch_and_its_original_retry_keep_the_original_ten_minute_rule(tmp_path):
+    o = Observer(tmp_path)
+    payload = {'kind': 'response_watch', 'data': o.watch, 'event_id': 'e-1', 'expected_revision': 1}
+    assert not o.store.apply(payload)['committed']
+    journal = json.loads(o.store.file.read_bytes())
+    assert journal['events'][1]['data'].pop('stall_policy_version') == 2
+    journal['sha256'] = digest([journal['schema'], journal['run_id'], journal['events']])
+    legacy = encoded(journal)
+    o.store.file.write_bytes(legacy)
+    o.open()
+    assert not o.store.apply(payload)['committed']
+    assert o.store.file.read_bytes() == legacy
+    o.observe(0)
+    o.observe(301)
+    assert o.action() == ['observe_response']
+    o.observe(300)
+    assert o.action() == ['notify_owner']

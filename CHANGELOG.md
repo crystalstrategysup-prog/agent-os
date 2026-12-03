@@ -25,6 +25,8 @@
   `sessions wait` command checks that deadline and wakes for journal
   progress or ready work in bounded slices.
 
+- Record an observed streaming ChatGPT answer on its original assignment or GO using its literal, namespaced content-unit key. Parent-scoped waits expose the parent’s actionable blockers and next steps. Scoped supervisor orders support checkpoint, stop and restart with truthful writer readback. New ordinary stall watches use about five minutes without substantive progress and allow each browser Stop time to settle.
+
 # 0.8.0rc2076 — bind the Chief's first message and direct helpers
 
 - Freeze the owner task, pinned method and named direct-helper profile for a

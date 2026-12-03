@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, chief, chief_profile, chief_profile_review, results, stall
+from . import bootstrap_reference, chief, chief_profile, chief_profile_review, results, stall, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -44,6 +44,8 @@ WAIT_READY_TARGET = {
     'assign_chief_review': 'task_id', 'record_chief_review': 'task_id',
     'use_chief_helper_result': 'result_id', 'verify_before_accepting': 'task_id',
     'prepare_chief_helper': 'role', 'send_chief_first_message': 'chief_id',
+    'quiesce_supervisor_work': 'order_id', 'report_supervisor_order': 'order_id',
+    'report_supervisor_order_status': 'order_id',
 }
 
 
@@ -158,6 +160,7 @@ def queue(state, now, events=(), *, original_bindings=False):
                     'use_chief_helper_result': 4}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
     actions.extend(stall.actions(state, now))
+    actions.extend(supervisor_orders.actions(state, now))
     actions.extend(results.pending_actions(state))
     for action in actions:
         if (original_bindings or 'result_cursor_version' in state) and action['action'] in (
@@ -345,10 +348,10 @@ class RunStore:
             if parent is not None:
                 # Unlike the Chief's next --parent planning filter, this is the manager's own wait.
                 view['actions'] = [row for row in view['actions'] if row.get('parent_id') == parent and
-                                   row['action'] in {'observe_progress_or_result', 'observe_started',
+                                   ('order_id' in row or row['action'] in {'observe_progress_or_result', 'observe_started',
                                                      'read_native_activity', 'reconcile_native_operation',
                                                      'reconcile_result_operation', 'observe_result_operation',
-                                                     'confirm_parent_availability'}]
+                                                     'confirm_parent_availability'})]
                 view.pop('unread_results', None)
                 view.pop('chief_adoption', None)
                 view.pop('roadmap', None)
@@ -369,12 +372,20 @@ class RunStore:
             boundaries.extend(instant(t['deadline']) for t in state['tasks'].values()
                               if t['phase'] not in {'accepted', 'withdrawn', 'returned', 'result'}
                               and (parent is None or t['parent_id'] == parent) and started < instant(t['deadline']))
+            boundaries.extend(instant(value) for value in supervisor_orders.deadlines(state, parent)
+                              if started < instant(value))
+            boundaries.extend(instant(row['next_check_at']) for row in view['actions']
+                              if 'next_check_at' in row and started < instant(row['next_check_at']))
             boundary = min(boundaries, default=None)
             actions = {row['action'] for row in view['actions']}
             ready = []
             for row in view['actions']:
                 action = row['action']
                 field = WAIT_READY_TARGET.get(action)
+                if field == 'order_id' and parent is None and action != 'report_supervisor_order_status':
+                    continue
+                if field == 'order_id' and action == 'quiesce_supervisor_work' and row.get('stop_confirmation_check_at'):
+                    continue
                 if field and row.get(field):
                     key = f'{action}:{row[field]}'
                     if key not in pending:
@@ -470,9 +481,10 @@ class RunStore:
                     if parent_submission:
                         owner = event['chief_id']
                     compared = data
-                    if (kind in {'plan', 'assign'} and 'active_wait_version' not in data
-                            and 'active_wait_version' in event['data']):
-                        compared = {**data, 'active_wait_version': event['data']['active_wait_version']}
+                    marker = {'plan': 'active_wait_version', 'assign': 'active_wait_version',
+                              'response_watch': 'stall_policy_version'}.get(kind)
+                    if marker and marker not in data and marker in event['data']:
+                        compared = {**data, marker: event['data'][marker]}
                     if (kind == 'chief_bootstrap_send' and 'frozen_carrier' in event['data']
                             and 'frozen_carrier' not in data):
                         compared = {**data, 'frozen_carrier': event['data']['frozen_carrier']}
@@ -498,6 +510,8 @@ class RunStore:
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
                                     and any(isinstance(row, dict) and 'task' in row for row in data['lanes'])):
                 data = {'active_wait_version': 1, **data}
+            if kind == 'response_watch':
+                data = {'stall_policy_version': 2, **data}
             if kind == 'init' and 'chief_source' in init_defaults:
                 data = {**data, 'chief_source': chief_profile.default_source()}
                 raw = encoded(data)
@@ -551,7 +565,7 @@ class RunStore:
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+                      'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
             if kind in stall.EFFECTS:
                 case = state['response_recoveries'][data['recovery_id']]
                 result.update(attempt_id=event_id, target=case['binding'], observer=case['observer'])

@@ -3,6 +3,7 @@
 All evidence is supplied by a supported observer. This reducer performs no I/O.
 """
 import hashlib
+from datetime import timedelta
 
 from ..safeio import identifier
 from .validation import (
@@ -12,6 +13,7 @@ from .validation import (
     fields,
     hex_digest,
     instant,
+    number,
     require,
     string,
     strings,
@@ -100,7 +102,8 @@ def decide(case, now):
         return 'observe_response'
     if (now - instant(obs['observed_at'])).total_seconds() > 300:
         return 'observe_response'
-    if (instant(obs['observed_at']) - instant(case['steady_since'])).total_seconds() <= 600:
+    quiet_seconds = (instant(obs['observed_at']) - instant(case['steady_since'])).total_seconds()
+    if (quiet_seconds < 300 if case.get('stall_policy_version') == 2 else quiet_seconds <= 600):
         return 'observe_response'
     if not case['notice']:
         return 'notify_owner'
@@ -108,7 +111,10 @@ def decide(case, now):
         return 'await_stop_authority'
     if not stops:
         return 'stop_response'
-    if len(stops) >= 2 or (instant(obs['observed_at']) - instant(stops[0]['at'])).total_seconds() < 60:
+    stop_age = (instant(obs['observed_at']) - instant(stops[0]['at'])).total_seconds()
+    if case.get('stall_policy_version') == 2:
+        stop_age = round(stop_age)
+    if len(stops) >= 2 or stop_age < 60:
         return 'observe_response'
     return 'stop_response'
 
@@ -124,6 +130,10 @@ def actions(state, now):
         if decision in {'resumed', 'response_completed', 'response_waiting_user', 'response_replaced'}:
             continue
         row = {'action': decision, 'recovery_id': key, **case['binding']}
+        if (case.get('stall_policy_version') == 2 and case['stops']
+                and case['stops'][-1]['outcome'] in ('unknown', 'still_generating')):
+            # Browser Stop is asynchronous. An earlier conclusive observation remains valid.
+            row['next_check_at'] = (instant(case['stops'][-1]['at']) + timedelta(seconds=60)).isoformat()
         if decision == 'reconcile_original_stop':
             row['attempt_id'] = case['stops'][-1]['attempt_id']
         elif decision in {'reconcile_original_continuation', 'observe_continuation_start'}:
@@ -145,7 +155,7 @@ def apply(state, kind, data, event):
     rows = state.setdefault('response_recoveries', {})
     if kind == 'response_watch':
         fields(data, ('recovery_id', *BINDING, 'observer', 'policy', 'checkpoint', 'checkpoint_sha256',
-                      'continuation', 'operations'))
+                      'continuation', 'operations'), ('stall_policy_version',))
         target = binding(data)
         require(key not in rows and not any(
             (c['binding']['url'], c['binding']['turn_ref']) == (target['url'], target['turn_ref'])
@@ -154,6 +164,8 @@ def apply(state, kind, data, event):
                      'checkpoint': evidence_text(data['checkpoint']), 'checkpoint_sha256': hex_digest(data['checkpoint_sha256']),
                      'message': string(data['continuation'], 4000), 'original_operations': strings(data['operations']),
                      'stops': [], 'notice': None}
+        if 'stall_policy_version' in data:
+            rows[key]['stall_policy_version'] = number(data['stall_policy_version'], 2, 2)
         return
     require(key in rows, 'response_watch_missing')
     case = rows[key]

@@ -19,7 +19,7 @@ the pinned source. The run tracks its three direct handles, each returned
 report and concrete use.
 `sessions wait --root ROOT --run RUN --after-revision N [--until UTC_TIME]`
 is a read-only way for an active coordinator to await the next check. Scope a
-parent check with `--parent P`. The first call without `--until` sets the
+parent check with `--parent P`. Its `parent_blockers` map identifies the actionable roadmap items owned by that parent and preserves each reason and next action. Read those alongside the ongoing assignment. The first call without `--until` sets the
 absolute UTC target to the current clock plus 180 seconds, or 60 seconds for an
 explicitly observed ultrafast service tier (`--ultrafast` or the current
 parent’s recorded `observed.speed`). Ultra reasoning effort alone uses the
@@ -125,6 +125,14 @@ instruction or actual platform requirement.
 | `response_reconciled` | Give `evidence` and the `operations` checked. Each has the original `operation_id`, `status` of `running`, `unknown`, `absent` or `completed`, `needs_decision` for this continuation, and direct `evidence`. Continue reconciling outstanding operations even after the UI resumes. |
 | `response_continue` | Supply matching `checkpoint_sha256` and `message_sha256`. A newly committed event authorizes the one checkpoint message on the same tab. |
 | `response_continue_readback` | Bind `attempt_id`, `outcome` and `evidence`. For `delivered` or `started`, verify the exact `message_sha256` and distinct observed `user_ref`. For `started`, identify a distinct new `activity_ref`. Reconcile `unknown` on its original attempt. |
+
+A new response watch retains its timing policy in its journal event. For ordinary stall recovery, allow about five minutes without substantive progress, check the same response again and act under its existing authority. After a physical Stop, allow about a minute for confirmation. If the same generation still runs and Stop is available, issue the second Stop and allow it another confirmation interval. A pending report preserves the original effect. Retained historical watches replay their own policy.
+
+### Requested supervisor controls
+
+For a real directed stop, checkpoint or restart, the Chief, its authorized direct helper or a manager controlling its own native child may issue `supervisor_order`. Supply the existing task `identity`, `issuer`, `action`, original `operations` and `evidence`. A helper also supplies its `helper_role` and `delegation_evidence`. A manager names its existing `child_id`. The order ID is the journal event ID. The normal assignment and result workflow continues independently.
+
+Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
 
 ## Published protocol-3 Chief activation
 
@@ -263,6 +271,8 @@ first-activity receipts. Preserve that distinction when reporting old runs.
 An activity reference identifies one observed occurrence, not a reusable path
 or a checksum shared by several executions. Existing user/assistant turn
 references cannot be reclassified as a later tool call.
+
+On strict assignment and GO delivery readbacks, an observer can record a streaming ChatGPT answer by supplying `assistant_ref_namespace` as `chatgpt.content-search-unit-key` and `assistant_ref` as the **exact literal** observed on that assistant unit. Read it on the bound conversation after the matching user message. Its user UUID must match `user_ref`, followed by the observed nonnegative ordinal and the assistant role. Keep the original punctuation and link to the observation. An ordinal or fallback index alone cannot identify the answer. Existing distinct turn IDs continue to use the unnamespaced form. After GO, `started.assistant_ref` repeats the exact same observed key and `activity_ref` identifies the independently observed first action. The original attempt, body digest, URL and surface checks still apply.
 
 In a version 2 `dispatch` or `go`, `observation` contains `mode`, `surface_ref`,
 `observed` settings, `capabilities`, `checked_at` and an `evidence` reference.

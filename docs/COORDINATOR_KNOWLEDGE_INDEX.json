@@ -106,13 +106,13 @@
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "0063812d4f160969ae04f9338e985afd4f67699893cb8fcba74461507b6f199c",
+      "sha256": "ee347ef0a1d1dd38cd50b1c65cf634e48825f26d9c97b890c5345c559e36ea20",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_orchestration_acceptance",
       "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
-      "sha256": "8ca27986677647f4cbed6a659605e820125665a8c5a1f032d59602352b74ea91",
+      "sha256": "5230a5fcf35609e54f5a5a47cb1d1980df77358c5005c7ed4438be542c909e94",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,7 +124,7 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "d73c539b5e9d4f3d51b6edb3a8e40908e3daf4a4daca56038bd55b8070d9a7bd",
+      "sha256": "75566a8eeab039596ee72785e05607e24af6265f51c81be9636a10309064ced3",
       "status": "SOURCE_CONTRACT"
     }
   ],
