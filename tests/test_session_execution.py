@@ -25,7 +25,7 @@ class SessionExecution(unittest.TestCase):
         self.url = 'https://chatgpt.com/c/execution-fixture'
         self.capabilities = {'linux': 'supported', 'native_children': 'supported',
                              'child_model': 'supported', 'child_effort': 'supported'}
-        self.apply('parent', parent_id='lane', mode='work', role='worker')
+        self.apply('parent', parent_id='lane', mode='work', role='worker', owner_instruction={'work': True, 'speed': 'ultrafast'})
         observed = self.snapshot()
         del observed['checked_at']
         self.apply('configure', parent_id='lane', **observed)
@@ -72,7 +72,7 @@ class SessionExecution(unittest.TestCase):
                 'activity_ref': 'tool-result-' + key, 'activity_kind': 'tool_call', 'evidence': 'worker read the scoped artifact'}
 
     def second_lane(self, role):
-        self.apply('parent', parent_id='second', mode='work', role=role)
+        self.apply('parent', parent_id='second', mode='work', role=role, owner_instruction={'work': True, 'speed': 'ultrafast'})
         snapshot = self.snapshot(surface_ref='tab-second', url='https://chatgpt.com/c/second-execution')
         del snapshot['checked_at']
         self.apply('configure', parent_id='second', **snapshot)

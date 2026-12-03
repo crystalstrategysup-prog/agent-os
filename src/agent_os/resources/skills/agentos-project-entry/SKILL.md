@@ -15,16 +15,16 @@ their existing records. Read/ACK is separate from observed application.
 In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
 accepts returned results and communicates. Delegate substantive research,
 calculations, coding, document/artifact authoring and execution checks to
-supported subagents as the required default. Native leaf executors and reviewers
-do their assigned work without a compulsory additional layer. If native-child
-capability is absent, expose the gap and select an available authorized worker;
-do not silently generate the substantive result in the main chat. Read-only
+native workers or terminal Codex CLI sessions in the coordinator's local Linux
+environment. Only these executors develop the product. Native and terminal
+leaves can execute directly. An unavailable executor leaves an owned assignment.
+Chief and browser parents retain planning, delegation, control and acceptance. Read-only
 tasks retain their existing path without project intake or a new journal.
 
 At session start give one brief notice in the user's chat language, for example:
 «Тихий режим: работу выполняют субагенты; внутренние проверки — автоматически,
-не чаще раза в 8 минут. Сообщу о завершении, существенном блокере или решении,
-которое нужно от вас». This automatic floor applies to every model and tier.
+раз в 10 минут. Сообщу о завершении, существенном блокере или решении,
+которое нужно от вас». This ordinary interval applies to every model and tier.
 An explicit owner interval takes priority, including a shorter choice; state
 its exact minutes and seconds instead of the automatic rule. Acknowledge an
 owner policy change; routine checks and automatic adaptation stay silent.
@@ -78,8 +78,7 @@ first packet. The successor creates its own direct team on its own conversation.
 Each supervisor, from the outer Starter to a helper managing its own native
 children or lower sessions, stays active through ordinary waits. Check actual
 progress, correctness and next actions through the direct owner. Set an absolute
-UTC check at the effective quiet interval: automatic 480/960 seconds from
-recorded work, or the owner's fixed interval. Model and tier do not select it. Check early
+UTC check at the effective quiet interval: 600 seconds by default, or the owner's fixed interval. Model and tier do not select it. Check early
 arrivals and nearer deadlines promptly, continue independent coordination,
 then read the clock again. Use short `sessions wait` slices
 with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Record the management readback in about three minutes, keeping uncertain effects protected while separate work proceeds; quiet mode still governs owner-chat messages. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.

@@ -26,11 +26,10 @@ explicit in the release evidence.
 
 A supervisor awaiting an ordinary ACK, review or worker report stays in its
 current response. Exercise this both for the outer coordinator and a manager
-with its own workers. Verify the automatic 480-second fallback for every model
-and tier, including Ultrafast and unknown speed. Verify automatic 960 seconds
-only with all in-scope nonterminal tasks recorded running, each covered by
-confirmed running native work and no unresolved native operation. Missing or
-uncertain evidence retains 480; no ETA or provider idle claim follows.
+with its own workers. Verify that a new ordinary quiet cycle is 600 seconds for every tier and
+worker state, including unresolved or busy workers. Apply an owner change from
+30 to 10 minutes for future cycles while preserving past records and their
+absolute deadlines.
 Exercise explicit saved and invocation intervals of 180 and 1800 seconds;
 they take priority over automatic selection. Reject non-integers, zero,
 negative values and values beyond 86400 seconds, and retain the absolute
@@ -61,11 +60,11 @@ capability gap and route to an available authorized worker; do not substitute
 substantive main-chat generation or invent a launched worker.
 
 At session start observe one brief quiet-mode notice in that session's current
-chat: subagents perform the work; internal checks are automatic at least
-8 minutes apart, or use the owner's exact fixed interval. Check explicit
+chat: subagents perform the work; internal checks are automatic every
+10 minutes by default, or use the owner's exact fixed interval. Check explicit
 3-minute and 30-minute choices and exact display of remaining seconds.
-An owner policy change receives a brief acknowledgement; automatic 480/960
-adaptation and routine due checks produce no progress chat or repeated opening.
+Acknowledge an owner policy change once. Routine checks produce no progress
+chat or repeated opening.
 Completion, material blockers and requests for an owner decision arrive promptly.
 Observe delivery separately from generated notices and waits. A real limit on
 continuation or after-turn delivery is disclosed without claiming a scheduler.
@@ -145,7 +144,14 @@ Use the supported interface and bind the selector readback to the current surfac
 
 For a streaming ChatGPT assignment or GO, qualify the literal namespaced content-unit key on the bound conversation and the exact observed user UUID. Check that a final assistant UUID also works, and that a key from a different user, an unscoped fallback index or a user-role unit fails. Start work only with the matching GO assistant and its distinct actual first activity. A parent-scoped wait exposes the reason and next action for blockers owned by that parent.
 
-Record requested settings, configured values, UI observations and provider-reported effective settings independently. A visible Pro badge establishes its displayed label. The effective model, effort and speed of a child require evidence for that exact child. When a native child tool exposes model and effort selectors only, record speed control as unavailable and effective speed as unknown. Repeat checks against a current capability observation when the client, tab, conversation or account changes. Test a Work Sol request at the medium default and high ceiling, the optional Ultrafast setting, and the exceptional Work Astra path without acceleration. Record supervisory development level 5 separately from the development level of the project or task. Prefer a Chat Pro already within the requested team for that role. A Work-only team can retain independent supervision inside its requested budget. Temporary diagnostic level 0 retains the saved development selection on return.
+Record requested settings, configured values, UI observations and provider-reported effective settings independently. A visible Pro badge establishes its displayed label. The effective model, effort and speed of a child require evidence for that exact child. When a native child tool exposes model and effort selectors only, record speed control as unavailable and effective speed as unknown. Repeat checks against a current capability observation when the client, tab, conversation or account changes. For an explicit Work request, check Sol at the medium default and high ceiling, Standard speed by default, and Fast or Ultrafast only with the owner's matching explicit selection. Check the exceptional Work Astra path at Standard speed. A generic session request selects Chat, a Codex-session request selects the terminal, and a request for prompt startup leaves the service tier at Standard. Record supervisory development level 5 separately from the development level of the project or task. Prefer a Chat Pro already within the requested team for that role. A Work-only team can retain independent supervision inside its requested budget. Temporary diagnostic level 0 retains the saved development selection on return.
+
+For a current stall watch, exercise unchanged reasoning, tools and actual
+working files at more than five minutes and a changed-file counterexample.
+A UI loading limit alone leaves execution unknown. Verify both one-minute
+Stop confirmation periods and a new Chat continuing from the same project,
+journal and checkpoint with original effects retained. Keep working pages
+loaded during these checks.
 
 ## Cold restore and publication
 

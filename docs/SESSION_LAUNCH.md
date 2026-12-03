@@ -1,5 +1,76 @@
 # Session launch admission
 
+## Start or continue terminal Codex sessions
+
+For «сессия Codex» or «сессия кодекса», run terminal Codex CLI in the
+coordinator's local Linux workspace. An owner server or Mac is a separate
+target. Start with a writable local CLI profile authenticated through the
+official Codex flow. To reach an owner target, inspect this local CLI's
+configured MCP connections
+with `codex mcp list`. Check the tools actually available in that CLI session.
+If it exposes Owner Hosts, call its host-list tool, select the authorized host,
+read its rules and use the scoped operation there. If the outcome is uncertain,
+read the original operation with its ID before any retry. The existing Chat connector
+alone does not establish that the terminal worker can reach it. If the CLI
+lacks a direct connection, the active authorized Chat client can service a
+scoped request. For a read-only connection check, set
+`data.owner_hosts: {"allow_hosts_list": true}`. Keep the local CLI session and
+the authorized client active. `codex-start` owns the active stdio connections
+until its batch ends. Launch it with the terminal's supported yield, then read
+`sessions status` or `next` from a second local call. Each completed job is
+already available in the same journal. From this second call the client reads
+`agentos sessions owner-hosts-next --root ROOT --run RUN`, verifies the ticket
+and calls the existing Owner Hosts host-list tool once. Return its real MCP
+result using `agentos sessions owner-hosts-return --root ROOT --run RUN --input FILE`
+with the original `ticket` and `result`. Check that the same CLI thread and turn
+received the result. An unanswered request remains unknown. A read-only host
+list establishes no permission to change the target. For a project change,
+the authorized client reviews the proposed operation against its existing
+assignment and host rules before binding the actual action to the ticket.
+The terminal stays on Linux throughout.
+
+In the existing run, use `agentos sessions codex-start --root ROOT --run RUN --input jobs.json`.
+Give each requested session its own job ID, assignment and write scope. The
+number of jobs is the terminal session count. For example, this read-only
+request assigns two independent questions to two terminal leaves:
+
+```json
+{
+  "event_id": "batch-1",
+  "expected_revision": 1,
+  "data": {
+    "workspace": "/absolute/path/to/project",
+    "executor": {
+      "approved_version": "VERSION",
+      "approved_sandbox": "workspace-write",
+      "approved_approval_policy": "on-request"
+    },
+    "jobs": [
+      {"id": "formats", "prompt": "Which input formats does the parser accept? Cite the source."},
+      {"id": "outputs", "prompt": "Where does the report writer place the output? Cite the source."}
+    ]
+  }
+}
+```
+
+Use the current journal revision and the authorized local Linux workspace.
+For these read-only jobs the `executor` block is optional. When supplying it,
+replace its example values with the approved executor version and settings.
+An existing configured launch request can also supply the executor. For a continuation use `codex-continue`, a fresh event
+ID and the current revision, the same workspace and original job IDs, and
+each follow-up prompt. Read the existing run's status and history for the
+bound thread, attempt and outcome before retrying an uncertain operation.
+A completed turn still needs its result checked against the assignment.
+
+A terminal request defaults to the latest available Sol, the model's supported
+default reasoning effort, and Standard speed. Set a different supported effort
+when the work warrants it. Reserve Astra for a rare justified need and apply
+Fast or Ultrafast only on the owner's explicit instruction for that speed.
+For an existing explicit Fast instruction, record `settings.speed: "fast"`
+and `settings.owner_instruction: {"speed": "fast"}` in its job or batch.
+Keep the saved project development level independent of all three controls.
+A simple terminal leaf may execute the task directly.
+
 ## Scope and stage contract
 
 This source change adds an explicit admission boundary to session creation. It

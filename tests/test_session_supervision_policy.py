@@ -25,7 +25,7 @@ def emit(store, kind, **data):
 
 
 def parent(store, key='worker', **extra):
-    return emit(store, 'parent', parent_id=key, mode='work', role='worker', **extra)
+    return emit(store, 'parent', parent_id=key, mode='work', role='worker', owner_instruction={'work': True}, **extra)
 
 
 def configure(store, key='worker', speed='standard', **extra):
@@ -37,11 +37,11 @@ def configure(store, key='worker', speed='standard', **extra):
 def test_new_intake_exposes_required_start_notice_before_any_wait_or_task(run):
     store, created = run
     policy = created['supervision']
-    assert policy['version'] == 2 and policy['mode'] == 'quiet' and policy['timing'] == 'auto'
-    assert policy['interval_seconds'] == 480
+    assert policy['version'] == 3 and policy['mode'] == 'quiet' and policy['timing'] == 'auto'
+    assert policy['interval_seconds'] == 600
     assert policy['startup_notice']['fresh_notice_required'] is True
     assert policy['startup_notice']['before_substantive_delegation'] is True
-    assert '8 minutes' in policy['startup_notice']['text']
+    assert '10 minutes' in policy['startup_notice']['text']
     assert 'Quiet mode' in policy['startup_notice']['text']
     assert policy['startup_notice']['delivery'] == 'UNKNOWN'
     assert policy['delegation']['substantive_work_owner'] == 'subagents'
@@ -51,7 +51,7 @@ def test_new_intake_exposes_required_start_notice_before_any_wait_or_task(run):
     assert policy['monitoring']['background_scheduler'] is False
     assert policy['monitoring']['current_chat_updates_required'] is False
     assert policy['monitoring']['notification_reasons_allowed'] == ['completion', 'material_blocker', 'owner_decision']
-    assert store.history()[0]['data']['supervision_policy'] == {'version': 2, 'mode': 'quiet'}
+    assert store.history()[0]['data']['supervision_policy'] == {'version': 3, 'mode': 'quiet'}
     assert store.status()['development_level'] == 3
     before = store.file.read_bytes()
     cycle = store.wait(after_revision=0)
@@ -68,13 +68,13 @@ def test_legacy_tier_metadata_is_retained_without_selecting_quiet_cadence(run):
     parent(store, supervision_policy={'version': 1, 'service_tier': 'standard'})
     configure(store, speed='ultrafast')
     own = store.wait(after_revision=0, parent='worker')['supervision']
-    assert own['interval_seconds'] == 480
+    assert own['interval_seconds'] == 600
     assert own['service_tier_source'] == 'parent_configuration'
     assert own['observed_service_tier'] == 'ultrafast'
     assert store.wait(after_revision=0)['supervision']['service_tier'] == 'UNKNOWN'
     configure(store, speed='UNKNOWN', supervision_policy={'version': 1, 'service_tier': 'ultrafast'})
     own = store.wait(after_revision=0, parent='worker')['supervision']
-    assert own['interval_seconds'] == 480
+    assert own['interval_seconds'] == 600
     assert own['service_tier_affects_interval'] is False
     assert own['observed_service_tier'] == 'UNKNOWN'
     assert own['service_tier_source'] == 'parent_configuration'
@@ -88,7 +88,7 @@ def test_larger_saved_interval_survives_reopen_and_does_not_rewrite_assignment(r
     emit(store, 'assign', task_id='job', parent_id='worker', objective='Produce the fixture',
          dependencies=[], write_scope=['src/fixture'])
     packet = store.packet('job')
-    assert packet['supervision']['interval_seconds'] == 480
+    assert packet['supervision']['interval_seconds'] == 600
     assert packet['supervision']['delegation']['capability_gap'] is True
     assert packet['supervision']['delegation']['main_agent_substantive_fallback'] is False
     assert packet['supervision']['mode'] == 'quiet'
@@ -121,7 +121,7 @@ def test_legacy_explicit_run_interval_is_honored_for_all_tiers(tmp_path):
     assert own['timing'] == 'fixed'
 
 
-@pytest.mark.parametrize('value', [-1, 0, True, 480.5, 86401])
+@pytest.mark.parametrize('value', [-1, 0, True, 600.5, 86401])
 def test_invalid_fixed_override_cannot_mutate_journal(run, value):
     store, _ = run
     before = store.file.read_bytes()
@@ -161,7 +161,7 @@ def test_explicit_parent_auto_resets_its_scope_while_omission_inherits_run(tmp_p
     assert store.next('worker')['supervision']['interval_seconds'] == 1800
     configure(store, supervision_policy={'version': 2, 'mode': 'quiet'})
     scoped = store.next('worker')['supervision']
-    assert scoped['timing'] == 'auto' and scoped['interval_seconds'] == 480
+    assert scoped['timing'] == 'auto' and scoped['interval_seconds'] == 600
     assert store.next()['supervision']['interval_seconds'] == 1800
     explicit = store.wait(after_revision=0, parent='worker', interval_seconds=180)['supervision']
     assert explicit['timing'] == 'fixed' and explicit['interval_seconds'] == 180
@@ -175,7 +175,7 @@ def test_nonintegral_minutes_are_disclosed_exactly_and_old_deadline_is_retained(
     resumed = store.wait(original, after_revision=0)
     assert resumed['wait']['next_check_at'] == original
     assert resumed['wait']['cycle_interval_seconds'] is None
-    assert resumed['wait']['configured_next_cycle_interval_seconds'] == 480
+    assert resumed['wait']['configured_next_cycle_interval_seconds'] == 600
     assert resumed['supervision']['interval_applies_to'] == 'next_new_cycle'
     assert resumed['supervision']['startup_notice']['fresh_notice_required'] is False
     assert resumed['supervision']['startup_notice']['text'] is None
@@ -205,7 +205,7 @@ def test_current_chief_observation_can_save_new_interval_without_rewriting_boots
         assert '30 minutes' in carrier['supervision']['startup_notice']['text']
         assert carrier['supervision']['mode'] == 'quiet'
         assert 'or 60 seconds only' not in carrier['required_action']
-        assert '480 seconds' in carrier['required_action']
+        assert '600 seconds' in carrier['required_action']
         assert chief.reopen().status()['chief']['generations']['2']['attempts'][0]['reference'] == carrier
     finally:
         chief.doCleanups()

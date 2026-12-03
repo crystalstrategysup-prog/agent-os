@@ -54,7 +54,7 @@ class SessionJournalFixture(unittest.TestCase):
                 'evidence': 'read-current-composer-' + lane, 'checked_at': self.now.isoformat()}
 
     def lane(self, lane):
-        self.apply('parent', 'add-' + lane, parent_id=lane, mode='work', role='worker')
+        self.apply('parent', 'add-' + lane, parent_id=lane, mode='work', role='worker', owner_instruction={'work': True, 'speed': 'ultrafast'})
         configuration = self.observation(lane)
         configuration.pop('checked_at')
         self.apply('configure', 'configure-' + lane, parent_id=lane, **configuration)
@@ -360,7 +360,7 @@ class PipelineAcceptance(SessionJournalFixture):
             self.assertEqual({key: projection[key] for key in remainder}, remainder)
 
     def test_temporary_tab_rebind_cannot_clear_the_original_unknown_dispatch(self):
-        self.apply('parent', 'add-editor', parent_id='editor', mode='work', role='worker')
+        self.apply('parent', 'add-editor', parent_id='editor', mode='work', role='worker', owner_instruction={'work': True, 'speed': 'ultrafast'})
         snapshot = self.observation('editor')
         del snapshot['url']
         config = {key: value for key, value in snapshot.items() if key != 'checked_at'}

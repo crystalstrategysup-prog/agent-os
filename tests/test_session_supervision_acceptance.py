@@ -99,10 +99,10 @@ def emit(store, kind, **data):
 
 def assert_notice(policy, seconds, label):
     assert policy["mode"] == "quiet"
-    assert policy["version"] == 2
+    assert policy["version"] == 3
     assert policy["timing"] in {"auto", "fixed"}
     assert policy["service_tier_affects_interval"] is False
-    assert policy["automatic_min_interval_seconds"] == 480
+    assert policy["automatic_min_interval_seconds"] == 600
     assert policy["interval_seconds"] == seconds
     notice = policy["startup_notice"]
     assert notice["required"] is True and notice["before_substantive_delegation"] is True
@@ -163,10 +163,10 @@ def test_prior_journals_preserve_packets_while_live_supervision_is_quiet(tmp_pat
     task = store.packet("task")
     assert chief["packet_sha256"] == HISTORICAL_PACKETS[revision]["chief"]
     assert task["packet_sha256"] == HISTORICAL_PACKETS[revision]["task"]
-    assert_notice(store.wait(after_revision=0)["supervision"], 480, "8 minutes")
+    assert_notice(store.wait(after_revision=0)["supervision"], 600, "10 minutes")
     assert_notice(store.wait(after_revision=0, parent="parent")["supervision"],
-                  240 if revision == "c901" else 480,
-                  "4 minutes" if revision == "c901" else "8 minutes")
+                  240 if revision == "c901" else 600,
+                  "4 minutes" if revision == "c901" else "10 minutes")
     if revision == "c901":
         # Historical instructions stay frozen; they do not define the live default.
         assert chief["supervision"]["interval_seconds"] == 180
@@ -233,10 +233,10 @@ def test_canonical_and_packaged_chief_policy_fit_the_actual_source_reader():
         assert chief_profile.checked_source(candidate) == candidate
 
 
-def test_new_start_declares_leaf_work_and_quiet_auto_at_least_eight_minutes(tmp_path):
+def test_new_start_declares_leaf_work_and_quiet_auto_at_least_ten_minutes(tmp_path):
     store, _clock, created = start_store(tmp_path)
     policy = created["supervision"]
-    assert_notice(policy, 480, "8 minutes")
+    assert_notice(policy, 600, "10 minutes")
     assert policy["service_tier"] == "UNKNOWN"
     assert policy["service_tier_source"] == "default_unknown"
     delegate = policy["delegation"]
@@ -247,29 +247,29 @@ def test_new_start_declares_leaf_work_and_quiet_auto_at_least_eight_minutes(tmp_
     assert delegate["provider_behavior_enforced"] is False
     packet = store.packet(kind="chief-bootstrap")
     assert packet["supervision"] == policy
-    assert store.history()[0]["data"]["supervision_policy"] == {"version": 2, "mode": "quiet"}
+    assert store.history()[0]["data"]["supervision_policy"] == {"version": 3, "mode": "quiet"}
     assert not store.status()["children"]
     assert not store.status()["chief"]["generations"]["1"]["attempts"]
 
 
 def test_all_service_tiers_and_compatibility_flag_keep_the_same_auto_default(tmp_path):
     store, _clock, _created = start_store(tmp_path)
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
-    assert store.status()["parents"]["parent"]["requested"]["speed"] == "ultrafast"
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
+    assert store.status()["parents"]["parent"]["requested"]["speed"] == "standard"
     unobserved = store.wait(after_revision=0, parent="parent")
-    assert_notice(unobserved["supervision"], 480, "8 minutes")
+    assert_notice(unobserved["supervision"], 600, "10 minutes")
     emit(store, "configure", parent_id="parent", mode="work", surface_ref="surface",
          observed={"model": "GPT-6.2 Astra", "effort": "Ultra", "speed": "Standard"},
          evidence="Synthetic exact-parent observation")
-    assert_notice(store.wait(after_revision=0, parent="parent")["supervision"], 480, "8 minutes")
+    assert_notice(store.wait(after_revision=0, parent="parent")["supervision"], 600, "10 minutes")
     emit(store, "configure", parent_id="parent", mode="work", surface_ref="surface",
          observed={"speed": "Ultrafast"}, evidence="Synthetic exact-parent Ultrafast observation")
     parent = store.wait(after_revision=0, parent="parent")["supervision"]
-    assert_notice(parent, 480, "8 minutes")
+    assert_notice(parent, 600, "10 minutes")
     assert parent["service_tier_source"] == "observed_parent"
-    assert_notice(store.wait(after_revision=0)["supervision"], 480, "8 minutes")
+    assert_notice(store.wait(after_revision=0)["supervision"], 600, "10 minutes")
     explicit_speed = store.wait(after_revision=0, ultrafast=True)["supervision"]
-    assert_notice(explicit_speed, 480, "8 minutes")
+    assert_notice(explicit_speed, 600, "10 minutes")
     assert explicit_speed["service_tier"] == "ultrafast"
 
 
@@ -277,7 +277,7 @@ def test_explicit_user_interval_is_inherited_and_parent_override_wins_without_a_
     store, _clock, created = start_store(
         tmp_path, supervision_policy={"version": 2, "mode": "quiet", "interval_seconds": 180})
     assert_notice(created["supervision"], 180, "3 minutes")
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
     parent = store.wait(after_revision=0, parent="parent")["supervision"]
     assert_notice(parent, 180, "3 minutes")
     assert parent["service_tier"] == "UNKNOWN"
@@ -295,7 +295,7 @@ def test_explicit_user_interval_is_inherited_and_parent_override_wins_without_a_
          observed={"speed": "Standard"}, evidence="Synthetic explicit return of this parent to AUTO",
          supervision_policy={"version": 2, "mode": "quiet"})
     restored = store.wait(after_revision=0, parent="parent")["supervision"]
-    assert_notice(restored, 480, "8 minutes")
+    assert_notice(restored, 600, "10 minutes")
     assert restored["timing"] == "auto"
     assert_notice(store.wait(after_revision=0)["supervision"], 180, "3 minutes")
 
@@ -304,7 +304,7 @@ def test_saved_half_hour_policy_survives_cold_reopen_and_packet_configure(tmp_pa
     store, clock, created = start_store(
         tmp_path, supervision_policy={"version": 2, "mode": "quiet", "interval_seconds": 1800})
     assert_notice(created["supervision"], 1800, "30 minutes")
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
     emit(store, "assign", **task_data())
     original = store.packet("task")
     assert_notice(original["supervision"], 1800, "30 minutes")
@@ -317,7 +317,7 @@ def test_saved_half_hour_policy_survives_cold_reopen_and_packet_configure(tmp_pa
     assert_notice(reopened.wait(after_revision=0, parent="parent")["supervision"], 240, "4 minutes")
 
 
-@pytest.mark.parametrize("interval", [True, False, 0, -1, 480.0, 86401, "180"])
+@pytest.mark.parametrize("interval", [True, False, 0, -1, 600.0, 86401, "180"])
 def test_invalid_numeric_wait_override_preserves_the_journal(tmp_path, interval):
     store, _clock, _created = start_store(tmp_path)
     before = store.file.read_bytes()
@@ -328,7 +328,7 @@ def test_invalid_numeric_wait_override_preserves_the_journal(tmp_path, interval)
 
 def test_only_quiet_mode_is_accepted_for_new_policy_records(tmp_path):
     store, _clock, _created = start_store(tmp_path)
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
     before = store.file.read_bytes()
     with pytest.raises(GateError):
         emit(store, "configure", parent_id="parent", mode="work", surface_ref="surface",
@@ -356,7 +356,7 @@ def test_user_override_can_be_shorter_than_auto_and_never_changes_saved_policy(t
 
 def test_transport_slices_keep_the_deadline_and_do_not_request_progress_prose(tmp_path):
     store, clock, _created = start_store(tmp_path)
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
     emit(store, "assign", **task_data())
     seen = store.status()["revision"]
     before = store.file.read_bytes()
@@ -404,7 +404,7 @@ def test_transport_slices_keep_the_deadline_and_do_not_request_progress_prose(tm
             assert continued["wait"]["continuation"] == "resume_same_deadline_without_new_scan_or_update"
             assert continued["wait"]["current_chat_update_required"] is False
             assert continued["wait"]["cycle_interval_seconds"] is None
-            assert continued["wait"]["configured_next_cycle_interval_seconds"] == 480
+            assert continued["wait"]["configured_next_cycle_interval_seconds"] == 600
             assert continued["supervision"]["interval_applies_to"] == "next_new_cycle"
             notice = continued["supervision"]["startup_notice"]
             assert notice["fresh_notice_required"] is False and notice["text"] is None
@@ -447,20 +447,20 @@ def test_auto_adaptation_requires_complete_local_running_evidence_and_fixed_valu
 
     # A running parent assignment alone proves no running native execution.
     initial = view()["supervision"]
-    assert initial["interval_seconds"] == 480 and initial["timing"] == "auto"
+    assert initial["interval_seconds"] == 600 and initial["timing"] == "auto"
     foreign = spawn("a", "foreign")
     parent.child_read(foreign, "quiet-foreign")
-    assert view()["supervision"]["interval_seconds"] == 480
+    assert view()["supervision"]["interval_seconds"] == 600
     chief.emit("child_control", child_id=foreign["child_id"], owner_id="chat-primary",
                action="followup_task", instruction="Continue only the original fixture scope")
 
     own = spawn("d", "own")
-    assert view()["supervision"]["interval_seconds"] == 480
+    assert view()["supervision"]["interval_seconds"] == 600
     binding = {"child_id": own["child_id"], "operation_id": own["event_id"],
                "outcome": "confirmed", "provider_id": "native-quiet-own"}
     chief.emit("child_readback", **binding, activity="UNKNOWN",
                evidence="Synthetic native identity confirmed, current activity not observed")
-    assert view()["supervision"]["interval_seconds"] == 480
+    assert view()["supervision"]["interval_seconds"] == 600
     seen = chief.store.status()["revision"]
     chief.emit("child_readback", **binding, activity="running",
                evidence="Synthetic assigned native child is recorded running")
@@ -468,16 +468,15 @@ def test_auto_adaptation_requires_complete_local_running_evidence_and_fixed_valu
     assert arrival["wait"]["outcome"] == "journal_changed"
     assert arrival["wait"]["current_chat_update_required"] is False
     adaptive = view()
-    assert adaptive["supervision"]["interval_seconds"] == 960
+    assert adaptive["supervision"]["interval_seconds"] == 600
     assert adaptive["supervision"]["timing"] == "auto"
-    assert adaptive["supervision"]["adaptive_basis"]["evidence"] == "journal_state_only"
-    assert adaptive["supervision"]["adaptive_basis"]["live_activity_proven"] is False
+    assert adaptive["supervision"]["adaptive_basis"] is None
     assert adaptive["supervision"]["startup_notice"]["fresh_notice_required"] is not True
     assert adaptive["supervision"]["startup_notice"]["notice_key"] == initial["startup_notice"]["notice_key"]
     # The other parent has a planned task and an uncertain operation. Neither
     # its running child nor its uncertainty substitutes for this parent's state.
-    assert view("chat-primary")["supervision"]["interval_seconds"] == 480
-    assert view(None)["supervision"]["interval_seconds"] == 480
+    assert view("chat-primary")["supervision"]["interval_seconds"] == 600
+    assert view(None)["supervision"]["interval_seconds"] == 600
     for fixed in (180, 1800):
         explicit = view(interval=fixed)["supervision"]
         assert explicit["interval_seconds"] == fixed and explicit["timing"] == "fixed"
@@ -485,14 +484,14 @@ def test_auto_adaptation_requires_complete_local_running_evidence_and_fixed_valu
     # Even with one confirmed running worker, an additional original uncertain
     # operation in this same scope prevents the relaxed automatic interval.
     spawn("d", "unresolved", write_scope=[])
-    assert view()["supervision"]["interval_seconds"] == 480
+    assert view()["supervision"]["interval_seconds"] == 600
     for fixed in (180, 1800):
         assert view(interval=fixed)["supervision"]["interval_seconds"] == fixed
 
 
 def test_real_task_deadline_wakes_before_auto_without_replacing_the_cycle_deadline(tmp_path):
     store, clock, _created = start_store(tmp_path)
-    emit(store, "parent", parent_id="parent", mode="work", role="worker")
+    emit(store, "parent", parent_id="parent", mode="work", role="worker", owner_instruction={"work": True})
     real_deadline = clock[0] + timedelta(seconds=20)
     emit(store, "assign", **task_data(), deadline=real_deadline.isoformat())
     seen = store.status()["revision"]
@@ -510,7 +509,7 @@ def test_real_task_deadline_wakes_before_auto_without_replacing_the_cycle_deadli
     assert result["wait"]["outcome"] == "time_boundary"
     assert datetime.fromisoformat(result["wait"]["checked_at"]) == real_deadline
     assert datetime.fromisoformat(result["wait"]["next_check_at"]) == (
-        datetime.fromisoformat(AT) + timedelta(seconds=480))
+        datetime.fromisoformat(AT) + timedelta(seconds=600))
     assert elapsed[0] == 20
     assert result["wait"]["notification_delivery"] == "UNKNOWN"
     assert store.file.read_bytes() == before
@@ -574,10 +573,10 @@ raise SystemExit(main(sys.argv[1:]))
 
     created = call("init", "--input", "-", data={
         "event_id": "init", "chief_id": "main", "objective": "Verify installed supervision"})
-    assert_notice(created["supervision"], 480, "8 minutes")
+    assert_notice(created["supervision"], 600, "10 minutes")
     assert created["supervision"]["startup_notice"]["fresh_notice_required"] is True
     packet = call("packet", "--kind", "chief-bootstrap")
-    assert_notice(packet["supervision"], 480, "8 minutes")
+    assert_notice(packet["supervision"], 600, "10 minutes")
     assert packet["supervision"]["delegation"]["main_agent_substantive_fallback"] is False
     path = journal_root / "cli-supervision.json"
     before = path.read_bytes()
@@ -587,7 +586,7 @@ raise SystemExit(main(sys.argv[1:]))
     continued = call("wait", "--after-revision", "0", "--until", original_due)
     assert continued["wait"]["next_check_at"] == original_due
     assert continued["wait"]["cycle_interval_seconds"] is None
-    assert continued["wait"]["configured_next_cycle_interval_seconds"] == 480
+    assert continued["wait"]["configured_next_cycle_interval_seconds"] == 600
     assert continued["supervision"]["startup_notice"]["text"] is None
     assert continued["supervision"]["startup_notice"]["fresh_notice_required"] is False
     overdue = call("wait", "--after-revision", "1", "--until", "2000-01-01T00:00:00+00:00")
@@ -597,23 +596,23 @@ raise SystemExit(main(sys.argv[1:]))
     assert overdue["wait"]["background_scheduler"] is False
     assert_notice(call("wait", "--after-revision", "0", "--interval-seconds", "180")["supervision"],
                   180, "3 minutes")
-    assert_notice(call("wait", "--after-revision", "0", "--ultrafast")["supervision"], 480, "8 minutes")
+    assert_notice(call("wait", "--after-revision", "0", "--ultrafast")["supervision"], 600, "10 minutes")
     assert call("wait", "--after-revision", "0", "--interval-seconds", "0", expected=2)["status"] == "REFUSED"
     assert path.read_bytes() == before
 
     call("apply", "--input", "-", data={
         "event_id": "parent", "expected_revision": 1, "kind": "parent", "chief_id": "main",
-        "data": {"parent_id": "worker", "mode": "work", "role": "worker"}})
+        "data": {"parent_id": "worker", "mode": "work", "role": "worker", "owner_instruction": {"work": True}}})
     assert_notice(call("wait", "--after-revision", "0", "--parent", "worker")["supervision"],
-                  480, "8 minutes")
+                  600, "10 minutes")
     configured = call("apply", "--input", "-", data={
         "event_id": "configured", "expected_revision": 2, "kind": "configure", "chief_id": "main",
         "data": {"parent_id": "worker", "mode": "work", "surface_ref": "synthetic-surface",
                  "observed": {"speed": "Ultrafast"}, "evidence": "Synthetic installed-CLI observation"}})
-    assert_notice(configured["supervision"], 480, "8 minutes")
+    assert_notice(configured["supervision"], 600, "10 minutes")
     assert_notice(call("wait", "--after-revision", "0", "--parent", "worker")["supervision"],
-                  480, "8 minutes")
-    assert_notice(call("wait", "--after-revision", "0")["supervision"], 480, "8 minutes")
+                  600, "10 minutes")
+    assert_notice(call("wait", "--after-revision", "0")["supervision"], 600, "10 minutes")
     fixed = call("apply", "--input", "-", data={
         "event_id": "fixed", "expected_revision": 3, "kind": "configure", "chief_id": "main",
         "data": {"parent_id": "worker", "mode": "work", "surface_ref": "synthetic-surface",
@@ -622,7 +621,7 @@ raise SystemExit(main(sys.argv[1:]))
     assert_notice(fixed["supervision"], 180, "3 minutes")
     assert_notice(call("wait", "--after-revision", "0", "--parent", "worker")["supervision"],
                   180, "3 minutes")
-    assert_notice(call("wait", "--after-revision", "0")["supervision"], 480, "8 minutes")
+    assert_notice(call("wait", "--after-revision", "0")["supervision"], 600, "10 minutes")
 
     longer = call("init", "--input", "-", run_id="saved-half-hour", data={
         "event_id": "init", "chief_id": "main", "objective": "Retain the selected longer cadence",
@@ -645,7 +644,7 @@ raise SystemExit(main(sys.argv[1:]))
     assert not list(home.iterdir())
     assert not call("status")["children"]
     return {"status": "PASS", "origin": "installed_only" if source is None else "explicit_source",
-            "mode": "quiet", "default_seconds": 480, "observed_parent_seconds": 480,
+            "mode": "quiet", "default_seconds": 600, "observed_parent_seconds": 600,
             "explicit_short_interval_seconds": 180, "saved_override_seconds": 1800,
             "periodic_current_chat_updates": False,
             "historical_packet_replay": {"rc2077": "PASS", "c901": "PASS"},

@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2079",
+      "version": "0.8.0rc2080",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "ae98106d0a25c1a1c8a9d3666becdc287e5dbb4476a9e9db9e584fa2d565bf74"
+          "sha256": "22dc74c44035a5c159b8ba4c6fc4d3626ce26b7a34a19100c94f1320e669ea70"
         }
       ]
     },
@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "2dbea08d5b5fa13ab33e7e6bb47f2e4eef88830c77a429b4eeca85cebfd91ce1"
+          "sha256": "b49dc8bd2bcb893b881cc573eac230f808153af20872de7f375321d3647cc7be"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",

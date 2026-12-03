@@ -772,8 +772,8 @@ API, authenticate an ACK or run a background browser daemon.
 
 The Chief and each session's main agent coordinate and accept delegated work;
 subagents perform the substantive tasks, with leaf executors doing the work.
-At session start briefly announce quiet mode: automatic internal checks at
-least 8 minutes apart for every tier, or the owner's explicit fixed interval.
+At session start briefly announce quiet mode: ordinary internal checks every
+10 minutes for every tier, or the owner's explicit fixed interval.
 Keep routine checks and automatic adaptation silent. Report completion,
 material blockers or an owner decision, and disclose actual delivery limits.
 Follow [WORK_COORDINATION](WORK_COORDINATION.md) without creating a scheduler or

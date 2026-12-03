@@ -8,13 +8,19 @@ The Main Chat Chief requires three **own direct native** assistants:
 Hired parents, their children and level-5 supervision have separate budgets and
 do not satisfy this roster. Report missing controls without reducing the profile.
 
-Every Chat/Work main agent plans, delegates, accepts and communicates; native
-leaves execute substantive work without compulsory recursion. Apply
+«Сессия» / «сессия чат» selects browser Chat. Use Work only on explicit
+Work/«Работа» request. «Сессия Codex» / «сессия кодекса» selects terminal
+Codex CLI. Work and CLI default to Standard speed. Fast/Ultrafast requires
+the owner's explicit choice of that speed. Use latest available Sol for CLI,
+Astra rarely for a justified need. See the session FAQ for counts and roles.
+
+Chief and Chat/Work parents plan, assign, monitor and accept. Only their native
+workers and local Linux Codex CLI sessions develop the product. Apply
 [WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and quiet mode:
-at session start give one brief notice: automatic internal checks at least
-8 minutes apart, or the owner's fixed interval. Keep routine checks internal;
+at session start give one brief notice: automatic internal checks every
+10 minutes by default, or the owner's fixed interval. Keep routine checks internal;
 report completion, material blockers or an owner decision. Disclose delivery limits.
-No silent main-agent execution fallback or claimed background scheduler is allowed.
+A delivery failure never transfers development to the Chief or browser parent.
 
 At protocol-4 init, freeze the full owner task and permitted context in
 `chief_instructions`. The Starter reads `sessions packet --kind chief-bootstrap`,
@@ -59,7 +65,7 @@ bound return route. The parent verifies its own workers' output and uses
 Every supervisor, including the Starter, Chief, hired manager and helper with
 children, stays active during ordinary transport/ACK/GO/review waits. Inspect
 progress, correctness and next actions through the direct owner. Set absolute
-UTC `next_check_at`: automatic 480/960 seconds from recorded work, or the owner's
+UTC `next_check_at`: 600 seconds by default, or the owner's
 explicit fixed interval. Model and tier do not select the cadence.
 Review earlier signals/results/deadlines promptly. Continue coordination;
 check the clock before waiting and read immediately if due. Otherwise preserve
@@ -95,21 +101,19 @@ scope reserved and its consumers waiting for acceptance. When one input is
 blocked, continue handling independent returns and work. On reopen, read the
 saved cursor, decisions and outstanding attempts before taking a new action.
 Reconcile an uncertain delivery against its original operation and conversation.
-A read, a signal or a reopened session authorizes no repeat send.
+Reopening does not authorize a resend.
 
 If another chat appears stuck, the Chief or assigned external observer uses
 the shared [same-tab recovery procedure](BROWSER_SURFACES.md#recover-a-stalled-chatgpt-response)
-and its journal events. Compare two substantive observations of the same
-response. After about five minutes without substantive progress, notify the owner and use
-existing recovery authority. An explicit approval requirement applies to its
-specified action. Keep other parents active.
+and its journal events. Never reload working pages. Inspect the same response, tools and work files
+twice more than five minutes apart. If all stay unchanged, use authorized
+Stop, wait about 60 seconds, and if still generating Stop again and wait
+about 60 seconds. With no result, resume in new Chat from the same journal
+and checkpoint. Preserve original effects, writers and independent work.
 
 On reopening the same permanent conversation, read the retained source/profile,
 original clocks and operations. Inspect the actual own roster, reuse matching
-qualified handles and reconcile unknown calls before any new turn. A completed
-helper can receive useful new work through `followup_task`; a running helper can
-receive guidance through `send_message`. Do not create duplicate helpers just
-because the browser tab or local process changed.
+qualified handles and reconcile unknown calls before any new turn. Use `followup_task` for a completed helper, `send_message` for a running one. Keep original handles.
 
 A new Chief adopts its own source and establishes three direct helpers.
 Retain the predecessor's handles, clocks and uncertain effects. Normally use

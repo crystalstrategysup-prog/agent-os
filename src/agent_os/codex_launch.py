@@ -71,7 +71,7 @@ def _compact_work_event(message: dict) -> tuple[dict, int]:
 class StdioRpc:
     """Bounded JSONL connection; no auth, policy setters or approval replies."""
 
-    def __init__(self, binary: Path, workspace: Path, environment: dict[str, str], approved_version: str, *, timeout: float = 20):
+    def __init__(self, binary: Path, workspace: Path, environment: dict[str, str], approved_version: str, *, timeout: float = 20, max_frame_bytes: int = MAX_BYTES):
         if os.name == "nt":
             raise LaunchError("stdio_pipe_adapter_unavailable_on_windows", status="UNAVAILABLE")
         if not binary.is_absolute() or not binary.is_file() or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9.-]+)?", approved_version or "") or not 0 < timeout <= 45:
@@ -83,6 +83,9 @@ class StdioRpc:
         self.connection_id = str(uuid.uuid4())
         self.version = approved_version
         self.timeout = timeout
+        if type(max_frame_bytes) is not int or not MAX_BYTES <= max_frame_bytes <= 4 * MAX_BYTES:
+            raise LaunchError('provider_frame_bound_invalid')
+        self.max_frame_bytes = max_frame_bytes
         self.sequence = 0
         self.buffer = b""
         self.pending: list[dict] = []
@@ -122,7 +125,7 @@ class StdioRpc:
                     raise OSError("codex_stdio_closed")
                 offset += count
 
-    def _receive(self, deadline: float) -> dict:
+    def _receive(self, deadline: float, *, allow_client_tool: bool = False) -> dict:
         while b"\n" not in self.buffer:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -133,13 +136,15 @@ class StdioRpc:
             if not piece:
                 raise OSError("codex_stdio_closed")
             self.buffer += piece
-            if len(self.buffer) > MAX_BYTES:
+            if len(self.buffer) > getattr(self, 'max_frame_bytes', MAX_BYTES):
                 raise LaunchError("provider_response_limit", status="UNKNOWN")
         line, self.buffer = self.buffer.split(b"\n", 1)
         message = json.loads(line)
         if not isinstance(message, dict):
             raise LaunchError("provider_response_invalid", status="UNKNOWN")
         if "method" in message and "id" in message:
+            if allow_client_tool and message["method"] == "item/tool/call":
+                return message
             # Never synthesize an approval, even for a harmless probe.
             raise LaunchError("provider_approval_or_input_pending", status="BLOCKED")
         return message
@@ -162,7 +167,16 @@ class StdioRpc:
                 error = message["error"]
                 code = error.get("code") if isinstance(error, dict) else None
                 code = code if type(code) is int and -32768 <= code <= 32767 else None
-                raise LaunchError("provider_rpc_error", status="UNAVAILABLE", receipt={"rpc_error_code": code})
+                diagnostics = {"rpc_error_code": code, "rpc_method": method}
+                raw_message = error.get("message") if isinstance(error, dict) else None
+                if isinstance(raw_message, str):
+                    folded = raw_message.casefold()
+                    fields = ("sandbox", "approval", "servicetier", "service tier", "reasoning", "model", "workspace", "config")
+                    diagnostics["mentioned_fields"] = [field for field in fields if field in folded]
+                    if ("failed to load agents.md" in folded and "bwrap" in folded and "netlink_route" in folded
+                            and "operation not permitted" in folded):
+                        diagnostics["category"] = "filesystem_sandbox_start_denied"
+                raise LaunchError("provider_rpc_error", status="UNAVAILABLE", receipt=diagnostics)
             if not isinstance(message.get("result"), dict):
                 raise LaunchError("provider_result_missing", status="UNKNOWN")
             return message["result"]
@@ -187,7 +201,7 @@ class StdioRpc:
                 not isinstance(params["threadId"], str) or not re.fullmatch(
                     r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}", params["threadId"])):
             raise LaunchError("exact_no_override_thread_resume_required")
-        if method == "model/list" and (params["includeHidden"] is not True or type(params["limit"]) is not int
+        if method == "model/list" and (type(params["includeHidden"]) is not bool or type(params["limit"]) is not int
                                        or params["limit"] != MODEL_PAGE_SIZE
                                        or params["cursor"] is not None and (not isinstance(params["cursor"], str)
                                                                           or not 1 <= len(params["cursor"]) <= 4096)):

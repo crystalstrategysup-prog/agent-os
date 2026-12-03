@@ -207,7 +207,18 @@ def launch(request: dict, provider: LaunchProvider, *,
 
     try:
         description = provider.describe(copy.deepcopy(request), attempt)
-        _observation(request, description, attempt, startup=False, clock=clock)
+        explicit_read_only = description.get("source") == "provider_read_only_admission"
+        if explicit_read_only:
+            # Only a read-only terminal worker may defer unset optional config to
+            # startup. No model turn or capability probe happens before readback.
+            if (request["executor"]["provider"] != "codex-app-server-stdio"
+                    or request["executor"].get("approved_sandbox") != "read-only"
+                    or request["required_capabilities"] != ["filesystem_read"]
+                    or description.get("attempt_id") != attempt or description.get("workspace") != request["workspace"]
+                    or not description.get("connection_id")):
+                raise LaunchError("read_only_admission_mismatch")
+        else:
+            _observation(request, description, attempt, startup=False, clock=clock)
         receipt["preflight"] = description
         _targets(request, guard, "before_create", attempt, clock)
         phase("ADMITTED_FOR_STARTUP_ONLY")
@@ -217,6 +228,12 @@ def launch(request: dict, provider: LaunchProvider, *,
         receipt["session_id"] = startup.get("session_id") if isinstance(startup, dict) else None
         _observation(request, startup, attempt, startup=True, clock=clock)
         for key in ("connection_id", "sandbox", "approval_policy"):
+            if explicit_read_only and key == "sandbox":
+                if startup[key] != "read-only":
+                    raise LaunchError("read_only_startup_policy_mismatch")
+                continue
+            if explicit_read_only and key == "approval_policy" and description[key] is None:
+                continue
             if startup[key] != description[key]:
                 raise LaunchError("startup_changed:" + key)
         receipt["startup"] = startup

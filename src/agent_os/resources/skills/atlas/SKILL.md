@@ -23,14 +23,15 @@ agent reasoning; its source remains canonical and its proof must be retained.
 
 In every Chat/Work session, keep the Chief/main agent on planning, delegation,
 monitoring, acceptance and communication. Delegate substantive research, edits,
-artifact authoring and execution checks to supported subagents as the required
-default. A native leaf performs its assigned work without a compulsory further
-layer. If native children are unavailable, state the gap and select an available
-authorized worker; do not silently perform substantive work in the main chat.
+artifact authoring and execution checks to supported native workers or Codex CLI
+sessions in the coordinator's local Linux environment. Only those executors
+develop the product. A simple CLI or native leaf can do its own work. If one
+executor is unavailable, assign another authorized executor or retain the gap.
+The Chief and browser parents always retain management and acceptance.
 This does not add project intake to an ordinary read-only task.
 
 At session start briefly announce quiet mode and subagent execution: internal
-checks are automatic at least 8 minutes apart for every tier, or use the owner's
+checks are automatic every 10 minutes by default for every tier, or use the owner's
 exact fixed interval. An explicit owner choice takes priority, including a
 shorter interval. Keep routine checks and automatic adaptation silent; report
 completion, material blockers or an owner decision. Acknowledge owner policy

@@ -38,7 +38,7 @@ class Observer:
 
     def snapshot(self, seconds=1, **overrides):
         self.now += timedelta(seconds=seconds)
-        return dict({'answer_sha256': '1' * 64, 'tools_sha256': '2' * 64, 'work_cue': 'idle',
+        return dict({'answer_sha256': '1' * 64, 'tools_sha256': '2' * 64, 'reasoning_sha256': 'a' * 64, 'files_sha256': 'b' * 64, 'work_cue': 'idle',
                          'stop_available': True, 'generation': 'generating', 'visible_turn_ref': 'reply-2', 'observed_at': self.now.isoformat(),
                          'evidence': 'tab observation '+self.now.isoformat()}, **overrides)
 
@@ -141,7 +141,7 @@ def test_only_the_affected_step_waits_for_authority(tmp_path, reason):
 def test_two_stops_only_with_new_same_document_readback_after_one_minute(tmp_path):
     o = Observer(tmp_path)
     o.observe(0)
-    o.observe(299)
+    o.observe(300)
     assert o.action() == ['observe_response']
     o.observe(1)
     o.event('response_notified', {'evidence': 'Owner status notification delivered'})
@@ -187,7 +187,7 @@ def test_historical_watch_and_its_original_retry_keep_the_original_ten_minute_ru
     payload = {'kind': 'response_watch', 'data': o.watch, 'event_id': 'e-1', 'expected_revision': 1}
     assert not o.store.apply(payload)['committed']
     journal = json.loads(o.store.file.read_bytes())
-    assert journal['events'][1]['data'].pop('stall_policy_version') == 2
+    assert journal['events'][1]['data'].pop('stall_policy_version') == 3
     journal['sha256'] = digest([journal['schema'], journal['run_id'], journal['events']])
     legacy = encoded(journal)
     o.store.file.write_bytes(legacy)
@@ -199,3 +199,54 @@ def test_historical_watch_and_its_original_retry_keep_the_original_ten_minute_ru
     assert o.action() == ['observe_response']
     o.observe(300)
     assert o.action() == ['notify_owner']
+
+
+def test_unchanged_files_and_reasoning_required_and_new_chat_preserves_old_operations(tmp_path):
+    o = Observer(tmp_path)
+    o.observe(0)
+    o.observe(302, files_sha256='c'*64)
+    assert o.action() == ['observe_response']
+    o.observe(300, files_sha256='c'*64)
+    assert o.action() == ['observe_response']
+    o.observe(1, files_sha256='c'*64)
+    o.event('response_notified', {'evidence': 'Actual operator notice'})
+    o.event('response_stop', {}, 'first')
+    for attempt, seconds in [('first', 61), ('second', 61)]:
+        if attempt == 'second':
+            o.event('response_stop', {}, 'second')
+        obs = o.snapshot(seconds, files_sha256='c'*64)
+        o.event('response_stop_readback', {'attempt_id': attempt, 'outcome': 'still_generating', 'observation': obs})
+    assert o.action() == ['reconcile_original_effects']
+    o.reconcile(True)
+    new = next(row for row in o.store.next()['actions'] if row['action'] == 'start_checkpoint_chat')
+    assert new['writers_released'] is False and new['original_operations'] == ['original-import']
+    sent = o.event('response_continue', {'new_chat': {'mode': 'chat_pro', 'surface_ref': 'tab-fresh'},
+                   'checkpoint_sha256': new['checkpoint_sha256'], 'message_sha256': new['message_sha256']}, 'send-fresh')
+    assert sent['target']['surface_ref'] == 'tab-fresh' and 'disjoint' in sent['message']
+    o.event('response_continue_readback', {'attempt_id': 'send-fresh', 'outcome': 'started',
+            'evidence': 'Original checkpoint observed in fresh Chat', 'url': 'https://chatgpt.com/c/replacement',
+            'surface_ref': 'tab-fresh', 'user_ref': 'new-user', 'activity_ref': 'new-reply',
+            'message_sha256': new['message_sha256']})
+    case=o.store.status()['response_recoveries']['catalog']
+    assert case['binding']['url'] == o.binding['url'] and case['reconciliation']['operations'][0]['status'] == 'unknown'
+
+
+def test_rate_limit_does_not_prove_backend_completion(tmp_path):
+    o = Observer(tmp_path)
+    with pytest.raises(ValueError, match='ui_limit_is_not_backend_completion'):
+        o.observe(1, generation='completed', ui_limit='429')
+    o.observe(2, generation='unknown', ui_limit='429')
+    assert o.action() == ['observe_response']
+
+
+def test_owner_replaces_thirty_minutes_without_rewriting_existing_deadline(tmp_path):
+    o = Observer(tmp_path)
+    def set_interval(seconds):
+        revision = o.store.status()['revision']
+        return o.store.apply({'event_id': 'policy-'+str(seconds), 'kind': 'supervision_set', 'expected_revision':revision,
+                              'data':{'policy':{'version':3,'interval_seconds':seconds}}})
+    set_interval(1800)
+    old=o.store.wait(after_revision=0)['wait']['next_check_at']
+    set_interval(600)
+    carried=o.store.wait(until=old, after_revision=0)['wait']
+    assert carried['next_check_at'] == old and carried['configured_next_cycle_interval_seconds'] == 600

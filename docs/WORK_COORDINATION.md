@@ -48,41 +48,44 @@ scoped supervisor can use 5. Explicit counts include that supervisor.
 The Chief and the main agent of every Chat or Work session are coordinators.
 They read the task context, plan and assign work, inspect actual progress,
 decide acceptance from returned evidence and communicate with the owner.
-Delegate substantive research, calculations, implementation, document drafting,
-artifact production and execution checks to supported subagents. This is the
-required default even for a single Chat or Work session. Assign source edits,
+Assign substantive research, calculations, implementation, document drafting,
+artifact production and execution checks to supported native workers or terminal
+Codex CLI sessions in the coordinator's Linux environment. Only these executors
+develop the product. Chief and browser Chat/Work parents never implement a
+product change themselves, even as a one-time fallback. They build the roadmap,
+scope and distribute work, review evidence and accept or return each result. Assign source edits,
 integration execution and verification to their respective scoped workers;
 the main agent retains the integration and acceptance decisions.
 
 A native leaf executor or reviewer performs its assigned substantive work and
 returns the result to its own parent. A direct Chief helper may be such a leaf.
-Leaf work does not require another delegation layer. If a helper supervises
+A straightforward terminal Codex CLI assignment can also be a leaf. It runs its scoped
+work directly and returns its result and evidence. A terminal assignment with independent
+work can use available subagents. Leaf work does not require another delegation layer. If a helper supervises
 children, it applies the same direct-owner coordination duty to those children.
 Missing native-child capability is an explicit gap: select an available,
-authorized worker route or retain an owned blocker. Do not silently replace
-delegation with substantive generation by the main agent. These source rules
+authorized executor or retain an owned blocker. The supervisor continues with
+other eligible coordination work. These source rules
 create neither a provider capability nor new authority.
 
 ### Quiet mode and internal supervision
 
 Quiet mode is the default for every Chief and Chat/Work main agent. Perform
 mandatory internal checks of workers and relevant receipts; do not send periodic
-status prose to the owner. Automatic checks are **at least 8 minutes (480
-seconds)** apart for every model and service tier. The system selects 480 seconds
-by default, or 960 seconds when every in-scope nonterminal task is recorded
-running with confirmed running native work and no unresolved native operation.
-This uses journal evidence, not a claimed ETA or provider-idle measurement.
+status prose to the owner. The ordinary interval is **10 minutes (600 seconds)** for every model, tier and
+recorded worker state. The owner's change from 30 minutes to 10 applies to
+future checks in the specified scope. Keep completed checks, original event
+times and inherited absolute deadlines. A later explicit scoped interval wins.
 Earlier results, signals and hard deadlines still receive prompt attention.
 
 An explicit owner interval takes priority over automatic selection: 3 minutes
 or 30 minutes are both valid fixed choices within the runtime's bounds. Do not
 change a model, effort or speed to choose the cadence. At session start give one
 brief notice in the user's chat language, for example: «Тихий режим: работу
-выполняют субагенты; внутренние проверки — автоматически, не чаще раза в 8 минут.
+выполняют субагенты; внутренние проверки — автоматически, раз в 10 минут.
 Сообщу о завершении, существенном блокере или решении, которое нужно от вас».
 For a fixed interval, state its actual minutes and seconds instead of the
-automatic rule. Briefly acknowledge an owner policy change; automatic 480/960
-adaptation is silent. Never promise chat updates at the internal check cadence.
+automatic rule. Briefly acknowledge the owner’s change of interval. Never promise chat updates at the internal check cadence.
 Send completion, material blockers and requests for an owner decision promptly.
 Worker returns, required receipts and durable internal progress remain required.
 

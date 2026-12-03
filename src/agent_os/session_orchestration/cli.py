@@ -14,7 +14,7 @@ from . import project_work, role_faq
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'reassign-chief', 'history', 'project-work', 'faq', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'reassign-chief', 'history', 'project-work', 'faq', 'resolve-surface', 'codex-start', 'codex-continue', 'codex-stop', 'owner-hosts-next', 'owner-hosts-bind', 'owner-hosts-return', 'archive')
 
 
 def read_command(path):
@@ -33,10 +33,13 @@ def read_command(path):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog='agentos sessions', description='Coordinate private ChatGPT parent sessions and native children. Bare sessions lists local Codex sessions.')
+    parser = argparse.ArgumentParser(prog='agentos sessions', description='Coordinate browser Chat, explicitly selected browser Work, and terminal Codex workers. The bare CLI command lists local Codex history.')
     commands = parser.add_subparsers(dest='action', required=True)
     for cmd in COMMANDS[:-1]:
         p = commands.add_parser(cmd)
+        if cmd == 'resolve-surface':
+            p.add_argument('label', nargs='?', help='Owner session label (for example: две сессии кодекса)')
+            continue
         if cmd == 'faq':
             p.add_argument('--role', required=True, choices=role_faq.HEADINGS)
             continue
@@ -46,8 +49,10 @@ def main(argv=None):
             p.add_argument('--scope', help='Narrow the view to a goal or area')
             continue
         p.add_argument('--run', required=True, help='Exact run ID')
-        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback', 'reassign-chief'):
+        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback', 'reassign-chief', 'codex-start', 'codex-continue', 'codex-stop'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
+        if cmd in ('owner-hosts-bind', 'owner-hosts-return'):
+            p.add_argument('--input', type=Path, required=True, help='Exact claimed ticket and client-approved arguments or actual connector result')
         if cmd == 'packet':
             target = p.add_mutually_exclusive_group()
             target.add_argument('--task')
@@ -68,7 +73,10 @@ def main(argv=None):
     register_archive_cli(commands)
     args = parser.parse_args(argv)
     try:
-        if args.action == 'project-work':
+        if args.action == 'resolve-surface':
+            from .surface_policy import resolve_surface
+            result = {'mode': resolve_surface(args.label)}
+        elif args.action == 'project-work':
             result = project_work.lookup(args.root, args.project, args.scope)
         elif args.action == 'faq':
             result = role_faq.read(args.role)
@@ -77,7 +85,24 @@ def main(argv=None):
             result = dispatch_archive(args)
         else:
             store = RunStore(args.root, args.run)
-            if args.action == 'packet':
+            if args.action in ('owner-hosts-next', 'owner-hosts-bind', 'owner-hosts-return'):
+                from .owner_hosts_bridge import bind_client_command, claim_next, deliver
+                store._read()  # Verify the run and its private journal root.
+                mailbox = store.root / (store.run_id + '.owner-hosts')
+                if args.action == 'owner-hosts-next':
+                    result = claim_next(mailbox)
+                elif args.action == 'owner-hosts-bind':
+                    proposal = read_command(args.input)
+                    fields(proposal, ('ticket', 'arguments'))
+                    result = bind_client_command(mailbox, proposal['ticket'], proposal['arguments'])
+                else:
+                    response = read_command(args.input)
+                    fields(response, ('ticket', 'result'))
+                    result = deliver(mailbox, response['ticket'], response['result'])
+            elif args.action.startswith('codex-'):
+                from .codex_team import submit
+                result = submit(store, args.action, read_command(args.input))
+            elif args.action == 'packet':
                 require((args.kind == 'chief') == (args.chief is not None), 'packet_subject_mismatch')
                 if args.kind == 'chief':
                     require(args.generation is None, 'packet_subject_mismatch')
@@ -104,6 +129,8 @@ def main(argv=None):
             else:
                 result = getattr(store, args.action)()
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.action in ('codex-start', 'codex-continue') and result.get('status', 'completed') != 'completed':
+            return 3
         return 0
     except (ValueError, OSError, RecursionError, OverflowError) as exc:
         # I/O failures can include the entire private path. Keep them out of CLI diagnostics.

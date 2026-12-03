@@ -192,6 +192,12 @@ def roadmap_accept(state: Row, task: Row) -> None:
 
 def _eligible(state: Row, item: Row, at: datetime) -> list[str]:
     from .model import lane_ready
+    if state.get('codex_sessions'):
+        from .codex_lanes import check_writers
+        try:
+            check_writers(state, item['write_scope'])
+        except GateError:
+            return []
 
     parents = []
     for key, parent in state['parents'].items():

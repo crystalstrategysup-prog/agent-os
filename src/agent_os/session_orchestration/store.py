@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
+from . import bootstrap_reference, codex_lanes, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -176,6 +176,7 @@ def queue(state, now, events=(), *, original_bindings=False):
                     'reconcile_chief_native_operation': 2, 'prepare_chief_helper': 3,
                     'use_chief_helper_result': 4}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
+    actions.extend(codex_lanes.actions(state))
     actions.extend(stall.actions(state, now))
     actions.extend(supervisor_orders.actions(state, now))
     actions.extend(results.pending_actions(state))
@@ -257,7 +258,7 @@ class RunStore:
         state = None
         seen = set()
         for revision, event in enumerate(events, start=1):
-            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'))
+            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'), ('surface_policy_version',))
             require(type(event['revision']) is int and event['revision'] == revision, 'journal_revision')
             key = identifier(event['event_id'])
             participant = event['kind'] in ('result', 'feedback')
@@ -473,7 +474,7 @@ class RunStore:
                     'phase': state['rotation']['phase'], 'terminal': False, 'continuation_required': True,
                     'actions': [], 'actions_omitted': True, 'wait': view['wait'],
                     'supervision': {
-                        'version': 2, 'mode': 'quiet', 'timing': policy['timing'],
+                        'version': policy['version'], 'mode': 'quiet', 'timing': policy['timing'],
                         'interval_seconds': interval, 'interval_applies_to': 'next_new_cycle',
                         'startup_notice': {'action': 'retain_original_cycle_notice',
                                            'fresh_notice_required': False, 'text': None, 'delivery': UNKNOWN},
@@ -487,12 +488,13 @@ class RunStore:
         require(type(command.get('protocol_version', 4)) is int and command.get('protocol_version', 4) in {2, 3, 4},
                 'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}
-        defaults = []
+        data['surface_policy_version'] = 1
+        defaults = ['surface_policy_version']
         if 'protocol_version' not in data:
             data['protocol_version'] = 4
             defaults.append('protocol_version')
         if 'supervision_policy' not in data:
-            data['supervision_policy'] = {'version': 2, 'mode': 'quiet'}
+            data['supervision_policy'] = {'version': 3, 'mode': 'quiet'}
             defaults.append('supervision_policy')
         if data['protocol_version'] == 4:
             data['result_cursor_version'] = 1
@@ -605,7 +607,7 @@ class RunStore:
             if kind == 'chief_helper_intent' and data.get('action') == 'spawn_agent':
                 data = {'role_faq_version': 1, **data}
             if kind == 'response_watch':
-                data = {'stall_policy_version': 2, **data}
+                data = {**data, 'stall_policy_version': 3}
             if kind == 'init' and 'chief_source' in init_defaults:
                 data = {**data, 'chief_source': chief_profile.default_source()}
                 raw = encoded(data)
@@ -623,7 +625,7 @@ class RunStore:
                     require(len(encoded(data)) <= MAX_COMMAND, 'command_bound')
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
-                     'kind': kind, 'data': data, 'token': secrets.token_hex(16)}
+                     'kind': kind, 'data': data, 'token': secrets.token_hex(16), 'surface_policy_version': 1}
             if kind in {'readback', 'go_readback'} and data.get('outcome') == 'delivered':
                 # Older journals may contain labels accepted by their original reducer.
                 # A new observation needs an actual user/assistant ref, never a generic UI placeholder.
@@ -662,7 +664,7 @@ class RunStore:
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
                       'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
-            if kind in {'init', 'parent', 'configure', 'chief_observe', 'chief_capabilities'}:
+            if kind in {'init', 'parent', 'configure', 'chief_observe', 'chief_capabilities', 'supervision_set'}:
                 result['supervision'] = supervision.describe(state, data.get('parent_id'))
                 if kind == 'init':
                     result['supervision']['startup_notice']['fresh_notice_required'] = True
@@ -675,7 +677,9 @@ class RunStore:
                 case = state['response_recoveries'][data['recovery_id']]
                 result.update(attempt_id=event_id, target=case['binding'], observer=case['observer'])
                 if kind == 'response_continue':
-                    result.update(message=case['message'], message_sha256=case['continuation']['message_sha256'],
+                    result.update(target=case['continuation'].get('new_chat', case['binding']),
+                                  message=stall.continuation_message(case, 'new_chat' in case['continuation']),
+                                  message_sha256=case['continuation']['message_sha256'],
                                   checkpoint_sha256=case['checkpoint_sha256'])
             elif kind == 'chief_bootstrap_send':
                 result.update(message=bootstrap_message, surface_ref=data['surface_ref'], url=data.get('url'))

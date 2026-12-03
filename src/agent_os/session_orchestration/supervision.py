@@ -10,6 +10,7 @@ DEFAULT_INTERVAL_SECONDS = 480
 ULTRAFAST_INTERVAL_SECONDS = 180
 MAX_INTERVAL_SECONDS = 86400
 STEADY_INTERVAL_SECONDS = 960
+CURRENT_INTERVAL_SECONDS = 600
 
 # Retained c901 wire instruction. Historical active_wait_version=2 packets
 # continue to use these exact bytes; the current policy is QUIET_INSTRUCTION.
@@ -37,10 +38,10 @@ INSTRUCTION = (
 
 def settings(value):
     """Bound a saved configuration without turning a requested tier into observation."""
-    if isinstance(value, dict) and value.get('version') == 2:
+    if isinstance(value, dict) and value.get('version') in (2, 3):
         fields(value, ('version',), ('mode', 'interval_seconds'))
-        number(value['version'], 2, 2)
-        result = {'version': 2, 'mode': enum(value.get('mode', 'quiet'), ('quiet',))}
+        number(value['version'], 2, 3)
+        result = {'version': value['version'], 'mode': enum(value.get('mode', 'quiet'), ('quiet',))}
         if 'interval_seconds' in value:
             result['interval_seconds'] = number(value['interval_seconds'], 1, MAX_INTERVAL_SECONDS)
         return result
@@ -149,7 +150,7 @@ def legacy_describe(state, parent=None, *, ultrafast=False, interval_seconds=Non
 def checked_settings(value, state, parent=None):
     """Validate a new saved interval against this manager's effective service tier."""
     result = settings(value)
-    if result['version'] == 2:
+    if result['version'] in (2, 3):
         return result
     candidate = dict(state)
     if parent is not None:
@@ -193,6 +194,19 @@ QUIET_INSTRUCTION = (
 )
 
 
+CURRENT_INSTRUCTION = (
+    'Chief and browser managers coordinate and review. Delegate substantive work to native workers or local Linux '
+    'Codex CLI sessions. In quiet mode check every 600 seconds by default. Use the exact owner-selected interval '
+    'when specified. Keep that cadence across idle and busy work. Preserve the existing absolute UTC next_check_at. '
+    'An earlier result or a one-minute recovery confirmation can wake the coordinator. Keep routine checks internal. '
+    'Never reload a working browser page. A UI limit or HTTP 429 leaves backend progress unconfirmed. Compare '
+    'reasoning, tool activity and working files across observations more than five minutes apart. When all stay '
+    'idle, use at most two Stop attempts about one minute apart; check again after the second minute. If the '
+    'result is still unavailable, continue from the checkpoint in a fresh browser Chat on the same run, preserving '
+    'original operation IDs, uncertain effects and writer ownership.'
+)
+
+
 def _automatic_interval(state, parent):
     tasks = [task for task in state['tasks'].values()
              if task['phase'] not in {'accepted', 'returned', 'withdrawn'}
@@ -228,14 +242,14 @@ def quiet_duration(seconds):
     return ' '.join(units)
 
 
-def describe(state, parent=None, *, ultrafast=False, interval_seconds=None):
+def describe(state, parent=None, *, ultrafast=False, interval_seconds=None, historical=False):
     """Current quiet policy; legacy service-tier inputs do not choose its cadence."""
     # Reuse bounded identity/capability metadata, without changing the historical
     # renderer that old packet hashes and in-flight effects still depend on.
     previous = legacy_describe(state, parent, ultrafast=ultrafast)
     run = state.get('supervision_policy', {})
     own = state['parents'][parent].get('supervision_policy', {}) if parent is not None else run
-    scoped_auto = parent is not None and own.get('version') == 2 and 'interval_seconds' not in own
+    scoped_auto = parent is not None and own.get('version') in (2, 3) and 'interval_seconds' not in own
     configured = None if scoped_auto else own.get('interval_seconds', run.get('interval_seconds'))
     fixed = interval_seconds if interval_seconds is not None else configured
     if fixed is not None:
@@ -245,6 +259,10 @@ def describe(state, parent=None, *, ultrafast=False, interval_seconds=None):
                   'parent_configuration' if parent is not None and 'interval_seconds' in own else 'run_configuration')
         cadence = f'internal checks are fixed at {quiet_duration(interval)} as requested'
         notice_key = 'quiet:fixed:' + str(interval)
+    elif not historical:
+        interval, timing, source, basis = CURRENT_INTERVAL_SECONDS, 'auto', 'default', None
+        cadence = 'internal checks run every 10 minutes by default'
+        notice_key = 'quiet:default:600'
     else:
         interval, basis = _automatic_interval(state, parent)
         timing, source = 'auto', 'automatic'
@@ -255,10 +273,10 @@ def describe(state, parent=None, *, ultrafast=False, interval_seconds=None):
                'I will write only for completion, a material blocker or a decision requiring you.')
     reasons = ['completion', 'material_blocker', 'owner_decision']
     return {
-        **previous, 'version': 2, 'mode': 'quiet', 'timing': timing,
+        **previous, 'version': 2 if historical else 3, 'mode': 'quiet', 'timing': timing,
         'recorded_policy_version': own.get('version', run.get('version')),
-        'service_tier_affects_interval': False, 'default_interval_seconds': DEFAULT_INTERVAL_SECONDS,
-        'automatic_min_interval_seconds': DEFAULT_INTERVAL_SECONDS, 'interval_seconds': interval,
+        'service_tier_affects_interval': False, 'default_interval_seconds': DEFAULT_INTERVAL_SECONDS if historical else CURRENT_INTERVAL_SECONDS,
+        'automatic_min_interval_seconds': DEFAULT_INTERVAL_SECONDS if historical else CURRENT_INTERVAL_SECONDS, 'interval_seconds': interval,
         'interval_source': source, 'adaptive_basis': basis,
         'startup_notice': {
             'required': True, 'destination': 'current_chat', 'before_substantive_delegation': True,
@@ -287,7 +305,7 @@ def quiet_delegation(base):
 
 
 def packet_description(state):
-    return legacy_describe(state) if state['supervision_policy']['version'] == 1 else describe(state)
+    return legacy_describe(state) if state['supervision_policy']['version'] == 1 else describe(state, historical='surface_policy_version' not in state)
 
 
 def packet_delegation(state, base):
@@ -295,4 +313,4 @@ def packet_delegation(state, base):
 
 
 def packet_instruction(version):
-    return INSTRUCTION if version == 1 else QUIET_INSTRUCTION
+    return {1: INSTRUCTION, 2: QUIET_INSTRUCTION, 3: CURRENT_INSTRUCTION}[version]

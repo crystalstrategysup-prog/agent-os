@@ -1071,7 +1071,84 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Create a private protocol-4 run with frozen owner Chief profile and actual loaded source by default. New intake uses supervision_policy v2 with mode quiet: substantive subagent work, coordination and acceptance by the main agent, one brief current-chat startup notice, and internal checks separated from owner messages. Automatic timing is at least 480 seconds for every tier and may adapt to 960 from confirmed recorded work. An explicit saved interval_seconds from 1 through 86400 selects a fixed owner interval and takes priority. Historical init retries and packets retain their original bytes. Delivery remains UNKNOWN; no provider effect or background scheduler."
+      "contract": "Create a private protocol-4 run with frozen owner Chief profile and loaded source. Quiet supervision v3 checks every 600 seconds by default on all tiers. A recorded owner interval takes priority. Preserve historical packets and prior UTC deadlines. No provider effect or background scheduler."
+    },
+    {
+      "name": "sessions resolve-surface",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Resolve an owner session label to browser Chat, explicitly requested browser Work, or terminal Codex CLI."
+    },
+    {
+      "name": "sessions codex-start",
+      "effect": "local_codex_and_private_journal",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root",
+        "selected local Codex session"
+      ],
+      "contract": "Reserve each independent job once and run the batch concurrently. Use the latest advertised Sol and Standard unless a matching owner instruction selects acceleration."
+    },
+    {
+      "name": "sessions codex-continue",
+      "effect": "local_codex_and_private_journal",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root",
+        "selected local Codex session"
+      ],
+      "contract": "Start a new assignment on the existing terminal thread in the same workspace and run journal after the prior assignment has terminated."
+    },
+    {
+      "name": "sessions codex-stop",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Request interruption of the exact open turn by its owning attached worker. Return of this command acknowledges the request."
+    },
+    {
+      "name": "sessions owner-hosts-next",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Claim one exact pending client tool call from this run for the connected Owner Hosts client."
+    },
+    {
+      "name": "sessions owner-hosts-bind",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Bind exact Owner Hosts arguments chosen by the active authorized client to the original task, project and operation. The client performs the actual MCP call."
+    },
+    {
+      "name": "sessions owner-hosts-return",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Complete one previously claimed private call with the actual connected MCP result."
     },
     {
       "name": "sessions plan",
@@ -1104,7 +1181,7 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Existing parent/configure and current-Chief observation events can save quiet supervision_policy v2 without changing historical packets or model settings. With no parent policy, the parent inherits a run-wide fixed interval; an explicit parent v2 policy without interval_seconds returns that scope to AUTO. Acknowledge an explicit owner policy change; automatic adaptation and routine due checks do not require chat updates. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O or message delivery is performed by this CLI."
+      "contract": "Commit one typed event with expected revision. supervision_set replaces the selected run or manager cadence prospectively. Version-3 response watches retain original operation identities and require reasoning, tools and working-file evidence. Never reload working pages. A UI limit leaves backend state unconfirmed. Two unresolved Stops about one minute apart lead to a checkpoint Chat with original writers held."
     },
     {
       "name": "sessions project-work",
@@ -1149,7 +1226,7 @@
         "REFUSED"
       ],
       "write_surfaces": [],
-      "contract": "Read-only wait of at most 45 seconds after --after-revision. Automatic quiet timing is 480 seconds for every tier, or 960 only when all in-scope nonterminal tasks are recorded running, each is covered by a native child, all unreleased scoped children are confirmed running, and no relevant native operation is unresolved. Saved fixed policy or explicit --interval-seconds from 1 through 86400 takes priority; --ultrafast is retained metadata and changes no cadence. Carry the exact original UTC deadline in --until across slices. cycle_interval_seconds may remain unknown and differs from configured_next_cycle_interval_seconds; do not invent a fresh notice. Unchanged slice_elapsed returns compact metadata with terminal:false, continuation_required:true and actions_omitted:true; actions:[] is neither completion nor an empty queue. Continue the same deadline without a provider scan or status prose. Real results, changed revision, ready work, due checks and earlier actual boundaries return the full view. --parent scopes the manager view; --awaiting names one action and target. Routine checks remain internal; the active caller assesses completion, material blockers or owner decisions before messaging. Delivery remains UNKNOWN; no background scheduler."
+      "contract": "Read the run in bounded waits of at most 45 seconds. Default quiet cadence is 600 seconds for every service tier. A saved owner interval or explicit --interval-seconds takes priority. Carry --until across slices and retain the original deadline. Earlier results and actual recovery deadlines may wake the caller. Opens no background scheduler."
     },
     {
       "name": "sessions inbox",
@@ -1374,12 +1451,12 @@
       "input": "explicit bounded regular HTML; parse only, never execute"
     }
   ],
-  "distribution_version": "0.8.0rc2079",
+  "distribution_version": "0.8.0rc2080",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2079",
+  "release": "0.8.0rc2080",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

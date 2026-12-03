@@ -58,11 +58,11 @@ results; do not require all audit findings to be fixed before independent work.
 In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
 accepts returned results and communicates. Delegate substantive research,
 implementation, authoring, integration execution and execution checks to
-supported subagents. A leaf executor or reviewer performs its assigned work
-without a mandatory additional layer and may combine execution roles when the
-criteria permit. If native children are unavailable, expose the capability gap
-and select an available authorized worker instead of a silent main-chat
-substantive fallback. Require independent acceptance where the criterion or
+supported native workers or local Linux Codex CLI sessions. Only those workers
+develop the product. Chief and browser parents distribute assignments, monitor
+progress and accept returned results. A leaf executor or reviewer can do its
+assigned work directly. If neither executor is available, retain the affected
+assignment and continue other eligible coordination. Require independent acceptance where the criterion or
 project process calls for it. Do not appoint a permanent separate documenter
 solely for Atlas.
 
@@ -90,7 +90,7 @@ If the source was already committed by the established project method, `finish`
 publishes it once. Do not run an extra finish after a completed checkpoint.
 
 At session start briefly announce quiet mode and subagent execution: automatic
-internal checks at least 8 minutes apart for every tier, or the owner's exact
+internal checks every 10 minutes by default for every tier, or the owner's exact
 fixed interval. An explicit interval takes priority. Use the selected interval
 for mandatory internal checks, preserving one absolute target through bounded
 wait slices. Keep due checks and automatic adaptation out of chat; report
