@@ -61,11 +61,28 @@ view; internal IDs and dots alone do not explain the result. A nearby event does
 not prove causation. Source text, later interpretation and forecast must remain
 distinguishable. Review the research section of the full method for its contract.
 
-## Optional portable offline viewer
+## Built-in instrument and portable compatibility
+
+In AgentOS use the built-in module. It is included in the ordinary distribution
+and engineering context, independently of this skill's installation:
+
+```bash
+agentos microscope status
+agentos microscope validate profile.json
+agentos microscope render profile.json --output microscope.html
+agentos microscope extract microscope.html --output recovered.json
+```
+
+Reuse the current context's goal, source, acceptance and saved development
+selection. Keep the useful structure/execution/cost chain in the existing project
+records, with evidence and explicit unknowns. The descriptor itself is not a
+profile or proof of execution. The module checks its required packaged identity
+before loading the engine and never starts a collector through these commands.
 
 Use an existing faithful project viewer when suitable. For a new portable map,
 read [profile-contract.md](references/profile-contract.md) and adapt the explicitly
-synthetic [example.json](references/example.json). Use Python 3.11+:
+synthetic [example.json](references/example.json). Without AgentOS, the compatible
+standalone delivery uses Python 3.11+ and the standard library:
 
 ```bash
 python3 scripts/microscope.py validate profile.json

@@ -9,7 +9,7 @@ from agent_os.module_registry import verify
 def test_pinned_module_registry_and_release():
     result=verify()
     assert result['status']=='PASS' and result['release']==__version__
-    assert set(result['modules'])=={'agentos','atlas','function-extractor'}
+    assert set(result['modules'])=={'agentos','atlas','function-extractor','qa','microscope'}
 
 def test_fe_version_works_without_platform_checkout(monkeypatch, tmp_path):
     monkeypatch.setenv('HOME', str(tmp_path))

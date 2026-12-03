@@ -121,10 +121,15 @@ any explicit newer owner choice. At major milestones review changed evidence;
 do not repeat a full audit for every small step. Read-only diagnosis needs no
 intake; completion does not establish READY, repaired findings or authority.
 
-Use **Crystal Microscope** when the next result requires an execution map,
-mechanism explanation or performance diagnosis. Load `agentos workflow guidance
---method crystal-microscope` with the saved development level/scope, then follow
-the packaged `crystal-microscope` skill and `resources/docs/CRYSTAL_MICROSCOPE.md`.
+**Crystal Microscope is a built-in AgentOS module.** Ordinary engineering context
+already carries its identity and native commands alongside the retained goal,
+source, acceptance and development choice. Keep a useful map of the selected
+structure, execution and cost chain in the existing project records; deepen it
+when the next result requires a mechanism explanation or resource diagnosis.
+Use `agentos microscope status|validate|render|extract` with explicit local inputs
+and new output paths; no separate skill installation is required. Load the full
+`agentos workflow guidance --method crystal-microscope` with the saved level/scope
+when detailed guidance is needed, and follow `resources/docs/CRYSTAL_MICROSCOPE.md`.
 Without the CLI, read the shared laws and that marked PROCESS section directly.
 Reuse the current map and deepen the selected chain through functions, dependency
 methods and relevant measurements; distinguish source relationships from observed

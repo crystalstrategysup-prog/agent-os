@@ -5,6 +5,12 @@
   `.agentos/lite` without writing `~/.agentos-user/state/turns.lock` for local work.
   Explicit later sync writes a separate additive projection, never legacy READY.
 - `agentos atlas` operates on the selected packaged Atlas and project registry.
+- `agentos microscope` is the built-in Crystal Microscope module. It checks its
+  package identity, structurally validates explicit profiles, renders an offline map and extracts the exact
+  original profile bytes. Ordinary engineering guidance carries its module and
+  command descriptor without requiring a separately installed skill. Read
+  [CRYSTAL_MICROSCOPE](CRYSTAL_MICROSCOPE.md) for the native interface, evidence
+  boundaries and compatible standalone delivery.
 - `agentos qa` uses the pinned Crystal QA stand with explicit project adapters,
   light/full platform profiles and evidence-derived approach review. Read
   [QA_STAND](QA_STAND.md) for workers, scope, recovery and capability limits.

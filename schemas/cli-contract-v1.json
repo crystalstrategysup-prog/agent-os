@@ -378,7 +378,8 @@
         "crystal-microscope",
         "chatgpt-orchestration"
       ],
-      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
+      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session.",
+      "builtin_microscope_contract": "Every engineering result includes a compact pinned built-in module descriptor with the saved development choice, exact engine identity and native commands. Selected method content and source hashes retain their existing meaning; absent profiles and observations are not invented. No collector, state write or extra project journal is created."
     },
     {
       "effect": "read_only",
@@ -1291,14 +1292,94 @@
         "explicit archive or receiver root"
       ],
       "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope status",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "required_options": [],
+      "input": "none",
+      "status_values": [
+        "PASS",
+        "BLOCKED"
+      ]
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope validate",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "required_options": [],
+      "input": "explicit bounded regular JSON profile"
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope render",
+      "effect": "create_new_file",
+      "write_surfaces": [
+        "explicit --output path; exclusive creation, existing files preserved"
+      ],
+      "required_options": [
+        "--output"
+      ],
+      "input": "explicit bounded regular JSON profile"
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope extract",
+      "effect": "create_new_file",
+      "write_surfaces": [
+        "explicit --output path; exclusive creation, existing files preserved"
+      ],
+      "required_options": [
+        "--output"
+      ],
+      "input": "explicit bounded regular HTML; parse only, never execute"
     }
   ],
-  "distribution_version": "0.8.0rc2077",
+  "distribution_version": "0.8.0rc2079",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2077",
+  "release": "0.8.0rc2079",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

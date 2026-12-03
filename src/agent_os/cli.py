@@ -38,6 +38,9 @@ def parser() -> argparse.ArgumentParser:
     qa = commands.add_parser("qa", add_help=False,
         help="Build, debug and verify a scoped platform matrix; qa --help")
     qa.add_argument("qa_args", nargs=argparse.REMAINDER)
+    microscope = commands.add_parser("microscope", add_help=False,
+        help="Inspect and view explicit profiles with the built-in Crystal Microscope")
+    microscope.add_argument("microscope_args", nargs=argparse.REMAINDER)
     commands.add_parser("init", help="Create a private local AgentOS home")
     commands.add_parser("doctor", help="Run secret-free local checks")
     commands.add_parser(
@@ -104,13 +107,34 @@ def main(argv: list[str] | None = None) -> int:
     from .atlas_module import dispatch as atlas_dispatch
 
     selected_argv = list(sys.argv[1:] if argv is None else argv)
-    extension_args = selected_argv[2:] if len(selected_argv) > 2 and selected_argv[0] in ('--home','--user-home') else selected_argv
+    prefix_end = 0
+    while prefix_end < len(selected_argv):
+        option = selected_argv[prefix_end]
+        if option in ('--home', '--user-home'):
+            prefix_end = min(prefix_end + 2, len(selected_argv))
+        elif option.startswith(('--home=', '--user-home=')):
+            prefix_end += 1
+        else:
+            break
+    if prefix_end:
+        from argparse import ArgumentParser
+
+        # Validate the actual leading globals before dispatch. Keep the original
+        # argv for Atlas/foundation and accept both argparse spellings without
+        # allowing a missing home value to be silently discarded.
+        prefix = ArgumentParser(prog="agentos", add_help=False, allow_abbrev=False)
+        prefix.add_argument("--home", "--user-home", dest="home")
+        prefix.parse_args(selected_argv[:prefix_end])
+    extension_args = selected_argv[prefix_end:]
     if len(extension_args) > 1 and extension_args[0] == 'sessions':
         from .session_orchestration.cli import main as sessions_main
         return sessions_main(extension_args[1:])
     if extension_args and extension_args[0] == 'qa':
         from .qa_module import main as qa_main
         return qa_main(extension_args[1:])
+    if extension_args and extension_args[0] == 'microscope':
+        from .microscope_module import main as microscope_main
+        return microscope_main(extension_args[1:])
     if extension_args and extension_args[0] == 'fe':
         from .fe_module import main as fe_main
         return fe_main(extension_args[1:])

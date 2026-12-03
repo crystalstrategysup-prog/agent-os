@@ -284,6 +284,27 @@ def build(home: Path, request: dict) -> dict:
     if diagnostic is not None:
         body["diagnostic"] = diagnostic
         body["effective_level"] = 0
+    if foundation_guidance is not None:
+        # JSON pointers bind the instrument to the existing goal and source.
+        # Do not copy a second task, generate a profile, or invent observations.
+        body["microscope_binding"] = {
+            "schema": "agentos.microscope-binding/v1",
+            "instrument": "/foundation_guidance/microscope",
+            "question": "/goal/original",
+            "scope": "/goal/scope",
+            "acceptance": "/goal/acceptance",
+            "source_ref": "/goal/source_ref",
+            "development": "/development",
+            "task_source": "/development_source" if task_source is not None else None,
+            "diagnostic": "/diagnostic" if diagnostic is not None else None,
+            "profile": None,
+            "profile_unknown_reason": "No profile is supplied by context materialization.",
+            "execution_evidence": None,
+            "execution_unknown_reason": "Context binding is not observed execution evidence.",
+            "collection_started": False,
+            "claims_verified": False,
+            "authority_granted": False,
+        }
     if len(json.dumps(body, ensure_ascii=False).encode()) > LIMIT:
         raise GateError("context_size_limit")
     return {**body, "capsule_sha256": digest(body)}

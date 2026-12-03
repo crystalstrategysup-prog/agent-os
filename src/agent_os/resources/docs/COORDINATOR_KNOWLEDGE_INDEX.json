@@ -70,7 +70,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "35fc00d85f28f2850a3d7ce2c3633ae090265296a5d1a84425ae8b47005a6fe5",
+      "sha256": "aa680b41dc30c283efb67f555586517f91048e487bbdd63a6d09cba94d8bcc30",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -132,6 +132,18 @@
       "path": "SESSION_ROLE_FAQ.md",
       "sha256": "886afefca2eca88e0adc18f081845b9a8c027a82bc20db8ff41f0e24fad69b15",
       "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "crystal_microscope",
+      "path": "CRYSTAL_MICROSCOPE.md",
+      "sha256": "c3bf0e64703bccae9e04a250857ca3208430f4e93a25707949c74bc13c08997a",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "integrated_modules",
+      "path": "INTEGRATED_MODULES.md",
+      "sha256": "4c37f1fb1768467701fe6215cf3effff792a0e90456f758b04b824fd26e9d6c6",
+      "status": "SOURCE_CONTRACT"
     }
   ],
   "frozen_work_laws_increment": "0.8.0rc2068: owner-approved frozen laws and initial orientation; current document pins, separate installation and behavioral evidence.",
@@ -149,5 +161,15 @@
   "session_role_feedback_increment": "0.8.0rc2077: selected-role FAQ and actionable feedback in the same journal, with evidence and scoped engineering level at follow-up.",
   "solution_integrity_increment": "0.8.0rc2064: shared laws for development, diagnosis and standalone research; current affected document pins only, with historical provenance and separate behavior evidence preserved.",
   "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
-  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained."
+  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained.",
+  "microscope_core_increment": {
+    "release": "0.8.0rc2079",
+    "module": "microscope",
+    "module_version": "1.0.0",
+    "entrypoint": "agentos microscope",
+    "default_engineering_context": true,
+    "structural_validation_only": true,
+    "automatic_collection": false,
+    "live_adoption_proven": false
+  }
 }
