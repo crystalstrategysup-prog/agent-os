@@ -459,10 +459,26 @@ class RunStore:
                             'cycle_interval_seconds': interval if requested_due is None else interval_seconds,
                             'configured_next_cycle_interval_seconds': interval,
                             'deadline_carried': requested_due is not None, 'background_scheduler': False,
-                            'current_chat_update_required': outcome == 'due', 'notification_delivery': UNKNOWN,
+                            'current_chat_update_required': False, 'notification_delivery': UNKNOWN,
+                            'notification_reasons_allowed': policy['monitoring']['notification_reasons_allowed'],
                             'continuation': ('resume_same_deadline_without_new_scan_or_update' if outcome == 'slice_elapsed'
-                                             else 'inspect_actual_progress_then_update_current_chat' if outcome == 'due'
-                                             else 'handle_observed_event_or_ready_work')}
+                                             else 'inspect_actual_progress_internally' if outcome == 'due'
+                                             else 'assess_event_materiality_or_handle_ready_work')}
+            if outcome == 'slice_elapsed':
+                # Transport expiry is not a new work snapshot. Repeating the
+                # full policy, roadmap and worker view would grow chat context
+                # while no journal event, due check or ready action has arrived.
+                return {
+                    **{key: view[key] for key in ('schema', 'run_id', 'revision', 'checked_at', 'current_live_child_count', 'parent_id') if key in view},
+                    'phase': state['rotation']['phase'], 'terminal': False, 'continuation_required': True,
+                    'actions': [], 'actions_omitted': True, 'wait': view['wait'],
+                    'supervision': {
+                        'version': 2, 'mode': 'quiet', 'timing': policy['timing'],
+                        'interval_seconds': interval, 'interval_applies_to': 'next_new_cycle',
+                        'startup_notice': {'action': 'retain_original_cycle_notice',
+                                           'fresh_notice_required': False, 'text': None, 'delivery': UNKNOWN},
+                    },
+                }
             return view
 
     def create(self, command):
@@ -476,7 +492,7 @@ class RunStore:
             data['protocol_version'] = 4
             defaults.append('protocol_version')
         if 'supervision_policy' not in data:
-            data['supervision_policy'] = {'version': 1, 'service_tier': UNKNOWN}
+            data['supervision_policy'] = {'version': 2, 'mode': 'quiet'}
             defaults.append('supervision_policy')
         if data['protocol_version'] == 4:
             data['result_cursor_version'] = 1
@@ -585,7 +601,7 @@ class RunStore:
             # attempts still render their exact historical packet during reducer replay.
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
                                     and any(isinstance(row, dict) and 'task' in row for row in data['lanes'])):
-                data = {'active_wait_version': 2, 'role_faq_version': 1, **data}
+                data = {'active_wait_version': 3, 'role_faq_version': 1, **data}
             if kind == 'chief_helper_intent' and data.get('action') == 'spawn_agent':
                 data = {'role_faq_version': 1, **data}
             if kind == 'response_watch':

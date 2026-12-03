@@ -25,18 +25,30 @@ than silently generating the substantive result in the main chat. The policy
 is an operating instruction, not provider enforcement.
 
 An optional `supervision_policy` in the existing init, `parent` or `configure`
-input has `version:1`, optional `service_tier` (`UNKNOWN`, `standard` or
-`ultrafast`, default `UNKNOWN`) and optional `interval_seconds`. Current-Chief `chief_observe` (protocol 4) or
+input has `version:2`, `mode:"quiet"` and optional `interval_seconds`.
+Omitting the interval selects automatic internal checks; an explicit integer
+from 1 through 86400 seconds selects a fixed owner interval and takes priority.
+Thus 180 and 1800 seconds are valid explicit choices. Current-Chief `chief_observe` (protocol 4) or
 `chief_capabilities` (protocol 3) can update that Chief's policy through their
-existing bound event. No separate event or journal is created. The effective
-default is 180 seconds for explicitly established Ultrafast and 480 seconds
-otherwise. Use the supervisor's explicit policy or observed current speed;
-requested settings, Ultra reasoning and a child's tier do not establish that
-speed. An integer interval from 180 through 86400 seconds may increase, but
-cannot shorten, the effective default. For example, `interval_seconds:1800`
-selects 30 minutes. New intake and Chief bootstrap packets freeze their policy
-and initial startup notice; existing historical packet bytes remain unchanged.
-Live `status`, `next` and `wait` expose the current supervision policy. A retained
+existing bound event. No separate event or journal is created.
+
+Automatic selection is 480 seconds for every model and service tier. It becomes
+960 only with a nonempty set of in-scope nonterminal tasks, all recorded running,
+all in-scope unreleased native children confirmed running, and a child covering
+each task. An unresolved current-Chief native-helper operation also retains 480.
+This journal-based choice establishes neither an ETA nor provider idle behavior.
+Earlier real events and hard deadlines still wake the supervisor. An explicit
+saved interval, including one retained from policy version 1, takes priority.
+With no parent policy, the parent inherits the run's fixed interval. An explicit
+parent version-2 policy without `interval_seconds` instead selects AUTO for that
+scope; historical version-1 inheritance remains unchanged. Service-tier metadata
+and the retained `--ultrafast` option change neither cadence nor provider settings.
+
+New intakes default to policy version 2 and quiet mode; new tasks use
+`active_wait_version:3`. Intake and Chief bootstrap packets freeze their policy
+and initial notice. Historical policy-version-1 and earlier wait packets retain
+their exact bytes; live `status`, `next` and `wait` expose the current quiet
+policy separately. A retained
 `--until` preserves its existing cycle; when that cycle's interval was not
 supplied, it may remain UNKNOWN with no new startup notice. Do not substitute
 the configured next-cycle interval or infer an interval from remaining time.
@@ -50,26 +62,24 @@ binary back does not migrate that journal, and the managed installer does not
 validate this separate session store. Preserve the original records and
 runtime paths rather than removing policy fields or replaying effects.
 
-At session start the Chief/main agent announces that subagents do the work,
-that updates arrive in this chat every actual effective N minutes, and that the
-interval can be increased. Announce a changed interval when the effective
-policy changes. Use the user's chat language and exact minutes and seconds when
-needed. Ordinary due cycles report factual progress without repeating the
-unchanged opening notice. The startup notice
-is required behavior, not a new admission gate or proof of delivery. Delivery
-is UNKNOWN until actually observed through the available current-chat surface;
-no background scheduler is started. Disclose a limit on delivery after the
-active turn ends. Routine progress, urgent owner questions and completion have
-separate timing; see [the coordination contract](WORK_COORDINATION.md#supervise-periodically-and-announce-current-chat-updates).
+At session start the Chief/main agent gives one brief quiet-mode notice in the
+user's chat language: subagents do the work, internal checks are automatic at
+least 8 minutes apart or use the owner's exact fixed interval, and chat is for
+completion, material blockers or an owner decision. Acknowledge an owner policy
+change; automatic 480/960 adaptation is silent. A due internal check does not
+require routine chat prose (`current_chat_update_required:false`). The notice
+is required behavior, not an admission gate or proof of delivery. Delivery
+remains UNKNOWN until observed through the actual chat surface. Disclose real
+continuation/delivery limits; no scheduler is started. See
+[the coordination contract](WORK_COORDINATION.md#quiet-mode-and-internal-supervision).
 
 `sessions wait --root ROOT --run RUN --after-revision N [--until UTC_TIME] [--interval-seconds N]`
 is a read-only way for an active coordinator to await the next check. Scope a
 parent check with `--parent P`. Its `parent_blockers` map identifies the actionable roadmap items owned by that parent and preserves each reason and next action. Read those alongside the ongoing assignment. The first call without `--until` sets the
-absolute UTC target to the current clock plus the effective interval. The
-defaults are 180 seconds for explicitly established Ultrafast (`--ultrafast`,
-the supervisor's explicit policy or recorded current speed) and 480 seconds
-otherwise. `--interval-seconds` supplies a longer invocation override within
-the same bounds; a saved run/parent override also permits values such as 1800.
+absolute UTC target to the current clock plus the effective interval.
+`--interval-seconds` supplies a fixed invocation override within the same
+1–86400-second bounds, including a value below the automatic 480-second floor.
+It represents an explicit owner choice, not an automatic optimization.
 The flag changes no model or provider speed. Read `wait.next_check_at` and
 `wait.cycle_interval_seconds` for the current cycle. With only an inherited
 deadline, that cycle interval is `null`/unknown; `wait.interval_seconds` and
@@ -82,13 +92,18 @@ boundaries and fresh events still wake the supervisor. A supervisor already wait
 action can repeat `--awaiting ACTION:ID` for its actual outstanding requests,
 for example `--awaiting send_chief_first_message:cursor-chief-g2`. Check
 `wait.ready_actions` for scoped action keys. Other eligible work still wakes
-the supervisor. The response contains the current next actions
+the supervisor. A full response contains the current next actions
 and `wait.outcome`, `wait.next_check_at`, `wait.checked_at`. Outcomes include
 `completed`, `unread_results`, `journal_changed`, `due`, `ready_work`,
 `time_boundary` and `slice_elapsed`. One wait slice is at most 45 seconds inside the 60-second outer bound.
-Prefer supported passive native wait or push delivery. After an unchanged
-`slice_elapsed`, continue the same wait with the original UTC target without
-new provider snapshots, progress prose or a deadline reset. The short transport
+An unchanged `slice_elapsed` returns only compact continuation data; full state,
+policy and startup-notice prose are omitted. Its `terminal:false`,
+`continuation_required:true` and `actions_omitted:true` distinguish `actions:[]`
+from completion or an empty work queue; the original deadline remains in `wait`.
+Real events, due checks and ready work return the full view. Use `status`, `next` or a full wait
+response when that information is actually needed. Prefer supported passive
+native wait or push delivery. Continue an unchanged slice with the original UTC
+target without new provider snapshots, progress prose or a deadline reset. The short transport
 slice is separate from the supervision cadence; local polling within one CLI
 call does not establish main-model wake frequency. Longer intervals alone do
 not prove fewer resumptions or provider idle behavior.
@@ -219,7 +234,7 @@ A new response watch retains its timing policy in its journal event. For ordinar
 
 For a real directed stop, checkpoint or restart, the Chief, its authorized direct helper or a manager controlling its own native child may issue `supervisor_order`. Supply the existing task `identity`, `issuer`, `action`, original `operations` and `evidence`. A helper also supplies its `helper_role` and `delegation_evidence`. A manager names its existing `child_id`. The order ID is the journal event ID. The normal assignment and result workflow continues independently.
 
-Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
+Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. This is the operation's management readback; quiet mode separately governs owner-chat messages. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
 
 ### Actionable feedback
 

@@ -47,12 +47,12 @@ assigned work without a compulsory further layer. If native delegation is
 unavailable, expose that capability gap and select a supported authorized
 worker; the main agent does not silently take over substantive generation.
 
-At session start announce the actual effective update interval and delivery
-to this chat using [the startup notice](WORK_COORDINATION.md#supervise-periodically-and-announce-current-chat-updates).
-The defaults are 3 minutes for the supervisor's explicitly established Ultrafast
-tier and 8 minutes for all other modes. The owner may increase the interval,
-for example to 30 minutes. State actual delivery limits in that announcement;
-do not imply that the source policy starts background messages.
+Use [quiet mode](WORK_COORDINATION.md#quiet-mode-and-internal-supervision).
+At session start briefly state automatic internal checks at least 8 minutes
+apart, or the owner's exact fixed interval. Automatic selection is independent
+of service tier; an explicit owner interval takes priority. Keep routine checks
+internal and chat for completion, material blockers or owner decisions. State
+actual delivery limits without promising a background message service.
 
 ## Activate the chief and its native assistants
 
@@ -145,9 +145,10 @@ The outer Starter monitors the Chief, the Chief monitors its managers, and
 each manager or helper monitors its own workers or lower sessions. Inspect
 real progress, check the work against its criteria and assign the next
 permitted action through the direct owner. After a journal read, hold its revision and set the next absolute
-UTC check from the effective supervision policy: 180 seconds for an explicitly
-established Ultrafast service tier, otherwise 480 seconds, or the selected
-longer interval. Reasoning effort is a separate setting. An ordinary default
+UTC check from the effective quiet policy: automatic 480 seconds, or 960 when
+the recorded-work condition in the contract is met; an explicit owner interval
+takes priority, including a shorter fixed choice. Model and tier do not select
+the cadence. An automatic 480-second
 check set at 12:00 is due at 12:08. If coordination lasts until 12:09, check
 the inbox immediately. If it ends before 12:08, use a
 bounded `sessions wait --root ROOT --run RUN --until TIME --after-revision N`
@@ -160,11 +161,10 @@ Prefer supported passive native wait or push. An unchanged `slice_elapsed`
 continues the same deadline without new provider snapshots or progress prose;
 the short tool slice is not a new periodic review or proof of provider idling.
 
-Send a concise progress update to this chat at the announced cadence while
-the session can actually deliver it; a journal check alone is not a sent update.
-Announce a changed effective interval. An urgent question or completion is
-reported promptly without waiting for that cadence. Keep unobserved delivery
-UNKNOWN and preserve the next action if the active response cannot continue.
+Do not turn a due check or automatic cadence change into routine chat prose.
+Briefly acknowledge an owner policy change. Report completion, material blockers
+or an owner decision promptly. Keep unobserved delivery UNKNOWN and preserve
+the next action if the active response cannot continue.
 
 Assign available helpers independent actions in parallel and use their returned
 evidence. A helper with observed parent-chat access may contact its assigned

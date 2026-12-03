@@ -154,8 +154,8 @@ for `max`, or claim that configuring the UI changes an already running turn.
 The delegation duty applies to every Chat/Work main agent: coordinate and accept
 results while supported subagents perform substantive work. A native leaf
 executes its assignment without another mandatory layer. The separate
-[supervision cadence](WORK_COORDINATION.md#supervise-periodically-and-announce-current-chat-updates)
-is 3 minutes for an explicitly established Ultrafast supervisor tier and
-8 minutes otherwise, with longer configured intervals allowed. It neither
-changes these model/effort preferences nor selects a speed. A requested or
-child tier does not establish the supervisor's effective setting.
+[quiet-mode supervision](WORK_COORDINATION.md#quiet-mode-and-internal-supervision)
+uses automatic internal checks at least 8 minutes apart for every model and
+service tier, with an explicit owner interval taking priority. Routine checks
+do not produce chat updates. This changes no model/effort preference or speed;
+neither supervisor nor child tier selects the cadence.

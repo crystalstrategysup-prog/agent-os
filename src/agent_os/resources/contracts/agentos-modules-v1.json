@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "c4e88c78615eaab5a2d2ffa63d868fd0011579e4ed8a793f85e95b8a9ae5e664"
+          "sha256": "ae98106d0a25c1a1c8a9d3666becdc287e5dbb4476a9e9db9e584fa2d565bf74"
         }
       ]
     },
@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "26c59b1110a296378d876e39545b9e56b0be7d0c7cec8172eff4240e68cd827c"
+          "sha256": "2dbea08d5b5fa13ab33e7e6bb47f2e4eef88830c77a429b4eeca85cebfd91ce1"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",

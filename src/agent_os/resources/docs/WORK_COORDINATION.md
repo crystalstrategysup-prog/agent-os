@@ -63,26 +63,28 @@ authorized worker route or retain an owned blocker. Do not silently replace
 delegation with substantive generation by the main agent. These source rules
 create neither a provider capability nor new authority.
 
-### Supervise periodically and announce current-chat updates
+### Quiet mode and internal supervision
 
-While supervising work, check the actual workers and relevant receipts at a
-mandatory regular cadence. The default is **3 minutes (180 seconds)** for an
-explicitly established Ultrafast service tier of that supervisor and **8 minutes
-(480 seconds)** for every other mode, including unknown speed. Ultra reasoning
-effort, a requested model or a child's speed does not establish the supervisor's
-service tier. Use the effective recorded policy and observed controls; do not
-change a model, effort or speed to select an interval.
+Quiet mode is the default for every Chief and Chat/Work main agent. Perform
+mandatory internal checks of workers and relevant receipts; do not send periodic
+status prose to the owner. Automatic checks are **at least 8 minutes (480
+seconds)** apart for every model and service tier. The system selects 480 seconds
+by default, or 960 seconds when every in-scope nonterminal task is recorded
+running with confirmed running native work and no unresolved native operation.
+This uses journal evidence, not a claimed ETA or provider-idle measurement.
+Earlier results, signals and hard deadlines still receive prompt attention.
 
-The interval may be increased, for example to **30 minutes (1800 seconds)**.
-At session start the Chief/main agent announces the actual effective interval
-and that updates arrive in **this chat**, before the launcher must infer the
-notification pattern. Use the user's chat language. For example: «Работу выполняют субагенты. Я координирую
-задачи и буду присылать сюда обновления каждые N минут. Интервал можно увеличить».
-Replace N with the actual interval; use minutes and seconds when needed rather
-than rounding. Announce an effective interval change in the same chat.
-Ordinary due cycles send factual progress, not the unchanged opening notice.
-Urgent decisions, blockers requiring the owner and completion are reported
-when they occur, independently of the routine cadence.
+An explicit owner interval takes priority over automatic selection: 3 minutes
+or 30 minutes are both valid fixed choices within the runtime's bounds. Do not
+change a model, effort or speed to choose the cadence. At session start give one
+brief notice in the user's chat language, for example: «Тихий режим: работу
+выполняют субагенты; внутренние проверки — автоматически, не чаще раза в 8 минут.
+Сообщу о завершении, существенном блокере или решении, которое нужно от вас».
+For a fixed interval, state its actual minutes and seconds instead of the
+automatic rule. Briefly acknowledge an owner policy change; automatic 480/960
+adaptation is silent. Never promise chat updates at the internal check cadence.
+Send completion, material blockers and requests for an owner decision promptly.
+Worker returns, required receipts and durable internal progress remain required.
 
 Use the existing run policy and [session wait contract](CHATGPT_SESSIONS_CONTRACT.md#chief-activation).
 Keep one absolute next-check time through bounded wait slices and inspect an
@@ -94,12 +96,11 @@ unknown, do not infer it from time remaining or announce the configured
 next-cycle default as its cadence.
 Local polling inside one CLI call is not main-chat polling; longer intervals
 alone do not demonstrate fewer model resumptions or provider idle behavior.
-A read-only wait is not notification delivery.
-Deliver progress through the actual current-chat capability and retain actual
-delivery evidence separately. If the session cannot deliver after its active
-turn ends, state that limit in the opening notice and retain an owned resume
-step; do not promise unattended messages. Loading this policy starts no timer
-or background scheduler, and source text does not establish live adoption.
+A read-only wait is not notification delivery. Deliver required owner messages
+through the actual current-chat capability and retain delivery evidence
+separately. Disclose a real limit on continuation or after-turn delivery and
+retain an owned resume step. Loading this policy starts no timer or background
+scheduler, and source text does not establish live adoption.
 
 ## Terms and ownership
 

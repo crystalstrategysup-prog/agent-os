@@ -84,7 +84,8 @@ def reference(packet, locator, attempt_id, full_bytes):
             'toward that same check. On wake inspect '
             'the actual external receipt or worker and the current journal. Apply this to every manager. '
         )
-        result['required_action'] = result['required_action'].replace(legacy_wait, supervision.INSTRUCTION + ' ')
+        instruction = supervision.packet_instruction(packet['supervision']['version'])
+        result['required_action'] = result['required_action'].replace(legacy_wait, instruction + ' ')
     return result
 
 

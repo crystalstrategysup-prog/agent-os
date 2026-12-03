@@ -29,15 +29,14 @@ layer. If native children are unavailable, state the gap and select an available
 authorized worker; do not silently perform substantive work in the main chat.
 This does not add project intake to an ordinary read-only task.
 
-At session start announce that subagents do the work and that updates arrive in
-this chat every actual effective N minutes, with an option to increase it.
-Use 3 minutes for the supervisor's explicitly established Ultrafast tier and
-8 minutes otherwise, or a selected longer interval such as 30 minutes. Announce
-changes, report urgent owner questions and completion promptly, and disclose
-actual delivery limits. Use AgentOS `docs/WORK_COORDINATION.md` for the policy
-and `docs/CHATGPT_SESSIONS_CONTRACT.md` for saved settings and bounded waits.
-Do not change a model/speed, infer a parent's tier from a child, or create a
-background scheduler to apply these source instructions.
+At session start briefly announce quiet mode and subagent execution: internal
+checks are automatic at least 8 minutes apart for every tier, or use the owner's
+exact fixed interval. An explicit owner choice takes priority, including a
+shorter interval. Keep routine checks and automatic adaptation silent; report
+completion, material blockers or an owner decision. Acknowledge owner policy
+changes and disclose actual delivery limits. Use AgentOS `docs/WORK_COORDINATION.md`
+and `docs/CHATGPT_SESSIONS_CONTRACT.md` for policy fields and bounded waits.
+This changes no model/speed and creates no background scheduler.
 
 
 Continue a project from its objective and actual state. Leave the next agent a

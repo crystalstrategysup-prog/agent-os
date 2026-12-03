@@ -21,17 +21,16 @@ capability is absent, expose the gap and select an available authorized worker;
 do not silently generate the substantive result in the main chat. Read-only
 tasks retain their existing path without project intake or a new journal.
 
-At session start announce in the user's chat language, for example:
-«Работу выполняют субагенты. Я координирую задачи и
-буду присылать сюда обновления каждые N минут. Интервал можно увеличить».
-Use the actual effective interval: 3 minutes for explicitly established
-Ultrafast of this supervisor, 8 minutes for all other modes, or a selected
-longer interval such as 30 minutes. State remaining seconds when applicable,
-announce interval changes, send factual progress at routine due cycles without
-repeating the unchanged introduction, and report urgent owner questions and completion
-promptly. Disclose actual current-chat delivery limits, including inability to
-send after the active turn ends. A journal wait is not a delivered update;
-this policy creates no background scheduler or model/speed change.
+At session start give one brief notice in the user's chat language, for example:
+«Тихий режим: работу выполняют субагенты; внутренние проверки — автоматически,
+не чаще раза в 8 минут. Сообщу о завершении, существенном блокере или решении,
+которое нужно от вас». This automatic floor applies to every model and tier.
+An explicit owner interval takes priority, including a shorter choice; state
+its exact minutes and seconds instead of the automatic rule. Acknowledge an
+owner policy change; routine checks and automatic adaptation stay silent.
+Report completion, material blockers or an owner decision promptly. Disclose
+actual continuation/delivery limits. A wait is not message delivery; this
+policy creates no background scheduler or model/speed change.
 
 Before creating substantial workspace data, load **Workspace hygiene** with
 `agentos workflow guidance --method workspace-hygiene`, or its marked section in
@@ -79,12 +78,11 @@ first packet. The successor creates its own direct team on its own conversation.
 Each supervisor, from the outer Starter to a helper managing its own native
 children or lower sessions, stays active through ordinary waits. Check actual
 progress, correctness and next actions through the direct owner. Set an absolute
-UTC check at the effective interval: 180 seconds for explicitly established
-Ultrafast, otherwise 480 seconds, or the selected longer value. Ultra reasoning
-alone and a child's speed do not establish the supervisor's tier. Check early
+UTC check at the effective quiet interval: automatic 480/960 seconds from
+recorded work, or the owner's fixed interval. Model and tier do not select it. Check early
 arrivals and nearer deadlines promptly, continue independent coordination,
 then read the clock again. Use short `sessions wait` slices
-with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Report progress in about three minutes, keeping uncertain effects protected while separate work proceeds. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
+with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Record the management readback in about three minutes, keeping uncertain effects protected while separate work proceeds; quiet mode still governs owner-chat messages. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
 
 When the selected run supports the result cursor, read `sessions inbox` at
 entry, after each substantive step, before assigning work and while waiting.

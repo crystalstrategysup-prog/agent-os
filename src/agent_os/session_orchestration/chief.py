@@ -96,11 +96,11 @@ def bootstrap(state, row, data, event):
         ),
     }
     if 'supervision_policy' in state:
-        packet.update(supervision=supervision.describe(state),
-                      chat_policy=supervision.delegation(CHAT_POLICY),
-                      work_policy=supervision.delegation(WORK_POLICY))
+        packet.update(supervision=supervision.packet_description(state),
+                      chat_policy=supervision.packet_delegation(state, CHAT_POLICY),
+                      work_policy=supervision.packet_delegation(state, WORK_POLICY))
         packet['supervision']['startup_notice']['fresh_notice_required'] = True
-        packet['instructions'] += ' ' + supervision.INSTRUCTION
+        packet['instructions'] += ' ' + supervision.packet_instruction(packet['supervision']['version'])
     row.update(phase='send_unknown', attempt_id=event['event_id'], surface_ref=surface, url=url,
                packet={**packet, 'packet_sha256': digest(packet)})
 

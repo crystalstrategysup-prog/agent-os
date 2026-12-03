@@ -24,14 +24,18 @@ There is no compulsory recursive chain or silent main-agent execution fallback
 when delegation capability is absent. Expose the gap and select a supported
 authorized worker.
 
-The default supervision and current-chat update interval is **3 minutes** for
-explicitly established Ultrafast and **8 minutes** for every other mode. It can
-be increased, for example to **30 minutes**. At session start announce that
-subagents do the work and that updates arrive in this chat at the actual
-effective interval, which can be increased. Announce a changed interval;
-urgent owner questions and completion are reported promptly. Actual delivery
-limits remain explicit. The change starts no scheduler, changes no model or
-speed, and does not claim provider enforcement or adoption by existing sessions.
+The owner's latest instruction replaces the earlier tier-based cadence with
+one **quiet mode**. Automatic internal checks are at least **8 minutes** apart
+for every model and tier; recorded work selects 480 or 960 seconds. An explicit
+owner interval takes priority, including 3 or 30 minutes. Give one brief startup
+notice stating quiet mode and the automatic rule or actual fixed interval.
+Keep due checks and automatic adaptation out of chat; report completion,
+material blockers or an owner decision. Acknowledge an owner policy change.
+Actual delivery limits remain explicit. No scheduler or model/speed change is
+started, and source policy does not establish provider enforcement or adoption.
+This extension remains in the unpublished **0.8.0rc2079**; the accepted
+`c90164e77341003a57eca102a8db68ea1e135e5c` predecessor and its artifacts are
+retained separately until the quiet-mode successor passes acceptance.
 
 ## Connected implementation
 
@@ -46,9 +50,9 @@ speed, and does not claim provider enforcement or adoption by existing sessions.
    diagnostic return choice and context-integrity checks.
 5. Document the interfaces, explicit file effects and continued standalone use.
    Frozen Solution integrity and WORK_ENVIRONMENT bytes remain the retained law.
-6. Add the accepted delegation, effective supervision policy and startup notice
-   to the existing session runtime and packets. Preserve historical packet
-   replay and use existing run/parent records without a new journal or proof gate.
+6. Add delegation and the quiet version-2 supervision policy to existing session
+   records and packets. Preserve historical packet bytes and explicit intervals;
+   keep internal checks separate from owner messages without a new journal or gate.
 7. Update canonical coordination instructions, default project/Atlas routing and
    the owner's existing AgentOS Work skill. Verify source and skill delivery
    separately from observed runtime behavior.
@@ -75,12 +79,13 @@ remain outside structural validation.
   concrete remaining limitations rather than an unqualified project PASS.
 - Chief/main coordination and native leaf execution remain distinct in packets
   and ordinary entry instructions, including an honest unavailable-child path.
-- Effective intervals are 180/480 seconds by supervisor tier, accept a bounded
-  longer saved or invocation choice, and preserve absolute wait deadlines.
-  Requested child speed or Ultra reasoning does not select the parent's tier.
-- Startup notices contain the actual interval and current-chat destination;
-  interval changes require disclosure. Delivery remains unverified until
-  observed, with no automatic scheduler or model/speed mutation.
+- Automatic checks use 480 seconds for all tiers, or 960 only under the exact
+  recorded-running-work condition. An explicit saved/invocation owner interval
+  from 1 through 86400 seconds takes priority. Absolute wait deadlines remain.
+- One brief startup notice states quiet mode and the automatic rule or fixed
+  interval. Automatic changes and routine checks remain silent; completion,
+  material blockers and owner decisions receive messages. Delivery remains
+  unverified until observed, with no scheduler or model/speed mutation.
 - Historical packets and retained runs remain readable without changing their
   saved packet identity. Public documentation, shipped resources and the
   personal routing skill carry the current scoped policy consistently.
@@ -145,7 +150,12 @@ document; this does not introduce a new browser policy. Frozen Solution integrit
 and WORK_ENVIRONMENT bytes remain unchanged; mutable PROCESS coordination
 guidance is part of the later owner-approved extension.
 
-## Combined release acceptance
+## Prior delegated-supervision acceptance (unpublished)
+
+This record covers `c90164e77341003a57eca102a8db68ea1e135e5c` before the owner
+selected quiet mode. Its source tests, installed acceptance and held artifacts
+are predecessor evidence, not acceptance of the later policy. Historical
+version-1 packet text remains part of exact replay and is not the current default.
 
 The combined source regression passed **425 tests and 78 subtests** across 32
 selected targets. It includes the prior Microscope scope, session execution and
@@ -209,3 +219,64 @@ integration coordinator through publication and handoff. Release artifacts are
 retained until the canonical release accepts them and downloaded hashes match.
 Unrelated workspaces, installed predecessors and active journals remain outside
 this run's cleanup scope.
+
+## Quiet-mode successor acceptance
+
+The synchronized successor passed **439 tests and 78 subtests** across the same
+32 focused targets. The independent quiet acceptance has 30 cases. Public
+verification, module references and delivery checks passed. Historical Atlas
+source pins, coordinator `core_version`, frozen laws and their guard remain
+unchanged; only affected current document and module pins were refreshed.
+
+The tests distinguish all-tier automatic 480-second fallback from 960-second
+selection supported by recorded scoped native execution. Missing children,
+UNKNOWN activity, mixed planned/running assignments and unresolved operations
+retain 480. Explicit saved and invocation intervals take priority, including
+180 and 1800 seconds; ordinary service has no automatic-floor restriction on an
+owner-selected value. A parent without its own policy inherits the run interval,
+whereas an explicit parent version-2 AUTO choice restores automatic timing for
+that scope. Historical version-1 inheritance is retained.
+
+Due checks and ordinary child arrivals impose no periodic owner-chat update.
+Automatic adaptation retains the same startup-notice identity. Three unchanged
+45-second slices preserve the original absolute UTC target and an assigned
+nonterminal task. Their compact response is explicitly nonterminal, requires
+continuation and marks actions as omitted; it is less than half the full view
+in the acceptance fixture. Due checks and real earlier task boundaries restore
+the full view. These observations concern returned CLI data, not a measured
+reduction in provider model resumptions or proof that a provider stayed idle.
+
+Independent historical journals were qualified against isolated rc2077 source
+and the accepted `c90164e` export before the change. The successor reads both
+without changing their bytes and reproduces their exact recorded Chief and
+assignment packet hashes. Live supervision is quiet separately from those
+frozen historical instructions. New quiet policy records and wait markers are
+not claimed readable by earlier runtimes; the forward-only rollback limitation
+above remains applicable.
+
+Both canonical and packaged Chief documents pass the actual source reader at
+15,592 characters, preserving its 16,000-character bound. Ordinary guidance
+passes at levels 1, 3 and 5 under unchanged section bounds. The existing personal
+routing skill was updated and independently read back in full from its enabled
+cloud and executor deliveries; both main and session reference match the
+reviewed quiet-mode text. This does not establish adoption by already-open
+sessions.
+
+The new candidate wheel passed independent installed-only acceptance on Linux
+x86_64 with CPython 3.12.16. Its SHA256 is
+`a82d58e432bf53e70d2c781da9716e73707e2810a3003042d777443d6fc36bb4`
+and its size is 1,608,270 bytes. The environment had an empty HOME, unrelated
+working directory and no separately installed skill. Native Microscope help,
+status and module checks, exact-byte roundtrip, protected output behavior,
+default and explicit guidance, development scope, all four global home argument
+forms and standalone execution passed. Cold quiet CLI calls verified ordinary
+and observed Ultrafast automatic 480 seconds, explicit short and saved longer
+intervals, retained UTC deadlines, silent due checks, and exact rc2077/c901
+packet replay. Network and external-process guards remained active; only
+explicit synthetic journals were written. The temporary environment was removed.
+
+Release tooling pins that candidate and rejects a clean committed-source export
+that differs. The predecessor artifacts remain separate. Source publication,
+annotated tag, public artifact readback and managed host activation retain their
+own receipts; neither source acceptance nor generated notice metadata proves
+notification delivery, provider enforcement, live session adoption or host rollout.

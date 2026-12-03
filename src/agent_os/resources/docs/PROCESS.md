@@ -738,8 +738,8 @@ for an unassigned step or send a duplicate to a busy/unknown executor.
 In Chat/Work, the Chief and every session's main agent delegate substantive work
 and retain planning, orchestration, acceptance and communication. Leaf executors
 do the work without a mandatory new delegation layer. Follow
-[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps, the required
-startup notice and supervision cadence. Record each returned
+[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and quiet mode:
+one brief startup notice, internal checks and material owner messages. Record each
 contribution and observed execution, dependent wait and integration time where
 available; reuse existing timestamps at meaningful boundaries. Distinguish
 implementation, checks, packaging/reporting, coordinator wait and lost access.
@@ -772,10 +772,10 @@ API, authenticate an ACK or run a background browser daemon.
 
 The Chief and each session's main agent coordinate and accept delegated work;
 subagents perform the substantive tasks, with leaf executors doing the work.
-At session start announce updates in this chat at the actual effective interval:
-3 minutes for explicitly established Ultrafast, otherwise 8 minutes, or a
-selected longer interval such as 30 minutes. Announce interval changes, report
-urgent questions and completion promptly, and disclose actual delivery limits.
+At session start briefly announce quiet mode: automatic internal checks at
+least 8 minutes apart for every tier, or the owner's explicit fixed interval.
+Keep routine checks and automatic adaptation silent. Report completion,
+material blockers or an owner decision, and disclose actual delivery limits.
 Follow [WORK_COORDINATION](WORK_COORDINATION.md) without creating a scheduler or
 changing a model, effort or speed.
 

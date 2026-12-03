@@ -10,10 +10,10 @@ do not satisfy this roster. Report missing controls without reducing the profile
 
 Every Chat/Work main agent plans, delegates, accepts and communicates; native
 leaves execute substantive work without compulsory recursion. Apply
-[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and required notices:
-at session start and cadence changes, announce subagent work and this chat's
-actual update interval in the user's language, including the option to increase
-it. Disclose delivery limits; urgent owner questions and completion are prompt.
+[WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and quiet mode:
+at session start give one brief notice: automatic internal checks at least
+8 minutes apart, or the owner's fixed interval. Keep routine checks internal;
+report completion, material blockers or an owner decision. Disclose delivery limits.
 No silent main-agent execution fallback or claimed background scheduler is allowed.
 
 At protocol-4 init, freeze the full owner task and permitted context in
@@ -59,15 +59,15 @@ bound return route. The parent verifies its own workers' output and uses
 Every supervisor, including the Starter, Chief, hired manager and helper with
 children, stays active during ordinary transport/ACK/GO/review waits. Inspect
 progress, correctness and next actions through the direct owner. Set absolute
-UTC `next_check_at`: 180 seconds for established Ultrafast, otherwise 480, or
-a selected longer interval such as 1800. Ultra reasoning alone uses 480.
+UTC `next_check_at`: automatic 480/960 seconds from recorded work, or the owner's
+explicit fixed interval. Model and tier do not select the cadence.
 Review earlier signals/results/deadlines promptly. Continue coordination;
 check the clock before waiting and read immediately if due. Otherwise preserve
 the target through bounded `sessions wait` slices; unchanged slices require no
 new scan or progress prose. Read the original journal after an update or
 interruption. An agreed recovery checkpoint keeps its own resume procedure;
-ordinary waiting needs no new user turn. Deliver factual current-chat progress
-at the announced cadence. A journal read alone does not prove delivery.
+ordinary waiting needs no new user turn. Due checks and automatic adaptations
+stay silent. A journal read alone does not prove owner-message delivery.
 
 Handle arrivals in order before choosing affected roadmap work. Check the
 permanent parent URL, task and episode, input version, exact artifact version,
@@ -176,7 +176,7 @@ authenticate provider claims or perform the external native/browser call.
 | `chief_bootstrap_send` | `generation`, selected `surface_ref`, `sender_ref`, `mode:chat_pro`, observed `model:6 Pro`, `user_message_count:0`, fresh `checked_at`, `evidence`, optional already permanent `url`. For a successor, optional `handoff_locator` contains `journal_host`, `journal_root`, `archive_host`, `archive_root` and optional `source_runtime`. Supply `coordinator_runtime` and `coordinator_wheel_sha256` together when identifying a separate coordinator build. The locator is required on a new oversized successor send. The inline intent returns the full `packet`, exact `message` and one original attempt. A reference-mode receipt binds the bounded `message`, `message_sha256` and `packet_sha256` to its original attempt. The recorded reference is available from that attempt on reopen. |
 | `chief_bootstrap_readback` | Original `generation`, `attempt_id`, `surface_ref`, `outcome`, `checked_at`, `evidence`. Delivered adds the permanent `url`, exact `packet_sha256`, distinct actual `user_ref` and `assistant_ref`, `user_message_index:0` and actual `accepted_at`. Reference-mode delivery also includes the exact first `message_sha256`. Unknown or absent must retain the original URL, including an unbound URL. |
 | `chief_adopt` | Exact packet `identity`, `generation`, `url`, `packet_sha256`, `profile_sha256`, `source_sha256`, first reply `assistant_ref`, `checked_at`, `evidence`. `source_readback` contains actual `implementation_sha256`, `policy_sha256`, `checked_at`, `evidence`. For a reference-mode successor, `handoff_readback` contains `packet_sha256`, `full_message_sha256`, `full_read_sha256`, `checkpoint_sha256`, `archive_sha256`, fresh `checked_at` and primary read `evidence`. `capabilities` names `native_children`, `model`, `reasoning_effort`, `fork_turns`, each supported, unavailable or UNKNOWN. |
-| `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. Optional `supervision_policy` updates the current Chief's effective cadence; announce a changed interval while retaining historical packet bytes. |
+| `chief_observe` | Refresh the same generation/URL's capabilities with fresh `checked_at` and primary `evidence`. Optional `supervision_policy` updates this Chief's quiet policy; acknowledge an owner policy change and retain historical packet bytes. |
 | `chief_helper_intent` | `generation`, exact `role`, supported `action` and concrete `instruction`. Returns native `arguments`. `spawn_agent` includes the exact model, reasoning effort and empty fork. Reuse calls target the existing actual handle. Optional `review_task` binds an acceptance work episode to the current hired RESULT digest. |
 | `chief_helper_readback` | Original generation/role/operation/URL, outcome, `checked_at`, `evidence`. Confirmed adds actual `provider_id`, `native_path:/root/ROLE`, `parent_path:/root`, distinct `invocation_ref`, observed `activity`. A confirmed spawn includes exact `accepted_controls`; unobserved `provider_effective` stays UNKNOWN. |
 | `chief_helper_observe` | Same actual role, URL, provider/path/parent binding plus `activity`, fresh `checked_at` and `evidence`; an older idle observation cannot overwrite a newer running one. |

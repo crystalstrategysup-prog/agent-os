@@ -26,18 +26,20 @@ explicit in the release evidence.
 
 A supervisor awaiting an ordinary ACK, review or worker report stays in its
 current response. Exercise this both for the outer coordinator and a manager
-with its own workers. Verify the 480-second ordinary interval and the
-180-second interval for an explicitly established Ultrafast service tier. Include
-a supervisor with ultra reasoning and ordinary service, unknown speed and a
-child's requested Ultrafast tier that does not change its parent's cadence.
-Exercise a saved 1800-second policy and an invocation override, reject a value
-below the effective default or beyond 86400 seconds, and retain the absolute
+with its own workers. Verify the automatic 480-second fallback for every model
+and tier, including Ultrafast and unknown speed. Verify automatic 960 seconds
+only with all in-scope nonterminal tasks recorded running, each covered by
+confirmed running native work and no unresolved native operation. Missing or
+uncertain evidence retains 480; no ETA or provider idle claim follows.
+Exercise explicit saved and invocation intervals of 180 and 1800 seconds;
+they take priority over automatic selection. Reject non-integers, zero,
+negative values and values beyond 86400 seconds, and retain the absolute
 deadline through successive wait slices. An unchanged `slice_elapsed` must not
 cause another provider snapshot, progress message or deadline reset. Prefer a
 supported passive wait/push surface and keep actual main-model resumptions
 and provider idle behavior unverified unless separately observed. A retained
 30-minute `--until` without a repeated interval must keep its original UTC
-deadline and unknown cycle interval, with no new 8-minute announcement inferred
+deadline and unknown cycle interval, with no new automatic announcement inferred
 from the configured next-cycle default. Schedule a check from
 an observed clock, run unrelated
 work past the check, and observe an immediate journal read. Verify that an
@@ -58,15 +60,15 @@ requiring another child. With native delegation unavailable, retain the exact
 capability gap and route to an available authorized worker; do not substitute
 substantive main-chat generation or invent a launched worker.
 
-At session start observe the announcement in that session's current chat:
-subagents perform the work, progress arrives here at the actual effective
-interval, and the interval can be increased. Check the 3-minute Ultrafast,
-8-minute other-mode and 30-minute configured cases, including exact display of
-an interval containing remaining seconds. A cadence change requires an updated
-notice. Routine updates follow that cadence; urgent owner questions and
-completion arrive promptly. Observe delivery separately from the generated
-notice and journal wait. An unavailable after-turn delivery mechanism is
-disclosed without creating or claiming a background scheduler.
+At session start observe one brief quiet-mode notice in that session's current
+chat: subagents perform the work; internal checks are automatic at least
+8 minutes apart, or use the owner's exact fixed interval. Check explicit
+3-minute and 30-minute choices and exact display of remaining seconds.
+An owner policy change receives a brief acknowledgement; automatic 480/960
+adaptation and routine due checks produce no progress chat or repeated opening.
+Completion, material blockers and requests for an owner decision arrive promptly.
+Observe delivery separately from generated notices and waits. A real limit on
+continuation or after-turn delivery is disclosed without claiming a scheduler.
 
 Source tests establish policy selection, packet contents, limits and historical
 replay. They do not establish provider enforcement, a received notification or

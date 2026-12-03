@@ -38,7 +38,7 @@ from .validation import (
 def plan(state, data, event):
     fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version', 'role_faq_version'))
     if 'active_wait_version' in data:
-        number(data['active_wait_version'], 1, 2)
+        number(data['active_wait_version'], 1, 3)
     wanted = {'chat_pro': number(data['chat_pro'], 0, 3), 'work': number(data['work'], 0, 6)}
     require(sum(wanted.values()) > 0, 'empty_plan')
     lanes = data.get('lanes', [])
@@ -68,7 +68,7 @@ def plan(state, data, event):
                 task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
             if 'active_wait_version' in data:
                 if 'active_wait_version' in task:
-                    number(task['active_wait_version'], 1, 2)
+                    number(task['active_wait_version'], 1, 3)
                 task['active_wait_version'] = data['active_wait_version']
             # Every assignment has an independent nonce even in one bulk command.
             assign(state, task, {**event, 'token': digest([event['token'], key, task.get('task_id')])})

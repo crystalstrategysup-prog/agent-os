@@ -102,11 +102,11 @@ def new_generation(state, chief_id, generation, nonce, at, instructions, turnove
                 'Return actual handles and role reports, use each in a concrete Chief decision, and retain '
                 'explicit limitations. Hired parents and their children do not count. Never repeat an UNKNOWN effect.'}
     if 'supervision_policy' in state:
-        body.update(supervision=supervision.describe(state),
-                    chat_policy=supervision.delegation(CHAT_POLICY),
-                    work_policy=supervision.delegation(WORK_POLICY))
+        body.update(supervision=supervision.packet_description(state),
+                    chat_policy=supervision.packet_delegation(state, CHAT_POLICY),
+                    work_policy=supervision.packet_delegation(state, WORK_POLICY))
         body['supervision']['startup_notice']['fresh_notice_required'] = True
-        body['required_action'] += ' ' + supervision.INSTRUCTION
+        body['required_action'] += ' ' + supervision.packet_instruction(body['supervision']['version'])
     if turnover is not None:
         body['turnover'] = deepcopy(turnover)
     packet = {**body, 'packet_sha256': digest(body)}

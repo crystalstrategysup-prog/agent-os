@@ -55,10 +55,10 @@ def main(argv=None):
             p.add_argument('--kind', choices=('assignment', 'go', 'chief', 'chief-bootstrap'), default='assignment')
             p.add_argument('--generation', type=int)
         if cmd == 'wait':
-            p.add_argument('--until', help='Earlier absolute UTC deadline or the next_check_at from the previous slice')
-            p.add_argument('--ultrafast', action='store_true', help='Supervisor is explicitly operating on the ultrafast service tier')
+            p.add_argument('--until', help='Absolute UTC deadline or retained next_check_at from the previous slice')
+            p.add_argument('--ultrafast', action='store_true', help='Legacy service-tier metadata; quiet-mode cadence is independent of tier')
             p.add_argument('--interval-seconds', type=int,
-                           help='Explicit longer check/update interval for this call (up to 86400 seconds); not saved')
+                           help='Explicit fixed internal-check interval for this call (1..86400 seconds); not saved')
             p.add_argument('--after-revision', type=int, required=True, help='Already inspected journal revision')
             p.add_argument('--awaiting', action='append', default=[], metavar='ACTION:ID',
                            help='One specific ready step already awaiting an observed external input; repeatable')

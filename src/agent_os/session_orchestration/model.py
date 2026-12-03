@@ -199,12 +199,17 @@ def assign(state, data, event):
     if 'role_faq_version' in data:
         task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
     if 'active_wait_version' in data:
-        task['active_wait_version'] = number(data['active_wait_version'], 1, 2)
+        task['active_wait_version'] = number(data['active_wait_version'], 1, 3)
         if task['active_wait_version'] == 2:
             # Configuration may change after dispatch. The ACK/GO must continue
             # naming these original assignment bytes, never a live policy view.
-            task['supervision'] = supervision.describe(state, parent['parent_id'])
+            task['supervision'] = supervision.legacy_describe(state, parent['parent_id'])
             task['delegation'] = supervision.delegation(
+                chief.CHAT_POLICY if parent['mode'] == 'chat_pro' else chief.WORK_POLICY)
+        elif task['active_wait_version'] == 3:
+            planned = {**state, 'tasks': {**state['tasks'], key: task}}
+            task['supervision'] = supervision.describe(planned, parent['parent_id'])
+            task['delegation'] = supervision.quiet_delegation(
                 chief.CHAT_POLICY if parent['mode'] == 'chat_pro' else chief.WORK_POLICY)
     if strict:
         needed = requirements(data.get('requirements', {}))
@@ -257,6 +262,10 @@ def assignment(state, key):
             'A pending receipt or helper alone does not end your response. Preserve original effects and authority.')
     elif task.get('active_wait_version') == 2:
         packet['receipt_protocol'] += ' ' + supervision.INSTRUCTION
+        packet['supervision'] = task['supervision']
+        packet['delegation'] = task['delegation']
+    elif task.get('active_wait_version') == 3:
+        packet['receipt_protocol'] += ' ' + supervision.QUIET_INSTRUCTION
         packet['supervision'] = task['supervision']
         packet['delegation'] = task['delegation']
     if 'execution_mode' in task:

@@ -89,17 +89,16 @@ through their existing authorized route; they do not become shared-matrix writer
 If the source was already committed by the established project method, `finish`
 publishes it once. Do not run an extra finish after a completed checkpoint.
 
-At session start announce subagent execution and progress updates in this chat
-at the actual effective interval: 3 minutes for an explicitly established
-Ultrafast supervisor tier, 8 minutes otherwise, or a selected longer interval
-such as 30 minutes. Explain that it can be increased and announce changes.
-Use that interval for mandatory progress checks and routine updates, preserving
-one absolute next-check time through bounded wait slices. Inspect early returns
-promptly; urgent owner questions and completion do not wait for the routine
-cadence. Use the actual delivery capability and disclose a limit beyond the
-active response. No model/speed change or background scheduler follows from
-this method. Read AgentOS `docs/WORK_COORDINATION.md` and the existing sessions
-contract for exact policy fields; a child's tier does not identify its parent.
+At session start briefly announce quiet mode and subagent execution: automatic
+internal checks at least 8 minutes apart for every tier, or the owner's exact
+fixed interval. An explicit interval takes priority. Use the selected interval
+for mandatory internal checks, preserving one absolute target through bounded
+wait slices. Keep due checks and automatic adaptation out of chat; report
+completion, material blockers or an owner decision promptly. Acknowledge an
+owner policy change. Inspect early returns and hard deadlines, use actual
+delivery capability and disclose real continuation limits. No model/speed
+change or background scheduler follows. Read AgentOS `docs/WORK_COORDINATION.md`
+and the existing sessions contract for exact automatic selection and fields.
 
 Keep dispatch, receipt and confirmed execution distinct. A queued or uncertain
 dispatch is not activity evidence; record its actual outcome and reconcile the
