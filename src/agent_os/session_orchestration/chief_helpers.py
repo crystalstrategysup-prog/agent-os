@@ -58,7 +58,7 @@ def known_turns(item):
 
 
 def intent(state, data, event):
-    fields(data, ('generation', 'role', 'action', 'instruction'), ('review_task',))
+    fields(data, ('generation', 'role', 'action', 'instruction'), ('review_task', 'role_faq_version'))
     item = chief.generation(state, data['generation'])
     chief.current(state, item)
     require(state['rotation']['phase'] == 'active' and instant(event['at']) < instant(state['rotation']['deadline']),
@@ -119,6 +119,9 @@ def intent(state, data, event):
                    'instruction': instruction, 'source_sha256': state['chief']['source_sha256'],
                    'profile_sha256': state['chief']['profile_sha256'], 'write_scope': [],
                    'return': 'Return concrete findings, primary evidence and an owned next action to this Chief.'}
+        if 'role_faq_version' in data:
+            number(data['role_faq_version'], 1, 1)
+            payload['role_guidance'] = 'Read sessions faq --role helper and use the same journal for protective feedback.'
         call = {'task_name': role, **chief.CONTROLS, 'message': chief.render_message(payload)}
     else:
         call = {'target': helper['provider_id']}

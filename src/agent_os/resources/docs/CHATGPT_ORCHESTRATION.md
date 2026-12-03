@@ -7,6 +7,8 @@ archive storage is [SESSION_ARCHIVES](SESSION_ARCHIVES.md). The acceptance
 matrix is [CHATGPT_ORCHESTRATION_ACCEPTANCE](CHATGPT_ORCHESTRATION_ACCEPTANCE.md).
 These are separate from the existing Codex App Server and Screen launch routes.
 
+For a question during work, open the relevant role in the [session FAQ](SESSION_ROLE_FAQ.md). The role lookup `agentos sessions faq --role parent` covers a hired Chat or Work session. A native worker or reviewer uses `--role native`; a Chief uses `--role chief`, and its direct helper uses `--role helper`.
+
 ## Start from the owner's command
 
 A request such as "Continue the runtime with three Chat sessions and two Work

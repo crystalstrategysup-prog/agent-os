@@ -63,7 +63,7 @@ def reference(packet, locator, attempt_id, full_bytes):
             'your three own direct helpers are gpt-6.2-astra, reasoning_effort ultra, fork_turns none. '
             'Publish your own durable bound source/turnover ACK as soon as you verify those reads. Before '
             'the recorded handoff you have no planning authority. Stay in this response while waiting for '
-            'that handoff. When ordinary work waits on a helper, parent or '
+            'that handoff. Read sessions faq --role chief using the coordinator runtime. When ordinary work waits on a helper, parent or '
             'external receipt, stay in the current response. First do independent work; otherwise set an '
             'absolute UTC next check 180 seconds from now, or 60 seconds only for explicitly selected ultrafast service. '
             'Ultra reasoning alone uses 180 seconds. Wake earlier for new results or real deadlines. Use short waits '

@@ -151,7 +151,7 @@ def assign(state, data, event):
     if strict:
         data = roadmap.bind_roadmap_assignment(state, data)
     fields(data, ('task_id', 'parent_id', 'objective', 'write_scope', 'dependencies'),
-           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', 'active_wait_version', *extra))
+           ('development_level', 'deadline', 'criteria', 'base', 'worktree', 'continues', 'instructions', 'canary', 'active_wait_version', 'role_faq_version', *extra))
     if state.get('supervisor_orders'):
         # A bulk plan also enters here for each nested assignment.
         from .supervisor_orders import guard
@@ -187,6 +187,8 @@ def assign(state, data, event):
             'worktree': relpath(data['worktree']) if 'worktree' in data else None,
             'instructions': string(data['instructions'], 8000) if 'instructions' in data else None,
             'continues': data.get('continues'), 'receipts': {}, 'reviews': [], 'open_reviews': [], 'phase': 'planned', 'attempt_id': None}
+    if 'role_faq_version' in data:
+        task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
     if 'active_wait_version' in data:
         task['active_wait_version'] = number(data['active_wait_version'], 1, 1)
     if strict:
@@ -227,6 +229,8 @@ def assignment(state, key):
         packet['receipt_protocol'] = ('Return identity unchanged with ACK. Start writes only on chief confirmation of running. '
                                       'Stay inside assigned scope, reserve any native child scopes through the chief, and release '
                                       'all writers before RESULT. Preserve attempt IDs for uncertain effects.')
+    if 'role_faq_version' in task:
+        packet['role_guidance'] = 'Read sessions faq --role parent. Pass sessions faq --role native to every worker and reviewer. Report protective fallbacks via sessions submit-feedback using the same task identity and URL.'
     if 'active_wait_version' in task:
         packet['receipt_protocol'] += (
             ' If you supervise subordinate sessions or native children, keep this response active during ordinary waits. '

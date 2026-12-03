@@ -553,6 +553,14 @@ the connected stand. An owner request can select any level below or a narrower
 review scope. Explain the five choices when selection is requested; do not
 block an otherwise actionable task with a questionnaire. Patches, fixes and
 continuation inherit the saved level, defaulting to **1** only when absent.
+When an individual criterion still lacks evidence, record the attempted level,
+the specific gap and the next level needed for that issue. At level 5,
+escalate an unresolved critical finding to its responsible owner and retain
+its affected scope. Preserve accepted work and deliver other ready results.
+After the main work, revisit open cases at their recorded required levels and
+compare new observations with the original evidence. Use the existing issue,
+roadmap or feedback journal. [Session role FAQ](SESSION_ROLE_FAQ.md)
+
 A supervisor may work at level 5 while workers retain level 1. This does not
 raise the entire project or grant the supervisor product write authority.
 Create no forms, standalone settings register or imitation buttons.

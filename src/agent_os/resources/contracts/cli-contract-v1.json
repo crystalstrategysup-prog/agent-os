@@ -1151,6 +1151,26 @@
       "contract": "Read the canonical parent RESULT rows after the durable Chief handling cursor and the recorded decisions and outstanding obligations."
     },
     {
+      "name": "sessions submit-feedback",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Publish an immutable private fallback report bound to its reporting parent or direct Chief helper. The same inbox cursor records handling and keeps open issues visible separately."
+    },
+    {
+      "name": "sessions faq",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Read common guidance and the selected Chief, helper, parent, or native role section without opening a run."
+    },
+    {
       "name": "sessions submit-result",
       "effect": "private_journal_commit",
       "status_values": [

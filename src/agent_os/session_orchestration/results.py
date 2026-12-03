@@ -133,6 +133,17 @@ def rows(state, events):
     cursor = {'revision': 0, 'event_id': None}
     unread, handled = [], []
     for event in events:
+        if event['kind'] == 'feedback':
+            issue = state['feedback'][event['event_id']]
+            row = {'kind': 'feedback', 'feedback_id': issue['feedback_id'], 'revision': issue['revision'],
+                   'artifact': issue['artifact'], 'report': issue['report']}
+            if issue.get('first_handled'):
+                handled.append({**row, 'decision': issue['first_handled']})
+                if not unread:
+                    cursor = {'revision': event['revision'], 'event_id': event['event_id']}
+            else:
+                unread.append(row)
+            continue
         if event['kind'] != 'result':
             continue
         task = state['tasks'][event['data']['identity']['task_id']]
@@ -156,8 +167,11 @@ def rows(state, events):
                                'source_version': task['base'] or UNKNOWN, 'result_version': UNKNOWN,
                                'artifacts': UNKNOWN, 'criteria_done': UNKNOWN, 'criteria_open': UNKNOWN,
                                'next_eligible': UNKNOWN, 'operations': UNKNOWN}})
-    return {'revision': state['revision'], 'run_id': state['run_id'], 'cursor': cursor,
-            'unread': unread, 'handled': handled}
+    result = {'revision': state['revision'], 'run_id': state['run_id'], 'cursor': cursor,
+              'unread': unread, 'handled': handled}
+    if 'feedback' in state:
+        result['open_feedback'] = [issue for issue in state['feedback'].values() if issue['status'] != 'resolved']
+    return result
 
 
 def pending_actions(state):

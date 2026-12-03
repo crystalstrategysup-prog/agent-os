@@ -134,6 +134,10 @@ For a real directed stop, checkpoint or restart, the Chief, its authorized direc
 
 Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
 
+### Actionable feedback
+
+A real protective fallback that leaves a problem for someone else can use `sessions submit-feedback` in the existing run. It records the original reporter, situation, reason, protected scope, work that can continue, evidence references, owner, reopening condition, next action, attempted level and required level. A retry identifies the same original event. The Chief reads the arrival using `sessions inbox`, then records `feedback_update` against that feedback ID. The original observation remains immutable. A first durable disposition advances the shared cursor; unresolved feedback remains visible with its current owner, status and next action. States are `open`, `deferred`, `critical` and `resolved`. Supply new evidence for resolution. An unresolved critical issue at level 5 remains critical. Deliver independent accepted results and revisit open issues at their recorded levels after the main work. [Common operating questions and role guidance](SESSION_ROLE_FAQ.md)
+
 ## Published protocol-3 Chief activation
 
 Retained runs using protocol 3 keep the following published wire format. The first Chief packet binds the owner's objective

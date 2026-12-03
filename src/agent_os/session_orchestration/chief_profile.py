@@ -295,6 +295,8 @@ def offered(state, event):
                 'parents': deepcopy(state['parents']), 'tasks': deepcopy(state['tasks']),
                 'hired_children': deepcopy(state['children']), 'prior_helpers': deepcopy(prior['helpers']),
                 'unresolved_chief_effects': pending_effects(state), 'pending_chief_reports': pending_reports(state)}
+    if state.get('feedback'):
+        turnover['open_feedback'] = deepcopy([issue for issue in state['feedback'].values() if issue['status'] != 'resolved'])
     if state.get('supervisor_orders'):
         turnover['supervisor_orders'] = deepcopy(state['supervisor_orders'])
     if 'response_recoveries' in state:

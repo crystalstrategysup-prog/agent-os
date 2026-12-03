@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, chief, chief_profile, chief_profile_review, results, stall, supervisor_orders
+from . import bootstrap_reference, chief, chief_profile, chief_profile_review, feedback, results, stall, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -60,9 +60,22 @@ def queue(state, now, events=(), *, original_bindings=False):
         view['chief_adoption'] = chief_profile.view(state)
     inbox = results.rows(state, events)
     view['result_cursor'] = inbox['cursor']
-    view['unread_results'] = len(inbox['unread'])
+    arrivals = []
+    for row in inbox['unread']:
+        if row.get('kind') == 'feedback':
+            arrivals.append({'action': 'handle_feedback', 'feedback_id': row['feedback_id'], 'artifact': row['artifact']})
+        else:
+            arrivals.append({'action': 'handle_parent_result', **{k: row[k] for k in
+                            ('task_id', 'parent_id', 'parent_url', 'episode', 'result_event_id', 'result_revision', 'result_sha256')}})
+    view['unread_results'] = sum(action['action'] == 'handle_parent_result' for action in arrivals)
+    if 'open_feedback' in inbox:
+        view['open_feedback'] = inbox['open_feedback']
+        view['unread_feedback'] = len(arrivals) - view['unread_results']
     if state['rotation']['phase'] == 'completed':
-        return {**view, 'phase': 'completed', 'finished_at': state['rotation']['finished_at'],
+        followups = [{'action': 'revisit_feedback', 'feedback_id': issue['feedback_id'],
+                      'owner': issue['owner'], 'condition': issue['condition'], 'next_action': issue['next_action']}
+                     for issue in inbox.get('open_feedback', []) if issue['decision']]
+        return {**view, 'actions': arrivals + followups, 'phase': 'completed', 'finished_at': state['rotation']['finished_at'],
                 **({'completion': state['completion']} if strict(state) else {})}
 
     def add(action, **kwargs):
@@ -169,9 +182,7 @@ def queue(state, now, events=(), *, original_bindings=False):
             observation = task.get('go_observation' if action['action'] == 'reconcile_original_go' else
                                    'dispatch_observation', state['parents'][task['parent_id']])
             action.update(url=observation.get('url'), surface_ref=observation.get('surface_ref'))
-    actions[:0] = [{'action': 'handle_parent_result', **{k: row[k] for k in
-                   ('task_id', 'parent_id', 'parent_url', 'episode', 'result_event_id', 'result_revision', 'result_sha256')}}
-                   for row in inbox['unread']]
+    actions[:0] = arrivals
     return view
 
 
@@ -254,9 +265,12 @@ class RunStore:
         state, _events = self._read()
         result = {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
                   'current_live_child_count': UNKNOWN}
-        if 'result_cursor_version' in state or any('result_handling' in t for t in state['tasks'].values()):
+        if 'result_cursor_version' in state or 'feedback' in state or any('result_handling' in t for t in state['tasks'].values()):
             inbox = results.rows(state, _events)
-            result.update(result_cursor=inbox['cursor'], unread_results=len(inbox['unread']))
+            count = sum(row.get('kind') == 'feedback' for row in inbox['unread'])
+            result.update(result_cursor=inbox['cursor'], unread_results=len(inbox['unread']) - count)
+            if 'feedback' in state:
+                result.update(unread_feedback=count, open_feedback=inbox['open_feedback'])
         if strict(state) or 'roadmap' in state:
             result['roadmap_progress'] = roadmap_view(state, timestamp(self.clock()))
         if chief_profile.enabled(state):
@@ -290,7 +304,7 @@ class RunStore:
         state, events = self._read()
         inbox = results.rows(state, events)
         # The current work queue is independent of the decision boundary.
-        inbox['open_actions'] = queue(state, self.clock(), original_bindings=True)['actions']
+        inbox['open_actions'] = queue(state, self.clock(), events if 'feedback' in state else (), original_bindings=True)['actions']
         return inbox
 
     def poll(self):
@@ -309,6 +323,11 @@ class RunStore:
             identifier(parent)
             require(parent in state['parents'], 'unknown_id')
             own = {key for key, task in state['tasks'].items() if task['parent_id'] == parent}
+            if 'open_feedback' in result:
+                result['open_feedback'] = [issue for issue in result['open_feedback']
+                                           if issue['owner'] == parent or
+                                           issue['report']['reporter'].get('identity', {}).get('parent_id') == parent]
+                result.pop('unread_feedback', None)
             result['actions'] = [action for action in result['actions']
                                  if action.get('parent_id') == parent or action.get('task_id') in own
                                  or action.get('subject') in {parent, state['chief_id']}]
@@ -353,6 +372,7 @@ class RunStore:
                                                      'reconcile_result_operation', 'observe_result_operation',
                                                      'confirm_parent_availability'})]
                 view.pop('unread_results', None)
+                view.pop('unread_feedback', None)
                 view.pop('chief_adoption', None)
                 view.pop('roadmap', None)
                 own_items = {t.get('roadmap_item') for t in state['tasks'].values()
@@ -390,7 +410,9 @@ class RunStore:
                     key = f'{action}:{row[field]}'
                     if key not in pending:
                         ready.append(key)
-            if view.get('phase') == 'completed':
+            if 'handle_feedback' in actions and 'handle_parent_result' not in actions:
+                outcome = 'unread_feedback'
+            elif view.get('phase') == 'completed':
                 outcome = 'completed'
             elif 'handle_parent_result' in actions:
                 outcome = 'unread_results'
@@ -447,7 +469,19 @@ class RunStore:
         fields(command, ('event_id', 'expected_revision', 'kind', 'data'), ('chief_id',))
         kind = identifier(command['kind'])
         require(kind != 'init', 'use_init')
+        if kind == 'feedback':
+            data = command['data']
+            require(isinstance(data, dict) and isinstance(data.get('reporter'), dict)
+                    and data['reporter'].get('role') == 'chief', 'feedback_use_participant_submission')
         return self._commit(kind, command['data'], command['event_id'], command['expected_revision'], command.get('chief_id'))
+
+    def submit_feedback(self, command):
+        fields(command, ('event_id', 'data'), ('expected_revision',))
+        data = command['data']
+        require(isinstance(data, dict) and isinstance(data.get('reporter'), dict)
+                and data['reporter'].get('role') in ('parent', 'chief_helper'), 'feedback_submitter_required')
+        return self._commit('feedback', data, command['event_id'], command.get('expected_revision'),
+                            None, parent_submission=True)
 
     def submit_result(self, command):
         fields(command, ('event_id', 'data'), ('expected_revision',))
@@ -485,6 +519,8 @@ class RunStore:
                               'response_watch': 'stall_policy_version'}.get(kind)
                     if marker and marker not in data and marker in event['data']:
                         compared = {**data, marker: event['data'][marker]}
+                    if kind in ('plan', 'assign', 'chief_helper_intent') and 'role_faq_version' not in data and 'role_faq_version' in event['data']:
+                        compared = {**compared, 'role_faq_version': event['data']['role_faq_version']}
                     if (kind == 'chief_bootstrap_send' and 'frozen_carrier' in event['data']
                             and 'frozen_carrier' not in data):
                         compared = {**data, 'frozen_carrier': event['data']['frozen_carrier']}
@@ -496,7 +532,8 @@ class RunStore:
                             else:
                                 compared.pop(key, None)
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
-                    return {'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
+                    artifact = {'artifact': feedback.publish(self.root, self.run_id, event_id, event['data'])} if kind == 'feedback' else {}
+                    return {**artifact, 'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
                             'event_id': event_id, 'committed': False, 'external_attempt_once': False}
             if parent_submission:
                 owner = state['chief_id']
@@ -509,7 +546,9 @@ class RunStore:
             # attempts still render their exact historical packet during reducer replay.
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
                                     and any(isinstance(row, dict) and 'task' in row for row in data['lanes'])):
-                data = {'active_wait_version': 1, **data}
+                data = {'active_wait_version': 1, 'role_faq_version': 1, **data}
+            if kind == 'chief_helper_intent' and data.get('action') == 'spawn_agent':
+                data = {'role_faq_version': 1, **data}
             if kind == 'response_watch':
                 data = {'stall_policy_version': 2, **data}
             if kind == 'init' and 'chief_source' in init_defaults:
@@ -563,9 +602,13 @@ class RunStore:
             events.append(event)
             raw = encoded({'schema': SCHEMA, 'run_id': self.run_id, 'events': events, 'sha256': digest([SCHEMA, self.run_id, events])})
             require(len(raw) <= MAX_JOURNAL, 'journal_bound')
+            if kind == 'feedback':
+                feedback.publish(self.root, self.run_id, event_id, data)
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
                       'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+            if kind == 'feedback':
+                result['artifact'] = state['feedback'][event_id]['artifact']
             if kind in stall.EFFECTS:
                 case = state['response_recoveries'][data['recovery_id']]
                 result.update(attempt_id=event_id, target=case['binding'], observer=case['observer'])
@@ -598,6 +641,8 @@ class RunStore:
                                else state['parents'])[owner]
                     result.update(native_owner={'owner_id': owner, 'session_id': surface['session_id'], 'url': surface['url']},
                                   path=native_child['path'], provider_id=native_child['provider_id'])
+                if kind == 'child_plan':
+                    result['native_role_guidance'] = 'sessions faq --role native; report protective fallback to your manager.'
                 if 'confirmed_inheritance' in native_child:
                     result['confirmed_inheritance'] = native_child['confirmed_inheritance']
             if kind == 'finish':

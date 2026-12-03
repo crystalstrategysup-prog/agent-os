@@ -20,6 +20,8 @@ the existing work record. Observe the actual target volume, inode and known quot
 limits, including parallel writers; a read-only resource plan reserves nothing.
 This applies at every development level without adding a per-file intake.
 
+For a role question, select `agentos sessions faq --role chief|helper|parent|native` or the matching section in `resources/docs/SESSION_ROLE_FAQ.md`. Record a real protective exit in the existing feedback path with the protected work, next owner, evidence and required development level.
+
 For an assigned native-session package, preserve its original goal and exact
 delegator. Read the native return contract in `resources/docs/WORK_COORDINATION.md`.
 Bind existing human authorization for return messages before promising delivery;

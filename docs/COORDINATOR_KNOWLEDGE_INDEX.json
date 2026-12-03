@@ -10,13 +10,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "0331beab2afe5b7406e32690211568afb206f30957f5e0cf24c41c584d7f43a4",
+      "sha256": "ae68bd28e9adaf0c9be4d0c02d29cc7e5f304ecbf1aec687ca114e61c76371a6",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "213f20dc138220851337cd8cef45d5ca57e91123c6abb6bfb0461b1007c6e930",
+      "sha256": "c719399f9e3f605ee953c24b122a9fa269d36a09bc50be670938e33cb6acf6d9",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,13 +100,13 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "0e1e6652b0960bafa7854ea106853f3337f3b3729c3891864859299e9c7f4c2c",
+      "sha256": "41d169483a7f997d47ed564cf64060b53af9d5a8aa83d5b542c3267bdfff971b",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "ee347ef0a1d1dd38cd50b1c65cf634e48825f26d9c97b890c5345c559e36ea20",
+      "sha256": "4af32416bbf87573ce62c5828800a1fdb2ed47d27ea3b4f488b9944588efb999",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,7 +124,13 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "75566a8eeab039596ee72785e05607e24af6265f51c81be9636a10309064ced3",
+      "sha256": "85c7e39fac5125c3cc9b7693ca4edb5bad9f062ef021bcbdde9ff39c35c87ce4",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "session_role_faq",
+      "path": "SESSION_ROLE_FAQ.md",
+      "sha256": "726b3e5053f711627bedd677e9e622c2b2cb0dd80908bb7dbe214c961b7968e1",
       "status": "SOURCE_CONTRACT"
     }
   ],
@@ -140,6 +146,7 @@
   "session_orchestration_increment": "0.8.0rc2073 adds the chief session workflow, its journal and acceptance contracts, and recovery from durable checkpoints.",
   "session_pipeline_increment": "0.8.0rc2074 connects bounded roadmap lookahead, source/capability admission, observed GO/start and independent continuation during result review. Source qualification and live adoption remain separate.",
   "session_result_cursor_increment": "0.8.0rc2077 binds each parent return and Chief handling decision to the run journal, with pending priority and separately visible open actions.",
+  "session_role_feedback_increment": "0.8.0rc2077: selected-role FAQ and actionable feedback in the same journal, with evidence and scoped engineering level at follow-up.",
   "solution_integrity_increment": "0.8.0rc2064: shared laws for development, diagnosis and standalone research; current affected document pins only, with historical provenance and separate behavior evidence preserved.",
   "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
   "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained."

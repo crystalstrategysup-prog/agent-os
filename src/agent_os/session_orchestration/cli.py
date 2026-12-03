@@ -10,10 +10,11 @@ from pathlib import Path
 
 from ..handoff_store import parse
 from ..safeio import GateError
+from . import role_faq
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
-COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'history', 'archive')
+COMMANDS = ('init', 'plan', 'roadmap', 'apply', 'status', 'packet', 'poll', 'next', 'wait', 'inbox', 'submit-result', 'submit-feedback', 'history', 'faq', 'archive')
 
 
 def read_command(path):
@@ -36,9 +37,12 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='action', required=True)
     for cmd in COMMANDS[:-1]:
         p = commands.add_parser(cmd)
+        if cmd == 'faq':
+            p.add_argument('--role', required=True, choices=role_faq.HEADINGS)
+            continue
         p.add_argument('--root', type=Path, required=True, help='Private coordinator directory (0700)')
         p.add_argument('--run', required=True, help='Exact run ID')
-        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result'):
+        if cmd in ('init', 'plan', 'roadmap', 'apply', 'submit-result', 'submit-feedback'):
             p.add_argument('--input', type=Path, required=True, help='Typed JSON file or - for stdin')
         if cmd == 'packet':
             target = p.add_mutually_exclusive_group()
@@ -58,7 +62,9 @@ def main(argv=None):
     register_archive_cli(commands)
     args = parser.parse_args(argv)
     try:
-        if args.action == 'archive':
+        if args.action == 'faq':
+            result = role_faq.read(args.role)
+        elif args.action == 'archive':
             from ..session_archive import dispatch_archive
             result = dispatch_archive(args)
         else:
@@ -70,6 +76,8 @@ def main(argv=None):
                     result = store.chief_packet(args.chief)
                 else:
                     result = store.packet(args.task, args.kind, args.generation)
+            elif args.action == 'submit-feedback':
+                result = store.submit_feedback(read_command(args.input))
             elif args.action == 'submit-result':
                 result = store.submit_result(read_command(args.input))
             elif args.action == 'wait':

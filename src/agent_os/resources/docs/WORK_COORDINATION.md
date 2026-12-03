@@ -1,5 +1,7 @@
 # Main coordinator knowledge and execution contract
 
+For an assigned worker or reviewer, open [the native role](SESSION_ROLE_FAQ.md#native-executor-or-reviewer) when an operating question arises. A parent collecting its children can open [the manager role](SESSION_ROLE_FAQ.md#chat-or-work-manager).
+
 Resolve the current source version from package metadata and the selected
 release manifest. Historical version records do not establish target adoption.
 

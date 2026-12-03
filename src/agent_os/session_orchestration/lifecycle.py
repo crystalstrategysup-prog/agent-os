@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief, chief_helpers, chief_profile, chief_profile_review, results, stall, supervisor_orders
+from . import chief, chief_helpers, chief_profile, chief_profile_review, feedback, results, stall, supervisor_orders
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -36,7 +36,7 @@ from .validation import (
 
 
 def plan(state, data, event):
-    fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version'))
+    fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version', 'role_faq_version'))
     if 'active_wait_version' in data:
         number(data['active_wait_version'], 1, 1)
     wanted = {'chat_pro': number(data['chat_pro'], 0, 3), 'work': number(data['work'], 0, 6)}
@@ -63,6 +63,8 @@ def plan(state, data, event):
         if 'task' in lane:
             require(isinstance(lane['task'], dict) and 'parent_id' not in lane['task'], 'invalid_plan_task')
             task = {**lane['task'], 'parent_id': key}
+            if 'role_faq_version' in data:
+                task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
             if 'active_wait_version' in data:
                 if 'active_wait_version' in task:
                     number(task['active_wait_version'], 1, 1)
@@ -237,7 +239,7 @@ def finish(state, data, at):
 def reduce_event(state, run, event):
     kind, data, at = event['kind'], event['data'], event['at']
     before = chief_profile.decision_basis(state) if state and chief_profile.enabled(state) else None
-    require(state is None or state['rotation']['phase'] != 'completed', 'run_completed')
+    require(state is None or state['rotation']['phase'] != 'completed' or kind in ('feedback', 'feedback_update'), 'run_completed')
     if state and state.get('supervisor_orders'):
         supervisor_orders.guard(state, kind, data)
     if state is None:
@@ -266,6 +268,10 @@ def reduce_event(state, run, event):
     elif kind == 'chief_review':
         reviewer = chief_profile_review if chief_profile.enabled(state) else chief
         reviewer.review(state, data, event)
+    elif kind == 'feedback':
+        feedback.submit(state, data, event)
+    elif kind == 'feedback_update':
+        feedback.update(state, data, event)
     elif kind == 'result_handled':
         results.handle(state, data, event)
     elif kind in ('parent_ready', 'result_operation_readback'):

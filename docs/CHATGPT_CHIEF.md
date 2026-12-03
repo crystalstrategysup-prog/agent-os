@@ -1,5 +1,7 @@
 # Main Chat Chief: first message, own helpers and rotation
 
+Role FAQ: `agentos sessions faq --role chief` (direct helpers use `--role helper`).
+
 The selected Main Chat Chief profile requires exactly three **own direct native**
 assistants: `roadmap_coord`, `contract_control`, `evidence_acceptance`. Each uses
 the supported native controls `model="gpt-6.2-astra"`,

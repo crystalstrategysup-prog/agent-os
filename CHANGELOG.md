@@ -27,6 +27,8 @@
 
 - Record an observed streaming ChatGPT answer on its original assignment or GO using its literal, namespaced content-unit key. Parent-scoped waits expose the parent’s actionable blockers and next steps. Scoped supervisor orders support checkpoint, stop and restart with truthful writer readback. New ordinary stall watches use about five minutes without substantive progress and allow each browser Stop time to settle.
 
+- Consult a short FAQ for the current session role. Actionable safety fallbacks reach the saved result cursor with their evidence, owner, next action and engineering level. Deferred and critical findings remain available for follow-up after independent work.
+
 # 0.8.0rc2076 — bind the Chief's first message and direct helpers
 
 - Freeze the owner task, pinned method and named direct-helper profile for a
