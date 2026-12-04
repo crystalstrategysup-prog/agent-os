@@ -201,7 +201,7 @@ class MainChief(unittest.TestCase):
 
     def test_both_surface_orders_reserve_pending_chief_and_hired_conversations(self):
         self.sent(url=self.url)
-        self.emit('parent', parent_id='worker', mode='work', role='worker')
+        self.emit('parent', parent_id='worker', mode='work', role='worker', owner_instruction={'work': True})
         for surface, url in [('chief-tab-1', None), ('other-tab', self.url)]:
             with self.assertRaises(GateError):
                 self.emit('configure', parent_id='worker', mode='work', surface_ref=surface,
@@ -280,7 +280,7 @@ class MainChief(unittest.TestCase):
 
     def test_uses_require_actual_role_result_and_later_authoritative_decision(self):
         self.start()
-        self.emit('plan', work=1, chat_pro=0)
+        self.emit('plan', work=1, chat_pro=0, owner_instruction={'work': True})
         early = self.emit('roadmap', items=[self.item('early')])
         role = ROLES[0]
         launch = self.launch(role)
@@ -293,7 +293,7 @@ class MainChief(unittest.TestCase):
             self.emit('chief_use', **data)
         with self.assertRaises(GateError):
             self.emit('chief_use', **{**data, 'role': ROLES[1]})
-        no_change = self.emit('plan', work=1, chat_pro=0)
+        no_change = self.emit('plan', work=1, chat_pro=0, owner_instruction={'work': True})
         with self.assertRaisesRegex(GateError, 'chief_later_decision_required'):
             self.emit('chief_use', **{**data, 'decision_event': no_change['event_id']})
         self.assertEqual(self.store.status()['chief_adoption']['used_count'], 0)
@@ -326,9 +326,9 @@ class MainChief(unittest.TestCase):
             self.emit('chief_helper_readback', **self.native_receipt(launch, role))
         self.emit('chief_limit', generation=1, role=ROLES[2], control='capacity', reason='Third native slot is unavailable',
                   owner='main', next_action='Read the original provider roster when a slot is free', evidence='Actual two-slot roster')
-        self.emit('parent', parent_id='worker', mode='work', role='worker')
+        self.emit('parent', parent_id='worker', mode='work', role='worker', owner_instruction={'work': True})
         self.emit('configure', parent_id='worker', mode='work', surface_ref='work-tab',
-                  observed={'model': 'GPT-6.2 Sol', 'effort': 'Medium', 'speed': 'Ultrafast'},
+                  observed={'model': 'GPT-6.2 Sol', 'effort': 'Medium', 'speed': 'Standard'},
                   capabilities={'linux': 'supported'}, evidence='Selected Work controls')
         self.emit('roadmap', items=[self.item('independent')])
         actions = self.store.next()['actions']

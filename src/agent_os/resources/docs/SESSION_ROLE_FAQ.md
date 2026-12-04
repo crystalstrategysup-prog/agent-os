@@ -4,6 +4,14 @@ Open the question or role you need. `agentos sessions faq --role chief|helper|pa
 
 ## Common questions
 
+**When is an external journal needed?** Default to NONE without a service call.
+Read the actual `agentos workflow guidance --method external-journal` body (or
+marked PROCESS) at development entry/resume. Select the branch only for terminal
+Codex on another host when shared state is needed. Use the current owner's
+binding and [EXTERNAL_JOURNAL](EXTERNAL_JOURNAL.md). Preserve original request
+IDs and per-reader cursors; ACK does not accept work. Chief manages lifecycle,
+and a worker receives only its scoped file, never creator/Chief credentials.
+
 **1. Where do I continue after an interruption?** Reopen the same run and read its inbox, current owner, saved cursor, decisions, outstanding operations and next actions. Reconnect to the original conversation or native handle. A clock expiring calls for reconciliation or an orderly handoff. A new turn preserves the existing history and deadlines. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. If the incumbent is actually working, use the owner’s recorded disposition, or ask what should happen to it if none was given. A previous Chief’s cooperation is optional on this owner-directed route. To see who is working on a project, use `sessions project-work --root ROOT --project PROJECT_ID`. Add `--scope TEXT` to narrow the view. Read the Chief URL and last evidenced action with its time alongside the declared phase.
 
 **2. What proves work started?** Receipt of the exact assignment and its source ACK establish delivery and source understanding. A distinct GO names that assignment. Record the first observed action after that GO, including its evidence and time. Planned work, a displayed response or journal registration alone cannot establish when the work ran.

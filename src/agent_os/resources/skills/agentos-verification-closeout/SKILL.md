@@ -5,6 +5,15 @@ description: "Verify results and evidence, close documented work, or record an h
 
 # agentos-verification-closeout
 
+Read or reuse the actual **Optional external journal** method from
+`agentos workflow guidance --method external-journal` or marked PROCESS; apply
+`resources/docs/EXTERNAL_JOURNAL.md` when external mode was selected. NONE has
+no service closeout. Chief verifies a consistent export's bytes/digest/revision
+at the approved durable destination before authorized deletion. Preserve
+uncertain intents and needed credentials; expiry or transport ACK does not
+accept the work. Record actual disposition and remaining cleanup without
+claiming removal of offline client files or changing the canonical run.
+
 Before closing, account for owned run resources under
 `resources/docs/WORKSPACE_HYGIENE.md`: qualified removal, accepted transfer with
 readback, or retention with a reason, owner and review event/date. Use the existing

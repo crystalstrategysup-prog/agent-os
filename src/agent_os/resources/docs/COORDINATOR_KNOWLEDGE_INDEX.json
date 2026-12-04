@@ -4,19 +4,19 @@
   "chatgpt_chief_increment": "0.8.0rc2076: protocol-4 first-message/source/profile and own report use; published v3 delegated acceptance retained.",
   "chief_activation_increment": "0.8.0rc2075 binds starter and successor delivery, three direct Chief assistants, hired-parent supervision of native work and independent acceptance of parent results to observable run events.",
   "core_version": "0.8.0rc2002+atlas.4",
-  "current_pin_successor": "118: exact packaged document pins; historical core_version remains provenance; no automatic live adoption.",
+  "current_pin_successor": "119: exact packaged document pins including optional external journal; historical core_version remains provenance; no automatic live adoption.",
   "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "documents": [
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "aec5ed61b53997f5243d9148412a1999fd5cf68b3bc5c8955d366f6e69f978a2",
+      "sha256": "19e49f9df636a2794f308710988709c7d8af205dbf0c79acb0c08e8c762417c1",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "070d8b771b54a2c58d1c6a51cddb304d6e8ef714a4641861b4133e781084f3ae",
+      "sha256": "03a0cb7af538a4c07d132b19c02bdc56661799bbed5f52a43c0b26e88c0dbf9f",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -58,7 +58,7 @@
     {
       "id": "session_launch",
       "path": "SESSION_LAUNCH.md",
-      "sha256": "dd64198a9d1c42dc8c150a343d45e1453bfc251439b61dbc73caa9604ebcc7d6",
+      "sha256": "2e0cb32023d9cc45eade6611b506c92fd4d303559b7859e5b393017ff03d623a",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,13 +100,13 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "3844e329378fa7c28154bda46a6844e4481fd6d4684bf1187cca57fc8dae5cc6",
+      "sha256": "0297291e2e62fbe5c2c7111d691709a8a479f15ffb8d7ef1805edccda3dc61ce",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "bc67f5a7c0cc9870755a7f6cbabc226568f492df6f63f006a43717d0a7bac357",
+      "sha256": "267831c04c345017f6362c5c06d0aeb7b3904207c6be799b8cd9257b897230b4",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,13 +124,13 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "b00f18fd91c164a0f0e0fe26168f87bba4d4cab89f93416109f38fb3e501a1ec",
+      "sha256": "aba8add4bd8504b793b02a502b4d5fc2c92477c0d95d837829ca56a3dcc55133",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "session_role_faq",
       "path": "SESSION_ROLE_FAQ.md",
-      "sha256": "5a2969cfba5bbe2df22b76fa60c7c1ff6ce9bb365192a343cc9e030f96418d36",
+      "sha256": "4bf11f32bb3dc8b739b582951852f109dc0ee9a2e94a7738c5cabd118a409b3d",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -143,6 +143,12 @@
       "id": "integrated_modules",
       "path": "INTEGRATED_MODULES.md",
       "sha256": "4c37f1fb1768467701fe6215cf3effff792a0e90456f758b04b824fd26e9d6c6",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "external_journal",
+      "path": "EXTERNAL_JOURNAL.md",
+      "sha256": "fd01d3687c521c371de6fbe73b674b59c205a7c5ff7bc3f352b3ca69ab336332",
       "status": "SOURCE_CONTRACT"
     }
   ],
@@ -170,6 +176,15 @@
     "default_engineering_context": true,
     "structural_validation_only": true,
     "automatic_collection": false,
+    "live_adoption_proven": false
+  },
+  "optional_external_journal_increment": {
+    "release": "0.8.0rc2082",
+    "method": "external-journal",
+    "default_selection": "NONE",
+    "work_identity": "agentos work identity",
+    "client": "agentos journal",
+    "automatic_creation": false,
     "live_adoption_proven": false
   }
 }

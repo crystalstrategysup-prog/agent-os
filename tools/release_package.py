@@ -159,6 +159,12 @@ def verify_release_references(source):
         )
         if microscope.returncode:
             raise ValueError("MICROSCOPE_SOURCE_PACKAGE_MISMATCH: " + microscope.stdout.strip())
+        work = subprocess.run(
+            [sys.executable, "-I", "-S", "-B", str(source / "tools/sync_work_resources.py")],
+            cwd=source, text=True, capture_output=True, check=False,
+        )
+        if work.returncode:
+            raise ValueError("WORK_SOURCE_PACKAGE_MISMATCH: " + work.stdout.strip())
 
 
 def build_wheel(source, output, epoch):

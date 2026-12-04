@@ -252,7 +252,7 @@ def verify() -> dict:
         if not (ROOT / f"src/agent_os/resources/templates/{doc_id}.md").is_file():
             errors.append("missing_template:" + doc_id)
     base_skills = list((ROOT / "src/agent_os/resources/skills").glob("agentos-*/SKILL.md"))
-    if len(base_skills) != 9 or counts["skills"] != len(base_skills) + len(extension_skills) or not all((ROOT / name).is_file() for name in extension_skills):
+    if len(base_skills) != 10 or counts["skills"] != len(base_skills) + len(extension_skills) or not all((ROOT / name).is_file() for name in extension_skills):
         errors.append("unexpected_module_skill_inventory")
     if not version_matches((ROOT / "pyproject.toml").read_text(), __version__):
         errors.append("version_mismatch")

@@ -5,6 +5,22 @@ description: "Keep universal knowledge, user settings, host facts, project state
 
 # agentos-knowledge-maintenance
 
+Read the actual **Optional external journal** method through
+`agentos workflow guidance --method external-journal` or marked PROCESS when
+maintaining its bindings; use `resources/docs/EXTERNAL_JOURNAL.md` for the
+operational contract. Keep universal NONE/opt-in/role rules in core and actual
+endpoint, credentials references, host connection and launcher in the selected
+owner's knowledge. Read the effective main host `AGENTS.override.md` when
+applicable, otherwise `AGENTS.md`, and its knowledge route. A special launcher
+must be declared or explicitly routed there; otherwise ordinary Codex in the
+current authorized environment is valid. Verify saved launcher, path/capabilities
+and permissions. After a confirmed
+host feature/correction, update that same host's existing common knowledge with
+source/date/scope/status, guarded preimage and actual readback. Refresh selected
+profile inventory/select/context where applicable; preserve managed mirrors,
+unrelated drift and other owners. Never infer an error's cause from launcher
+presence or promote one owner's wrapper to a global default.
+
 Start from the knowledge index; do not preload the whole tree. Universal
 mechanisms belong in core, personal preferences and host bindings in user home,
 project architecture and state in its repository, and historical decisions in

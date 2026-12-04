@@ -376,10 +376,12 @@
         "project-diagnostics",
         "workspace-hygiene",
         "crystal-microscope",
-        "chatgpt-orchestration"
+        "chatgpt-orchestration",
+        "external-journal"
       ],
       "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session.",
-      "builtin_microscope_contract": "Every engineering result includes a compact pinned built-in module descriptor with the saved development choice, exact engine identity and native commands. Selected method content and source hashes retain their existing meaning; absent profiles and observations are not invented. No collector, state write or extra project journal is created."
+      "builtin_microscope_contract": "Every engineering result includes a compact pinned built-in module descriptor with the saved development choice, exact engine identity and native commands. Selected method content and source hashes retain their existing meaning; absent profiles and observations are not invented. No collector, state write or extra project journal is created.",
+      "external_journal_contract": "Default NONE. Development and orchestration return the verified Work identity and actual bounded external-journal policy text; other method lookups expose availability only. Materialization is not an observed agent read or authority to create a journal. No network, journal, profile or service effect."
     },
     {
       "effect": "read_only",
@@ -1449,14 +1451,46 @@
         "--output"
       ],
       "input": "explicit bounded regular HTML; parse only, never execute"
+    },
+    {
+      "name": "work identity",
+      "effect": "read_only",
+      "status_values": [
+        "VERIFIED",
+        "BLOCKED"
+      ],
+      "write_surfaces": [],
+      "contract": "Verify the installed release-managed AgentOS Work tree against its version/build/content manifest; do not infer personal skill or agent adoption."
+    },
+    {
+      "name": "work bundle",
+      "effect": "explicit_create_only_export",
+      "status_values": [
+        "EXPORTED",
+        "BLOCKED"
+      ],
+      "write_surfaces": [
+        "explicit new output ZIP"
+      ],
+      "contract": "Export exactly verified Work skill bytes plus BUILD.json; never overwrite or install. Bundle SHA and internal content digest identify distinct objects."
+    },
+    {
+      "name": "journal",
+      "effect": "explicit_scoped_client_or_local_admin",
+      "status_values": [],
+      "write_surfaces": [
+        "explicit private client files or local owner store",
+        "explicit authenticated journal operations"
+      ],
+      "contract": "No invocation from ordinary entry or NONE. Preserve the reviewed timestamped create request bundle and keys before a request; explicit ACK/CAS/Chief export. Endpoint and scoped credentials come from owner files. HTTPS with verified TLS and no redirects; no remote admin API, listener, scheduler or server install."
     }
   ],
-  "distribution_version": "0.8.0rc2081",
+  "distribution_version": "0.8.0rc2082",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2081",
+  "release": "0.8.0rc2082",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

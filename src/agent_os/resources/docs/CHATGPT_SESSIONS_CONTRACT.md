@@ -15,6 +15,34 @@ A new child needs an instruction covering its own scope.
 
 ## Chief activation
 
+New source delivery carries `chief_source.work.identity` (shipped Work version,
+build identity and content digest) and `chief_source.work.external_journal`
+(the actual bounded PROCESS method body and hash). Read that body, not only its
+identity. [EXTERNAL_JOURNAL](EXTERNAL_JOURNAL.md) defines NONE by default and the
+optional cross-host terminal-Codex branch; it leaves this canonical run intact.
+The original source snapshot remains frozen for retained runs.
+
+For an actually read new source, `chief_adopt.source_readback` may include the
+matching `external_journal_sha256` and `work_content_digest` together. A mismatch
+is refused; absent evidence remains `NOT_RECORDED`. An accepted report marks
+`chief_adoption.work_method` as `REPORTED`, not behaviorally proven. Materialized
+source begins with `work.agent_read_observed=false`; neither packet construction
+nor publication reads it on the recipient's behalf. Old sources without Work
+metadata keep their original interpretation and packet bytes.
+
+Runs carrying `chief_source.work` require AgentOS 0.8.0rc2082 or a later compatible
+reader. The strict source validator in rc2081 rejects the new field. Before a
+core rollback, retain a compatible reader and continuation route for these runs;
+do not strip Work metadata, rewrite a frozen snapshot or discard history to make
+an older reader accept it. This requirement does not migrate older run snapshots.
+
+Delivery follows the same frozen source: hired-parent packets carry
+`assignment.work`, terminal Codex requests carry `request.context.work` into
+their prompt, and direct Chief-helper spawn/followup JSON carries `work`.
+Each manager passes that applicable policy body and identity to its children;
+do not substitute a current reread during continuation or a hash without text.
+A worker receives no creator/Chief credential merely through source delivery.
+
 New runs default to protocol 4. It freezes the strict owner profile, actual
 loaded implementation/policy and full `chief_instructions` at init. Read
 `packet --kind chief-bootstrap [--generation N]` before delivery, and follow

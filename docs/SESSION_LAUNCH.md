@@ -11,12 +11,14 @@ is retained. The coordinator fills missing workspace, launcher or transport
 from the connected environment when `resolve_execution_target` identifies them.
 A blocked connection leaves the original assignment and host in place.
 
-Reach that host through an available authorized transport, such as Owner Hosts
-MCP, Remote Desktop Commander or the owner's existing connector. Check the
-host identity and rules, the exact project workspace, and its configured Codex
-launcher and effective permissions. Run the terminal command there. A project
-may select an installed wrapper such as `codexv` when it matches the task's
-permissions. Use its supported entry point and keep its access settings on that host.
+Use the current authorized environment when it holds the project; otherwise
+reach the selected host through an existing authorized transport. Check the host
+identity, exact project workspace and effective permissions. Read the effective
+main host `AGENTS.override.md` when applicable, otherwise `AGENTS.md`, and its
+user-overlay route. Resolve any owner-configured launcher there and preserve its
+supported entry point and access settings. Without a launcher override, ordinary
+Codex in the current authorized environment is valid; no particular wrapper or
+remote transport is a public prerequisite.
 Record the job, native thread or attempt, result and supporting evidence in the
 Chief's existing project journal. On an uncertain external operation, inspect
 its original ID before retrying. A connected CLI may separately call MCP tools

@@ -1,3 +1,16 @@
+# 0.8.0rc2082 — optional cross-host journal and versioned AgentOS Work
+
+- Choose an external journal at development entry only when Codex on another
+  host needs shared state. The default is NONE; ordinary work creates no journal.
+- Ship the host-neutral external-journal method, explicit journal client and
+  release-managed AgentOS Work skill. Verify its version, build and content
+  digest with `agentos work identity`, or explicitly export a portable bundle.
+- New entry and Chief packets carry the verified identity and materialized
+  optional policy. Report a recorded method read separately from availability;
+  preserve original sources, packets and readbacks for existing runs.
+- Keep owner endpoints, keys and configured launchers outside public defaults.
+  Installation enables no journal service, network route, scheduler or hook.
+
 # 0.8.0rc2081 — run terminal Codex on the project's host
 
 - Resolve the terminal workspace on the device where the project lives and runs.

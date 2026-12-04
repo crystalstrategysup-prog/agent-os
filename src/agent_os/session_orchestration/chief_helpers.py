@@ -122,11 +122,15 @@ def intent(state, data, event):
         if 'role_faq_version' in data:
             number(data['role_faq_version'], 1, 1)
             payload['role_guidance'] = 'Read sessions faq --role helper and use the same journal for protective feedback.'
+        payload.update(chief.work_delivery(state))
         call = {'task_name': role, **chief.CONTROLS, 'message': chief.render_message(payload)}
     else:
         call = {'target': helper['provider_id']}
         if action != 'interrupt_agent':
-            call['message'] = chief.render_message({'identity': identity, 'instruction': instruction})
+            payload = {'identity': identity, 'instruction': instruction}
+            if action == 'followup_task':
+                payload.update(chief.work_delivery(state))
+            call['message'] = chief.render_message(payload)
     helper['operations'].append({'id': event['event_id'], 'action': action, 'episode': episode['episode'],
                                   'at': event['at'], 'identity': identity, 'call': call, 'call_sha256': digest(call),
                                   'outcome': 'unknown', 'readback': None})

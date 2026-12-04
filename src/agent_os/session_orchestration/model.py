@@ -294,6 +294,7 @@ def assignment(state, key):
             'binding': 'Original identity and permanent parent_url. Submit one aggregate report on the shared journal.',
             'report_fields': ['parent_url', 'source_version', 'result_version', 'artifacts', 'criteria_done',
                               'criteria_open', 'next_eligible', 'operations']}
+    packet.update(chief_profile.work_delivery(state))
     return {**packet, 'packet_sha256': digest(packet)}
 
 

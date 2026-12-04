@@ -1,0 +1,15 @@
+interface:
+  display_name: AgentOS Work
+  short_description: Разработка и управление сессиями Chat, Work и Codex CLI
+  default_prompt: 'Используй $agentos-work: восстанови задачу и уровень; при существенной
+    неопределённости проведи диагностику 0, вернись к выбранному уровню и продолжи
+    работу с проверяемым результатом.'
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
