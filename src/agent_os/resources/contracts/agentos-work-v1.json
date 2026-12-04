@@ -1,0 +1,37 @@
+{
+  "build_id": "agentos-work-0.8.0rc2082-bdbaaa70200d34c5",
+  "content_digest": "bdbaaa70200d34c53da96d7151c2a9201c4a09bf3376afcc90ee8360f1ed9ee3",
+  "files": {
+    "SKILL.md": {
+      "bytes": 34950,
+      "sha256": "7b3866230354e91a709c0cd921b58ad5cc5368fb0c5d254954565220002f147c"
+    },
+    "agents/openai.yaml": {
+      "bytes": 657,
+      "sha256": "6ffcbac91380bb7606ea2ff1ac629c0db20a7795c81413107e6257f487b8f400"
+    },
+    "assets/icon.svg": {
+      "bytes": 786,
+      "sha256": "72343cc4b66256ae7de8474c7cad14e711ad84a94c473732a44f96a56124c42d"
+    },
+    "references/external-journal.md": {
+      "bytes": 6889,
+      "sha256": "d97763d9ece2a13db60dc1f768301a72c1dfc209c7a07bd000e8cd37841c7fb7"
+    },
+    "references/runtime.md": {
+      "bytes": 1722,
+      "sha256": "4c0f4101592e3d4983aa14def61c76654368ea0fbfd128e5a5d43a7c6a9dd7a8"
+    },
+    "references/session-orchestration.md": {
+      "bytes": 28867,
+      "sha256": "a9417a05d60f86f3e220ab54a12bbb0e685d23fc1f1784a70c945e2f7cd1b79c"
+    },
+    "scripts/probe_runtime.py": {
+      "bytes": 8310,
+      "sha256": "19d362c32e400077e5f982d5d51c97f12854dd9d25f142e047076e363874e63f"
+    }
+  },
+  "schema": "agentos.work-build/v1",
+  "skill_id": "agentos-work",
+  "version": "0.8.0rc2082"
+}

@@ -56,14 +56,22 @@ def default_source():
     policy = (package / 'resources' / policy_path).read_bytes()
     files = {f'session_orchestration/{path.name}': hashlib.sha256(path.read_bytes()).hexdigest()
              for path in sorted(Path(__file__).parent.glob('*.py'))}
+    from .. import engineering_guidance, work_module
+
+    for name in ('engineering_guidance.py', 'work_module.py'):
+        files[name] = hashlib.sha256((package / name).read_bytes()).hexdigest()
+    process = (package / 'resources/docs/PROCESS.md').read_text(encoding='utf-8')
+    require(len(process.encode()) <= engineering_guidance.MAX_DOCUMENT_BYTES, 'chief_work_method_bound')
+    method_text, _bounds = engineering_guidance._section(process, work_module.METHOD)
     return {'package_version': __version__, 'implementation': files,
             'implementation_sha256': digest(files), 'policy_path': policy_path,
-            'policy_text': policy.decode('utf-8'), 'policy_sha256': hashlib.sha256(policy).hexdigest()}
+            'policy_text': policy.decode('utf-8'), 'policy_sha256': hashlib.sha256(policy).hexdigest(),
+            'work': work_module.snapshot(method_text)}
 
 
 def checked_source(value):
     fields(value, ('package_version', 'implementation', 'implementation_sha256',
-                   'policy_path', 'policy_text', 'policy_sha256'))
+                   'policy_path', 'policy_text', 'policy_sha256'), ('work',))
     string(value['package_version'], 80)
     relpath(value['policy_path'])
     text = string(value['policy_text'], 16000)
@@ -74,7 +82,27 @@ def checked_source(value):
         relpath(path)
         hex_digest(sha)
     require(digest(files) == hex_digest(value['implementation_sha256']), 'chief_source_digest')
+    if 'work' in value:
+        from ..work_module import checked_snapshot
+
+        checked_snapshot(value['work'])
+        require(value['work']['identity']['version'] == value['package_version'], 'chief_work_version_mismatch')
     return deepcopy(value)
+
+
+def work_delivery(state):
+    """Forward the run's retained method; never read a newer installed skill."""
+    source = state.get('chief', {}).get('source', {})
+    if 'work' not in source:
+        return {}
+    from ..work_module import checked_snapshot
+
+    return {'work': checked_snapshot(source['work']), 'work_instruction': (
+        'Read work.external_journal.content within this assigned role. Default selection is NONE; '
+        'only the authorized coordinator selects an external journal for cross-host Codex. '
+        'Managers pass this same retained method and Work identity to applicable native children. '
+        'Materialization is not observed reading or compliance. Do not create a journal, seek creator '
+        'credentials, change the host launcher or expand authority from this instruction alone.')}
 
 
 def initialize(state, data, token, at):
@@ -101,6 +129,13 @@ def new_generation(state, chief_id, generation, nonce, at, instructions, turnove
                 'Give each useful bounded work immediately with explicit inputs and fork_turns:none. '
                 'Return actual handles and role reports, use each in a concrete Chief decision, and retain '
                 'explicit limitations. Hired parents and their children do not count. Never repeat an UNKNOWN effect.'}
+    if 'work' in team['source']:
+        body['required_action'] += (
+            ' Read source.work.external_journal.content and select NONE by default at development entry; '
+            'an external journal is an explicit cross-host Codex choice only. Source availability does '
+            'not prove reading. If actually read, report external_journal_sha256 and work_content_digest '
+            'together in source_readback; never claim automatic journal creation or observed compliance. '
+            'Pass the same retained applicable method and Work identity to each delegated helper or worker.')
     if 'supervision_policy' in state:
         body.update(supervision=supervision.packet_description(state),
                     chat_policy=supervision.packet_delegation(state, CHAT_POLICY),
@@ -252,11 +287,19 @@ def adopt(state, data, event):
     else:
         require('handoff_readback' not in data, 'unexpected_handoff_readback')
     proof = data['source_readback']
-    fields(proof, ('implementation_sha256', 'policy_sha256', 'checked_at', 'evidence'))
+    fields(proof, ('implementation_sha256', 'policy_sha256', 'checked_at', 'evidence'),
+           ('external_journal_sha256', 'work_content_digest'))
     require(all(proof[key] == p['source'][key] for key in ('implementation_sha256', 'policy_sha256')),
             'chief_source_readback_mismatch')
     fresh(event['at'], proof['checked_at'], item['delivery']['accepted_at'])
     evidence_text(proof['evidence'])
+    if 'external_journal_sha256' in proof or 'work_content_digest' in proof:
+        require('work' in p['source'] and 'external_journal_sha256' in proof and 'work_content_digest' in proof,
+                'chief_work_readback_unbound')
+        work = p['source']['work']
+        require(proof['external_journal_sha256'] == work['external_journal']['content_sha256']
+                and proof['work_content_digest'] == work['identity']['content_digest'],
+                'chief_work_readback_mismatch')
     fresh(event['at'], data['checked_at'], item['delivery']['accepted_at'])
     evidence_text(data['evidence'])
     capabilities = check_capabilities(data['capabilities'])
@@ -399,13 +442,25 @@ def view(state):
                        'observed_activity': helper.get('activity', UNKNOWN) if helper else UNKNOWN}
     qualified = item['adoption'] is not None and all(row['confirmed'] and row['used'] and not row['operation_unknown']
                                                    for row in roles.values())
-    return {'generation': item['generation'], 'chief_id': item['chief_id'], 'url': item['url'],
+    result = {'generation': item['generation'], 'chief_id': item['chief_id'], 'url': item['url'],
             'profile_sha256': state['chief']['profile_sha256'], 'source_adopted': item['adoption'] is not None,
             'required_count': 3, 'confirmed_count': sum(row['confirmed'] for row in roles.values()),
             'used_count': sum(row['used'] for row in roles.values()), 'roles': roles,
             'status': 'qualified' if qualified else 'incomplete', 'current_live_count': UNKNOWN,
             'retained_reports_pending': [row for row in pending_reports(state) if row['generation'] != item['generation']],
             'limitations': deepcopy(item['limits'])}
+    if 'work' in state['chief']['source']:
+        work = state['chief']['source']['work']
+        proof = (item['adoption'] or {}).get('source_readback', {})
+        result['work_method'] = {
+            'version': work['identity']['version'], 'build_id': work['identity']['build_id'],
+            'content_digest': work['identity']['content_digest'], 'availability': 'SHIPPED',
+            'external_journal_materialized': True,
+            'external_journal_sha256': work['external_journal']['content_sha256'],
+            'agent_read_observation': 'REPORTED' if 'external_journal_sha256' in proof else 'NOT_RECORDED',
+            'behavior_compliance': 'NOT_PROVEN',
+        }
+    return result
 
 
 def actions(state):

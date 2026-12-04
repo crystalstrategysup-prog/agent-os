@@ -5,6 +5,15 @@ description: "Handoff a project without forcing the next agent to reconstruct in
 
 # agentos-project-handoff
 
+Read or restore the actual **Optional external journal** body from
+`agentos workflow guidance --method external-journal` or marked PROCESS;
+source/hash alone is not pickup. Carry the existing NONE/external choice and
+reason. In the selected branch follow `resources/docs/EXTERNAL_JOURNAL.md`:
+retain original journal/tenant and request identities, role-appropriate secret
+references, each reader's consumer/cursor, expiry, pending outcomes and verified
+export. Give a worker no creator/Chief key. The receiver reads the same record;
+a new Chief does not create a replacement journal or repeat an unknown effect.
+
 Include the disposition of this task's owned run roots in its existing handoff:
 removed, accepted by the receiver with readback, or retained with owner and release
 condition. Keep path mappings private and link resource IDs, inputs, restore and

@@ -48,7 +48,8 @@ class ChatGPTEntryIntegration(unittest.TestCase):
         self.cli('sessions', 'init', *options, '--input', '-',
                  input_json={'event_id': 'opened', 'chief_id': 'lead', 'objective': 'Verify catalog labels'})
         self.cli('sessions', 'plan', *options, '--input', '-',
-                 input_json={'event_id': 'allocated', 'expected_revision': 1, 'data': {'chat_pro': 1, 'work': 1}})
+                 input_json={'event_id': 'allocated', 'expected_revision': 1,
+                             'data': {'chat_pro': 1, 'work': 1, 'owner_instruction': {'work': True}}})
         state = self.cli('sessions', 'status', *options)
         self.assertEqual(state['development_level'], 1)
         self.assertEqual({p['mode']: p['role'] for p in state['parents'].values()},

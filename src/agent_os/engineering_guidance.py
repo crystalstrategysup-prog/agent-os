@@ -18,8 +18,9 @@ COMMON_METHOD = "solution-integrity"
 DIAGNOSTIC_METHOD = "project-diagnostics"
 HYGIENE_METHOD = "workspace-hygiene"
 MICROSCOPE_METHOD = "crystal-microscope"
+EXTERNAL_JOURNAL_METHOD = "external-journal"
 METHODS = (DEFAULT_METHOD, "causal-debugging", COMMON_METHOD, DIAGNOSTIC_METHOD,
-           HYGIENE_METHOD, MICROSCOPE_METHOD, "chatgpt-orchestration")
+           HYGIENE_METHOD, MICROSCOPE_METHOD, "chatgpt-orchestration", EXTERNAL_JOURNAL_METHOD)
 START = "<!-- agentos:project-development:start -->"
 END = "<!-- agentos:project-development:end -->"
 MAX_DOCUMENT_BYTES = 128 * 1024
@@ -120,6 +121,16 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> di
                    "--development-scope", selected["scope"]],
     }
     result["microscope"] = microscope
+    # Normal development entry and orchestration deliver the actual optional
+    # policy, separately from the selected method's existing content/hash.
+    # This is instruction materialization only: no journal lookup or creation.
+    from . import work_module
+
+    if method in (DEFAULT_METHOD, "chatgpt-orchestration", EXTERNAL_JOURNAL_METHOD):
+        external_text, _bounds = _section(text, EXTERNAL_JOURNAL_METHOD)
+        result["work"] = work_module.snapshot(external_text)
+    else:
+        result["work"] = work_module.identity()
     if method == DIAGNOSTIC_METHOD:
         # A method lookup supplies instructions; only an explicit diagnostic run
         # changes the task's temporary mode. The saved 1–5 choice stays intact.

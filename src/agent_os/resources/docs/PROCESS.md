@@ -510,6 +510,11 @@ and writer, using the current plan.
 
 For material allocations and completion, use [Workspace hygiene](#workspace-hygiene).
 
+At development entry/resume, read **Optional external journal** through
+`agentos workflow guidance --method external-journal`, or its marked section.
+Default NONE has no external effects; retain the scoped choice.
+[Operational contract](EXTERNAL_JOURNAL.md)
+
 At first engagement, read [WORK_ENVIRONMENT](WORK_ENVIRONMENT.md) once.
 Reuse the current introduction and restore relevant parts after context loss;
 the frozen laws remain the acceptance standard.
@@ -757,6 +762,101 @@ unknown behavior. Do not restart work or replay a finished scenario to manufactu
 adoption evidence.
 
 <!-- agentos:project-development:end -->
+
+<!-- agentos:external-journal:start -->
+
+## Optional external journal
+
+This shared method applies to every coordinator, parent, native worker and
+terminal executor using AgentOS. Read its actual applicable body at development
+entry/continuation, or reuse that materialized body. A resumed run retains its
+frozen method source; a new package does not silently replace that snapshot.
+The detailed compatible service/client contract is
+[EXTERNAL_JOURNAL](EXTERNAL_JOURNAL.md); read it before the external branch.
+Source, version, hash and ACK alone do not prove reading or application.
+
+**Select once per development scope.** Default to **NONE** and existing local or
+canonical records. NONE makes no service request, requests no credential,
+creates no journal and launches no service. Select an external journal only
+when the execution plan uses terminal Codex on another host **and** that scope
+needs shared state across the host boundary. Resolve actual execution bindings;
+ChatGPT being a cloud service, a browser session, native child or same-host
+terminal task alone does not select it. Keep the choice/reason in the existing
+context without a new register. Reconsider only a material host/state need or
+owner instruction change and retain the original decision history.
+
+**Bind the current owner.** Read that owner's selected service contract,
+endpoint, credentials and authorized project/host route. Public core has no
+default production host, endpoint, account, archive path or Codex wrapper.
+Missing access holds the dependent exchange and leaves independent work open;
+do not invent an endpoint, provision a service or borrow another owner's key.
+Retain the original project/run/task, journal/tenant ID, role-specific
+credential references, reader identities, expiry and unresolved request
+receipts. These are continuation facts in their existing owning records.
+
+**Create without losing identity.** Use the supported client through
+`agentos journal` and the actual service contract. Before create, save its
+request ID, options and independent random worker/Chief keys in protected
+files. Repeat that same request bundle after an uncertain create response.
+Ordinary remote create takes its HTTPS endpoint from the creator file; it does
+not use the local administrative `--store` path. Keep creator and Chief access
+with their authorized coordinator; a remote worker gets only its journal-scoped
+worker file and client. Never put keys in source, URLs, argv, logs or events.
+The tenant creator may create only for its tenant; Chief may manage its
+journal; worker may read/append/ACK. The selected service enforces those rights;
+the journal grants no executor or production authority.
+
+**Read, acknowledge and resume separately.** Assign each reader a stable
+consumer ID. Read bounded pages after its acknowledged cursor, process the
+page, then explicitly ACK the accepted reading position. Reading never advances
+ACK, renews expiry, accepts a work result or authorizes GO. Consumer names are
+logical cursors within a trusted journal key's scope, not separate principals.
+On resume recover the same journal and readers, check access/expiry/capacity and
+reconcile original uncertain attempts. Do not create a new journal per command,
+chat or Chief change. Preserve canonical result review and writer handoff.
+
+**Use the operation's real repeat contract.** Same create/append request and
+body return the original receipt; changed input conflicts. Keep append events
+immutable and sequence ordered. State changes require Chief and expected
+revision CAS; inspect/rebase a conflict instead of overwriting with a fresh
+revision automatically. A lost/malformed mutation response is UNKNOWN, not
+proof of no effect. Reconcile state, cursor, expiry or deletion by the original
+intent before another effect; create/append idempotency does not apply to every
+operation. Preserve keys/evidence until the uncertain outcome is resolved.
+
+**Respect lifetime and release.** Use the actual service's limits and expiry.
+Reads and ordinary writes do not renew the compatible service; Chief renewal is
+explicit and hard-capped. An expired/full journal holds its dependent exchange,
+not unrelated work, and permits no silent replacement or foreign cleanup.
+Before expiry/delete export required continuation evidence to the existing
+approved durable destination. Verify the consistent snapshot's bytes, digest
+and revision and retain its receipt; only then perform an authorized deletion.
+Logical payload quotas are not physical disk/RAM guarantees. Server expiry
+does not erase credentials on disconnected clients, and deletion does not
+promise forensic erasure. Keep owned recovery and canonical history intact.
+
+**Read and correct the selected host's knowledge.** Before Codex launch read
+the effective main host agent file (`AGENTS.override.md` when applicable,
+otherwise `AGENTS.md`) and its knowledge route. A special launcher must be
+declared or explicitly routed there. Without an override, ordinary Codex in the
+current authorized environment is valid; SSH/profiles/wrappers are not required.
+Verify configured launcher path/capabilities, saved binding and permissions.
+Preserve the owner's existing
+wrapper, proxy and authentication settings; a command in PATH is not proof of
+the selected launcher. A confirmed feature/correction belongs in the existing
+common knowledge on that same host with date, source, scope and verification.
+Distinguish owner-confirmed instruction, live observation, documentation and
+inference; do not infer a network-error cause from launcher presence. Use its
+supported guarded publication/readback mechanism, preserving writers/history.
+For selected host profiles refresh inventory/select/context with the new digest
+and read the actual resulting entries. Do not edit managed mirrors independently
+or turn a local wrapper choice into a global rule for other owners.
+
+This method neither migrates old runs nor starts a scheduler. Existing canonical
+intents, acceptance, deadlines and archives keep their owners. New source
+delivery and an installed version are distinct from observed agent adoption.
+
+<!-- agentos:external-journal:end -->
 
 <!-- agentos:chatgpt-orchestration:start -->
 

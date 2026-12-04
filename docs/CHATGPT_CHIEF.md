@@ -29,11 +29,11 @@ new Chief conversation. Use the same route after a successor `handoff_offer`.
 A later correction cannot qualify startup. Record delivery and source adoption
 separately.
 
-On receiving this message the Chief reads its pinned method and source snapshot,
-checks its own actual native controls and roster, and acknowledges this exact
-generation, packet and source. Then it gives the three assistants useful,
-independent, bounded work. Supply the task, inputs and constraints explicitly:
-`fork_turns="none"` carries no parent history. The roles are:
+Read the pinned method/source and external-journal body in `chief_source.work`:
+default NONE; opt in only for cross-host Codex needing shared state. Verify your
+native controls/roster and acknowledge this generation, packet and source.
+Give the three assistants useful, independent bounded work with explicit task,
+inputs and constraints: `fork_turns="none"` carries no parent history. The roles are:
 
 * `roadmap_coord`: propose ready work, dependencies and one-step lookahead across
   the hired sessions. Keep the original goal and owned next actions visible.

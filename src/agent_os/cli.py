@@ -41,6 +41,12 @@ def parser() -> argparse.ArgumentParser:
     microscope = commands.add_parser("microscope", add_help=False,
         help="Inspect and view explicit profiles with the built-in Crystal Microscope")
     microscope.add_argument("microscope_args", nargs=argparse.REMAINDER)
+    work = commands.add_parser("work", add_help=False,
+        help="Verify the shipped AgentOS Work identity or export its portable skill")
+    work.add_argument("work_args", nargs=argparse.REMAINDER)
+    journal = commands.add_parser("journal", add_help=False,
+        help="Explicit optional journal client; credentials and endpoint are owner-selected")
+    journal.add_argument("journal_args", nargs=argparse.REMAINDER)
     commands.add_parser("init", help="Create a private local AgentOS home")
     commands.add_parser("doctor", help="Run secret-free local checks")
     commands.add_parser(
@@ -126,6 +132,12 @@ def main(argv: list[str] | None = None) -> int:
         prefix.add_argument("--home", "--user-home", dest="home")
         prefix.parse_args(selected_argv[:prefix_end])
     extension_args = selected_argv[prefix_end:]
+    if extension_args and extension_args[0] == 'work':
+        from .work_module import main as work_main
+        return work_main(extension_args[1:])
+    if extension_args and extension_args[0] == 'journal':
+        from .external_journal.journal_cli import main as journal_main
+        return journal_main(extension_args[1:])
     if len(extension_args) > 1 and extension_args[0] == 'sessions':
         from .session_orchestration.cli import main as sessions_main
         return sessions_main(extension_args[1:])

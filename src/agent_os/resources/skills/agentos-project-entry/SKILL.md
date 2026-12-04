@@ -5,6 +5,16 @@ description: "Enter a new or existing project task before making product changes
 
 # agentos-project-entry
 
+At development entry or same-scope resume, read the actual **Optional external
+journal** body with `agentos workflow guidance --method external-journal`, or
+the marked PROCESS section when the CLI is unavailable. Reuse a current body
+already read; a path/hash/ACK alone is insufficient. Default **NONE** makes no
+external call or journal. Select the external branch only for terminal Codex
+on another host when that scope needs shared state; retain its choice/reason
+in the existing context. Before that branch read `resources/docs/EXTERNAL_JOURNAL.md`
+and the selected owner's actual service/host/launcher binding. No private host
+or endpoint is a public default.
+
 On first engagement, read the frozen Solution integrity laws in PROCESS and the
 full `resources/docs/WORK_ENVIRONMENT.md` introduction (or verified source).
 Then reuse the current introduction and restore relevant parts after context

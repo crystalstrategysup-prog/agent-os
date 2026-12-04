@@ -18,6 +18,21 @@ preferences belong only in the external owner overlay.
 
 ## Assessment
 
+At development entry/resume read or reuse the actual **Optional external journal**
+method from `agentos workflow guidance --method external-journal` or marked
+PROCESS. Its [single operational contract](EXTERNAL_JOURNAL.md) governs the
+selected cross-host terminal-Codex branch. Default NONE has no journal effects;
+keep that scoped decision, original attempts and cursors in the existing work
+context. Temporary shared state does not replace this contract's canonical
+ownership, result review, acceptance or next-action records. Endpoint, credentials
+and launcher belong to the selected owner/host, not the public method.
+
+The portable Work skill is release-managed source. `agentos work identity`
+reports version/build/file digest; `agentos work bundle --output work.zip`
+explicitly exports it. Neither command proves that a running agent read the
+method. Deliver the current body through the supported source packet and verify
+its next permitted use separately; retain historical source snapshots.
+
 The model is suitable for bounded projects with one accountable
 coordination role and independently scoped execution. It needs durable state,
 verified result acceptance and explicit resource limits. Merely asking an agent

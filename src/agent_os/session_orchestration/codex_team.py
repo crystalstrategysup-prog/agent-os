@@ -92,6 +92,9 @@ def execute_lane(store, actor, lane, batch, config, executable):
                    'acceptance': op['acceptance'], 'required_capabilities': op['required_capabilities'],
                    'target_gates': batch.get('target_gates', []),
                    'autonomous_ordinary_work': op['required_capabilities'] != ['filesystem_read'], 'executor': executor}
+        from .chief_profile import work_delivery
+
+        request['context'].update(work_delivery(store._read()[0]))
         validate_request(request)
         runner = CodexRunner(config)
         environment = runner._environment()

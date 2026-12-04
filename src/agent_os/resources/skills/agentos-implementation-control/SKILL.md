@@ -5,6 +5,15 @@ description: "Build a connected modular stage at the selected development level,
 
 # agentos-implementation-control
 
+Restore the scoped journal choice and actual **Optional external journal** body
+from entry, or read `agentos workflow guidance --method external-journal` / its
+marked PROCESS section. NONE performs no external-journal operation. For the
+selected cross-host Codex branch read `resources/docs/EXTERNAL_JOURNAL.md` and
+the owner's contract: use only your scoped credential file, original requests,
+explicit read/ACK and state CAS. Reconcile UNKNOWN before another effect; an
+ACK never accepts the product or authorizes GO. Read the actual host knowledge
+and launcher binding before Codex launch; preserve its rights and auth.
+
 Use **Workspace hygiene** from `agentos workflow guidance --method workspace-hygiene`
 before heavy writes and when disposing of run data; its detailed contract is
 `resources/docs/WORKSPACE_HYGIENE.md`. Keep one existing-journal record per owned

@@ -131,7 +131,8 @@ def test_fragment_bounds_and_digests_use_exact_utf8_bytes(tmp_path, monkeypatch)
     common = "é" * (guidance.MAX_SECTION_BYTES // 2)
     selected = "x" * guidance.MAX_SECTION_BYTES
     raw = (marked("solution-integrity", common) + "\n"
-           + marked("project-development", selected)).encode()
+           + marked("project-development", selected) + "\n"
+           + marked("external-journal", "Optional external journal. Default NONE.")).encode()
     path = tmp_path / "PROCESS.md"
     path.write_bytes(raw)
     monkeypatch.setattr(guidance, "PROCESS_PATH", path)

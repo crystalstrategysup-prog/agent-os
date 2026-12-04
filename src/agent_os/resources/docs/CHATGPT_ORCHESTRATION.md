@@ -14,6 +14,14 @@ For a question during work, open the relevant role in the [session FAQ](SESSION_
 
 ## Start from the owner's command
 
+Read the actual **Optional external journal** body through
+`agentos workflow guidance --method external-journal` or its marked PROCESS
+section, retaining the development level/scope. Default **NONE** contacts no
+service. Select it only for terminal Codex on another host when the scope needs
+shared state; read [the operational contract](EXTERNAL_JOURNAL.md) and current
+owner binding before use. Reuse that choice, original journal and each reader's
+cursor on handoff; the canonical run and semantic acceptance remain unchanged.
+
 A request such as "Continue the runtime with three Chat sessions and two Work
 sessions; use one Chat for supervision" is enough to start authorized project
 work. Resolve the existing project, source, assigned writer, accepted work and
