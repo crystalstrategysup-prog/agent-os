@@ -1,10 +1,9 @@
 """Replayable terminal sessions. An attempt is reserved before the provider is touched."""
 
-from pathlib import Path
-
 from ..codex_launch import PROVIDER
-from ..safeio import identifier
+from ..safeio import digest, identifier
 from .execution import reserves_scope
+from .project_work import execution_target, target_path
 from .validation import enum, fields, hex_digest, instant, number, overlap, require, scope, string
 
 TERMINAL = {'completed', 'failed', 'interrupted', 'unavailable'}
@@ -36,11 +35,15 @@ def check_writers(state, writes, own=None):
 
 
 def reserve(state, kind, data, event):
-    fields(data, ('workspace', 'jobs'), ('settings', 'executor', 'target_gates', 'timeout_seconds', 'owner_hosts'))
+    fields(data, ('workspace', 'jobs'), ('settings', 'executor', 'target_gates', 'timeout_seconds', 'owner_hosts', 'project_id', 'execution_target', 'origin_readbacks'))
     require(state['rotation']['phase'] == 'active' and instant(event['at']) < instant(state['rotation']['deadline']),
             'chief_drain_required')
-    workspace = string(data['workspace'], 4096)
-    require(Path(workspace).is_absolute() and '..' not in Path(workspace).parts, 'absolute_workspace_required')
+    workspace = target_path(data['workspace'])
+    target = execution_target(data['execution_target']) if 'execution_target' in data else None
+    if target:
+        require(target['workspace'] == workspace, 'project_workspace_conflict')
+    if 'project_id' in data:
+        require(data['project_id'] == state.get('project_work', {}).get('project_id'), 'project_identity_conflict')
     settings = selection(data.get('settings', {}))
     if 'owner_hosts' in data:
         from .owner_hosts_bridge import validate_policy
@@ -70,6 +73,19 @@ def reserve(state, kind, data, event):
             lane = lanes[key]
             require(lane['thread_id'] and lane['workspace'] == workspace and latest(lane)['status'] in TERMINAL,
                     'codex_original_attempt_pending')
+        if target:
+            previous = lane.get('execution_target')
+            if previous:
+                require(all(previous.get(k) == target.get(k) for k in ('host_id', 'workspace', 'launcher'))
+                        and (not previous.get('hostname') or not target.get('hostname')
+                             or previous['hostname'].casefold() == target['hostname'].casefold()),
+                        'codex_original_execution_target_required')
+            elif lane['attempts'] and lane['thread_id']:
+                evidence = data.get('origin_readbacks', {}).get(key, {})
+                require(latest(lane)['status'] in TERMINAL and lane['thread_id'] is not None
+                        and evidence.get('thread_id') == lane['thread_id'] and evidence.get('host_id') == target['host_id']
+                        and string(evidence.get('evidence'), 500), 'codex_original_host_evidence_required')
+            lane['execution_target'] = target
         check_writers(state, writes, own=lane)
         for task in state['tasks'].values():
             if reserves_scope(state, task):
@@ -91,6 +107,9 @@ def reserve(state, kind, data, event):
                                  'role': role, 'write_scope': writes, 'prompt': prompt, 'acceptance': acceptance,
                                  'development_level': number(job.get('development_level', state['development_level']), 1, 5),
                                  'required_capabilities': required, 'turn_id': None, 'stop': None})
+        if target:
+            latest(lane)['execution_target'] = target
+            latest(lane)['transport_request_id'] = 'codex-' + digest([state['run_id'], event['event_id'], key, target])[:40]
 
 
 def apply(state, kind, data, event):
@@ -102,10 +121,14 @@ def apply(state, kind, data, event):
              'codex_dispatch': (), 'codex_turn': ('thread_id', 'turn_id'), 'codex_stop': ('turn_id',),
              'codex_outcome': ('status', 'reason')}[kind]
     optional = {'codex_thread': ('execution_platform',), 'codex_outcome': ('text', 'result_sha256', 'truncated')}
-    fields(data, (*common, *extra), optional.get(kind, ()))
+    fields(data, (*common, *extra), (*optional.get(kind, ()), 'transport_operation_id'))
     lane = state.get('codex_sessions', {}).get(identifier(data['id']))
     require(lane and latest(lane)['attempt_id'] == data['attempt_id'], 'codex_attempt_mismatch')
     attempt = latest(lane)
+    if 'transport_operation_id' in data:
+        operation = string(data['transport_operation_id'], 200)
+        require(attempt.get('transport_operation_id', operation) == operation, 'transport_operation_mismatch')
+        attempt['transport_operation_id'] = operation
     if kind == 'codex_thread':
         thread = identifier(data['thread_id'])
         require(attempt['status'] == 'reserved' and lane['thread_id'] in (None, thread)
@@ -147,4 +170,5 @@ def actions(state):
                           'failed': 'read_codex_failure', 'unavailable': 'read_codex_failure',
                           'interrupted': 'read_codex_interruption'}.get(op['status'], 'observe_codex_attempt'),
                'session_id': lane['id'], 'attempt_id': op['attempt_id'], 'thread_id': lane['thread_id'],
-               'turn_id': op['turn_id'], 'status': op['status']}
+               'turn_id': op['turn_id'], 'status': op['status'],
+               **{k: op[k] for k in ('execution_target', 'transport_request_id', 'transport_operation_id') if k in op}}

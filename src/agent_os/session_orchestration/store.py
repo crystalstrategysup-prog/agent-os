@@ -258,7 +258,7 @@ class RunStore:
         state = None
         seen = set()
         for revision, event in enumerate(events, start=1):
-            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'), ('surface_policy_version',))
+            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'), ('surface_policy_version', 'project_host_policy'))
             require(type(event['revision']) is int and event['revision'] == revision, 'journal_revision')
             key = identifier(event['event_id'])
             participant = event['kind'] in ('result', 'feedback')
@@ -484,12 +484,13 @@ class RunStore:
 
     def create(self, command):
         fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                                               'chief_profile', 'chief_source', 'chief_instructions', 'project_id', 'scope', 'supervising_run', 'supervision_policy'))
+                                                               'chief_profile', 'chief_source', 'chief_instructions', 'project_id', 'scope', 'supervising_run', 'execution_target', 'supervision_policy'))
         require(type(command.get('protocol_version', 4)) is int and command.get('protocol_version', 4) in {2, 3, 4},
                 'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}
         data['surface_policy_version'] = 1
-        defaults = ['surface_policy_version']
+        data['project_host_policy'] = 1
+        defaults = ['surface_policy_version', 'project_host_policy']
         if 'protocol_version' not in data:
             data['protocol_version'] = 4
             defaults.append('protocol_version')
@@ -584,6 +585,8 @@ class RunStore:
                                 compared[key] = event['data'][key]
                             else:
                                 compared.pop(key, None)
+                    if kind in ('init', 'project_bind') and 'execution_target' in data and 'target_generation' in event['data']:
+                        compared = {**compared, 'target_generation': event['data']['target_generation']}
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     artifact = {'artifact': feedback.publish(self.root, self.run_id, event_id, event['data'])} if kind == 'feedback' else {}
                     result = {**artifact, 'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
@@ -599,6 +602,12 @@ class RunStore:
             require(len(events) < MAX_EVENTS, 'journal_bound')
             require(not state or reassignment.writer(state, kind, data, owner, participant=parent_submission),
                     'chief_owner_mismatch')
+            if kind in ('codex_start', 'codex_continue'):
+                require('execution_target' in data, 'execution_target_required')
+            if kind in ('init', 'project_bind') and 'execution_target' in data:
+                from .project_work import lookup, target_choices
+                generation, _choices = target_choices(lookup(self.root, data.get('project_id'))['work'])
+                data = {**data, 'target_generation': generation + 1}
             # Freeze the supervisor instruction in new task episodes only; old receipts and
             # attempts still render their exact historical packet during reducer replay.
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
@@ -625,7 +634,7 @@ class RunStore:
                     require(len(encoded(data)) <= MAX_COMMAND, 'command_bound')
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
-                     'kind': kind, 'data': data, 'token': secrets.token_hex(16), 'surface_policy_version': 1}
+                     'kind': kind, 'data': data, 'token': secrets.token_hex(16), 'surface_policy_version': 1, 'project_host_policy': 1}
             if kind in {'readback', 'go_readback'} and data.get('outcome') == 'delivered':
                 # Older journals may contain labels accepted by their original reducer.
                 # A new observation needs an actual user/assistant ref, never a generic UI placeholder.

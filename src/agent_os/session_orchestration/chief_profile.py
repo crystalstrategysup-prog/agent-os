@@ -106,7 +106,7 @@ def new_generation(state, chief_id, generation, nonce, at, instructions, turnove
                     chat_policy=supervision.packet_delegation(state, CHAT_POLICY),
                     work_policy=supervision.packet_delegation(state, WORK_POLICY))
         body['supervision']['startup_notice']['fresh_notice_required'] = True
-        body['required_action'] += ' ' + supervision.packet_instruction(body['supervision']['version'])
+        body['required_action'] += ' ' + supervision.packet_instruction(body['supervision']['version'], codex_location=body['supervision'].get('codex_location'))
     if turnover is not None:
         body['turnover'] = deepcopy(turnover)
     packet = {**body, 'packet_sha256': digest(body)}

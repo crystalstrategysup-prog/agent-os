@@ -1451,12 +1451,12 @@
       "input": "explicit bounded regular HTML; parse only, never execute"
     }
   ],
-  "distribution_version": "0.8.0rc2080",
+  "distribution_version": "0.8.0rc2081",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2080",
+  "release": "0.8.0rc2081",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

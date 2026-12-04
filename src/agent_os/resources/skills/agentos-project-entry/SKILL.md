@@ -15,8 +15,8 @@ their existing records. Read/ACK is separate from observed application.
 In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
 accepts returned results and communicates. Delegate substantive research,
 calculations, coding, document/artifact authoring and execution checks to
-native workers or terminal Codex CLI sessions in the coordinator's local Linux
-environment. Only these executors develop the product. Native and terminal
+native workers or terminal Codex CLI on the host where the project lives and
+runs. Reuse its saved binding across Chief changes. Only these executors develop the product. Native and terminal
 leaves can execute directly. An unavailable executor leaves an owned assignment.
 Chief and browser parents retain planning, delegation, control and acceptance. Read-only
 tasks retain their existing path without project intake or a new journal.

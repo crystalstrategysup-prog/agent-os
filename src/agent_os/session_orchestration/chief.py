@@ -100,7 +100,7 @@ def bootstrap(state, row, data, event):
                       chat_policy=supervision.packet_delegation(state, CHAT_POLICY),
                       work_policy=supervision.packet_delegation(state, WORK_POLICY))
         packet['supervision']['startup_notice']['fresh_notice_required'] = True
-        packet['instructions'] += ' ' + supervision.packet_instruction(packet['supervision']['version'])
+        packet['instructions'] += ' ' + supervision.packet_instruction(packet['supervision']['version'], codex_location=packet['supervision'].get('codex_location'))
     row.update(phase='send_unknown', attempt_id=event['event_id'], surface_ref=surface, url=url,
                packet={**packet, 'packet_sha256': digest(packet)})
 

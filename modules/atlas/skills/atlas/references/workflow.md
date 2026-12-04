@@ -58,7 +58,7 @@ results; do not require all audit findings to be fixed before independent work.
 In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
 accepts returned results and communicates. Delegate substantive research,
 implementation, authoring, integration execution and execution checks to
-supported native workers or local Linux Codex CLI sessions. Only those workers
+supported native workers or Codex CLI on the bound project host. Only those workers
 develop the product. Chief and browser parents distribute assignments, monitor
 progress and accept returned results. A leaf executor or reviewer can do its
 assigned work directly. If neither executor is available, retain the affected

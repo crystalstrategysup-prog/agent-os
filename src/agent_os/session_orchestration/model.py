@@ -45,7 +45,7 @@ def active(state, parent, at):
 
 def init(run, data, at, token=None):
     fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                               'chief_profile', 'chief_source', 'chief_instructions', 'result_cursor_version', 'surface_policy_version', 'project_id', 'scope', 'supervising_run', 'supervision_policy'))
+                                               'chief_profile', 'chief_source', 'chief_instructions', 'result_cursor_version', 'surface_policy_version', 'project_host_policy', 'project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation', 'supervision_policy'))
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
@@ -53,13 +53,15 @@ def init(run, data, at, token=None):
     state = {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
+    if 'project_host_policy' in data:
+        state['project_host_policy'] = number(data['project_host_policy'], 1, 1)
     if 'surface_policy_version' in data:
         state['surface_policy_version'] = number(data['surface_policy_version'], 1, 1)
     if 'supervision_policy' in data:
         state['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state)
-    if any(key in data for key in ('project_id', 'scope', 'supervising_run')):
+    if any(key in data for key in ('project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation')):
         from .project_work import bind
-        bind(state, {key: data[key] for key in ('project_id', 'scope', 'supervising_run') if key in data})
+        bind(state, {key: data[key] for key in ('project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation') if key in data})
     if 'result_cursor_version' in data:
         require(data['result_cursor_version'] == 1 and type(data['result_cursor_version']) is int
                 and chief_profile.enabled(state), 'invalid_result_cursor_version')
@@ -279,7 +281,7 @@ def assignment(state, key):
         packet['supervision'] = task['supervision']
         packet['delegation'] = task['delegation']
     elif task.get('active_wait_version') == 3:
-        packet['receipt_protocol'] += ' ' + supervision.packet_instruction(task['supervision']['version'])
+        packet['receipt_protocol'] += ' ' + supervision.packet_instruction(task['supervision']['version'], codex_location=task['supervision'].get('codex_location'))
         packet['supervision'] = task['supervision']
         packet['delegation'] = task['delegation']
     if 'execution_mode' in task:

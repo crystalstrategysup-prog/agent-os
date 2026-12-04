@@ -15,7 +15,7 @@ the owner's explicit choice of that speed. Use latest available Sol for CLI,
 Astra rarely for a justified need. See the session FAQ for counts and roles.
 
 Chief and Chat/Work parents plan, assign, monitor and accept. Only their native
-workers and local Linux Codex CLI sessions develop the product. Apply
+workers and Codex CLI on the bound project host develop the product. Apply
 [WORK_COORDINATION](WORK_COORDINATION.md) for capability gaps and quiet mode:
 at session start give one brief notice: automatic internal checks every
 10 minutes by default, or the owner's fixed interval. Keep routine checks internal;

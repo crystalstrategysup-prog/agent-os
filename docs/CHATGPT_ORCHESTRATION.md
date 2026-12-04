@@ -47,12 +47,12 @@ to the next work and preserves unaffected execution.
 Use [the coordination role boundary](WORK_COORDINATION.md#delegate-substantive-work-by-default)
 in every Chat/Work session, including a session outside a multi-parent run.
 The Chief and each session's main agent plan, delegate, monitor, accept results
-and communicate. Only delegated native workers and local Linux Codex CLI
-sessions perform development, substantive research, artifact authoring and
+and communicate. Only delegated native workers and Codex CLI on the bound
+project host perform development, substantive research, artifact authoring and
 execution checks. A leaf executor or reviewer does its
 assigned work without a compulsory further layer. If native delegation is
 unavailable, expose that capability gap and select a supported authorized
-local Linux Codex CLI worker. If neither executor is reachable, retain the
+Codex CLI worker on the project host. If neither executor is reachable, retain the
 assignment and continue available coordination. Chief and browser managers
 cannot take a one-time implementation exception.
 

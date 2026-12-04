@@ -32,7 +32,7 @@ The Chief and every Chat/Work main agent delegate substantive work and retain
 planning, orchestration, acceptance and communication. Native leaf workers do
 their assigned work without compulsory recursive delegation. Missing native
 capability remains explicit. Assign development to a native worker or terminal
-Codex CLI in the coordinator's Linux environment. Neither Chief nor a browser
+Codex CLI on the host where the project lives and runs. Neither Chief nor a browser
 parent takes over implementation on delivery failure. The policy
 is an operating instruction, not provider enforcement.
 

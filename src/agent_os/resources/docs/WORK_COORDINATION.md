@@ -50,7 +50,7 @@ They read the task context, plan and assign work, inspect actual progress,
 decide acceptance from returned evidence and communicate with the owner.
 Assign substantive research, calculations, implementation, document drafting,
 artifact production and execution checks to supported native workers or terminal
-Codex CLI sessions in the coordinator's Linux environment. Only these executors
+Codex CLI sessions on the device where the project lives and runs. Only these executors
 develop the product. Chief and browser Chat/Work parents never implement a
 product change themselves, even as a one-time fallback. They build the roadmap,
 scope and distribute work, review evidence and accept or return each result. Assign source edits,

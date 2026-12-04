@@ -2,6 +2,7 @@
 
 import re
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -12,10 +13,11 @@ from ..codex_launch import PROVIDER, StdioRpc
 from ..codex_team_provider import TeamProvider
 from ..config import AgentOSPaths, load_config
 from ..handoff_store import encoded, scan_secrets
-from ..safeio import GateError, digest
+from ..safeio import GateError, digest, identifier
 from ..session_hub import CodexRunner, validate_workspace
 from ..session_launch import LaunchError, launch, validate_request
 from .codex_lanes import latest
+from .project_work import execution_target, lookup, target_choices
 from .validation import fields, require
 
 _WRITE_LOCK = threading.Lock()
@@ -142,21 +144,98 @@ def execute_lane(store, actor, lane, batch, config, executable):
 def submit(store, action, command, *, executor=execute_lane):
     fields(command, ('event_id', 'expected_revision', 'data'), ('chief_id',))
     kind = action.replace('-', '_')
-    before = store._read()[0]
+    before, events = store._read()
     actor = command.get('chief_id', before['chief_id'])
     data = command['data']
     if kind == 'codex_stop':
         return store.apply({**command, 'chief_id': actor, 'kind': kind})
+    require(isinstance(data, dict), 'event_object_required')
+    original = next((event for event in events if event['event_id'] == command['event_id']), None)
+    if original:
+        # Replay the recorded destination even when the project has since moved.
+        replay = dict(data)
+        for key in ('execution_target', 'workspace'):
+            if key in original['data']:
+                replay.setdefault(key, original['data'][key])
+        result = store.apply({**command, 'data': replay, 'kind': kind, 'chief_id': actor})
+        return {**result, 'dispatched': False}
+
+    context = before.get('project_work', {})
+    declared_project = identifier(data['project_id']) if 'project_id' in data else None
+    require(not declared_project or context.get('project_id', declared_project) == declared_project, 'project_identity_conflict')
+    project = context.get('project_id', declared_project)
+    required = {'status': 'execution_target_required', 'dispatched': False, 'project_id': project,
+                'question': 'Which device should run Codex for this project?'}
+    explicit = data.get('execution_target')
+    if explicit is not None:
+        explicit = execution_target(explicit, complete=False)
+    if not project:
+        return {**required, 'status': 'resolve_project_identity', 'question': None} if explicit else required
+    rows = lookup(store.root, project)['work']
+    _generation, choices = target_choices(rows)
+    jobs = data.get('jobs')
+    require(isinstance(jobs, list) and all(isinstance(job, dict) for job in jobs), 'codex_batch_size')
+    existing = before.get('codex_sessions', {})
+    origins = [existing[job['id']].get('execution_target') for job in jobs if job.get('id') in existing]
+    if explicit:
+        matches = [r for r in rows if r.get('execution_target', {}).get('host_id') == explicit['host_id']]
+        _rank, previous = target_choices(matches)
+        alternatives = [{**route, **explicit} for route in previous] or [explicit]
+    elif origins and all(origins):
+        alternatives = origins
+    else:
+        alternatives = choices
+    if not alternatives or len({route['host_id'] for route in alternatives}) != 1:
+        return required
+    names = {r['hostname'].casefold() for r in alternatives if 'hostname' in r}
+    if len(names) > 1:
+        return {**required, 'reason': 'conflicting_host_identity'}
+    workspaces = {r['workspace'] for r in alternatives if 'workspace' in r}
+    workspace = data.get('workspace')
+    if (workspace and workspaces and workspace not in workspaces) or (not workspace and len(workspaces) > 1):
+        return {'status': 'resolve_project_workspace', 'host_id': alternatives[0]['host_id'], 'dispatched': False}
+    # A choice of provider transport for the same machine does not change the
+    # project location. Prefer its saved, complete route over partial metadata.
+    compatible = [r for r in alternatives if not workspace or r.get('workspace', workspace) == workspace]
+    target = dict(max(compatible, key=len))
+    if workspace:
+        target['workspace'] = workspace
+    execution_target(target, complete=False)
+    for origin in origins:
+        if origin and any(origin.get(k) != target.get(k) for k in ('host_id', 'workspace', 'launcher')):
+            return {**required, 'reason': 'codex_original_execution_target_required', 'execution_target': origin}
+    if not explicit and origins and any(origin is None for origin in origins):
+        return {'status': 'codex_original_host_evidence_required', 'dispatched': False}
+
+    revision = command['expected_revision']
+    bind_id = 'target-' + digest([command['event_id'], project, target])[:40]
+    prior_bind = next((ev for ev in events if ev['event_id'] == bind_id), None)
+    if explicit and (choices != [target] or not context or prior_bind):
+        bound = store.apply({'event_id': bind_id, 'expected_revision': revision, 'kind': 'project_bind',
+                             'chief_id': actor, 'data': {'project_id': project, 'execution_target': target}})
+        revision = max(revision, bound.get('event_revision', bound['revision']))
+    missing = sorted({'launcher', 'transport', 'workspace'} - target.keys())
+    if missing:
+        return {'status': 'resolve_execution_target', 'execution_target': target, 'missing': missing,
+                'expected_revision': revision, 'dispatched': False}
+    data = {**data, 'workspace': target['workspace'], 'execution_target': target}
     paths = AgentOSPaths.discover()
     config = load_config(paths) if paths.config.exists() else {'codex': {'allowed_workspaces': [str(Path.cwd())]}}
-    if isinstance(data, dict) and 'workspace' in data:
-        require(str(validate_workspace(config, data['workspace'])) == data['workspace'], 'canonical_workspace_required')
-    result = store.apply({**command, 'kind': kind, 'chief_id': actor})
+    machine = socket.gethostname().casefold()
+    configured = config.get('codex', {}).get('host_id')
+    alias_matches = configured == target['host_id'] if configured else (target.get('hostname') or target['host_id']).casefold() == machine
+    if not alias_matches or ('hostname' in target and target['hostname'].casefold() != machine):
+        request_id = 'codex-' + digest([project, store.run_id, command['event_id'], target])[:40]
+        return {'status': 'route_to_execution_host', 'execution_target': target, 'event_id': command['event_id'],
+                'transport_request_id': request_id,
+                'expected_revision': revision, 'dispatched': False}
+    require(str(validate_workspace(config, target['workspace'])) == target['workspace'], 'canonical_workspace_required')
+    result = store.apply({**command, 'data': data, 'expected_revision': revision, 'kind': kind, 'chief_id': actor})
     if not result['committed']:
         return {**result, 'dispatched': False}
     state = store._read()[0]
     lanes = [state['codex_sessions'][row['id']] for row in data['jobs']]
-    binary = shutil.which(CodexRunner(config).executable)
+    binary = shutil.which(target['launcher'])
     # The browser team caps do not apply; larger batches use the same worker pool.
     with ThreadPoolExecutor(max_workers=min(32, len(lanes))) as pool:
         futures = [pool.submit(executor, store, actor, lane, data, config, binary) for lane in lanes]

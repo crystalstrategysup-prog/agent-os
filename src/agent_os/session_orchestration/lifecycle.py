@@ -257,6 +257,8 @@ def finish(state, data, at):
 
 def reduce_event(state, run, event):
     kind, data, at = event['kind'], event['data'], event['at']
+    if state is not None and 'project_host_policy' in event:
+        state['project_host_policy'] = number(event['project_host_policy'], 1, 1)
     if state is not None and 'surface_policy_version' in event:
         state['surface_policy_version'] = number(event['surface_policy_version'], 1, 1)
     before = chief_profile.decision_basis(state) if state and chief_profile.enabled(state) else None

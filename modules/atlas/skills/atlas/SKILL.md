@@ -24,7 +24,7 @@ agent reasoning; its source remains canonical and its proof must be retained.
 In every Chat/Work session, keep the Chief/main agent on planning, delegation,
 monitoring, acceptance and communication. Delegate substantive research, edits,
 artifact authoring and execution checks to supported native workers or Codex CLI
-sessions in the coordinator's local Linux environment. Only those executors
+sessions on the host where the project lives and runs. Only those executors
 develop the product. A simple CLI or native leaf can do its own work. If one
 executor is unavailable, assign another authorized executor or retain the gap.
 The Chief and browser parents always retain management and acceptance.

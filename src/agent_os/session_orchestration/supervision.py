@@ -195,7 +195,7 @@ QUIET_INSTRUCTION = (
 
 
 CURRENT_INSTRUCTION = (
-    'Chief and browser managers coordinate and review. Delegate substantive work to native workers or local Linux '
+    'Chief and browser managers coordinate and review. Delegate substantive work to native workers or project-host '
     'Codex CLI sessions. In quiet mode check every 600 seconds by default. Use the exact owner-selected interval '
     'when specified. Keep that cadence across idle and busy work. Preserve the existing absolute UTC next_check_at. '
     'An earlier result or a one-minute recovery confirmation can wake the coordinator. Keep routine checks internal. '
@@ -274,6 +274,7 @@ def describe(state, parent=None, *, ultrafast=False, interval_seconds=None, hist
     reasons = ['completion', 'material_blocker', 'owner_decision']
     return {
         **previous, 'version': 2 if historical else 3, 'mode': 'quiet', 'timing': timing,
+        **({'codex_location': 'project_host'} if state.get('project_host_policy') and not historical else {}),
         'recorded_policy_version': own.get('version', run.get('version')),
         'service_tier_affects_interval': False, 'default_interval_seconds': DEFAULT_INTERVAL_SECONDS if historical else CURRENT_INTERVAL_SECONDS,
         'automatic_min_interval_seconds': DEFAULT_INTERVAL_SECONDS if historical else CURRENT_INTERVAL_SECONDS, 'interval_seconds': interval,
@@ -312,5 +313,8 @@ def packet_delegation(state, base):
     return delegation(base) if state['supervision_policy']['version'] == 1 else quiet_delegation(base)
 
 
-def packet_instruction(version):
+def packet_instruction(version, *, codex_location=None):
+    if version == 3 and codex_location != 'project_host':
+        # rc2080 assignment and bootstrap packet digests included this literal.
+        return CURRENT_INSTRUCTION.replace('project-host', 'local Linux')
     return {1: INSTRUCTION, 2: QUIET_INSTRUCTION, 3: CURRENT_INSTRUCTION}[version]

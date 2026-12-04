@@ -1,3 +1,12 @@
+# 0.8.0rc2081 — run terminal Codex on the project's host
+
+- Resolve the terminal workspace on the device where the project lives and runs.
+  Save the owner's selection with the project and reuse it after Chief changes.
+  Ask one host question when the current request and project record leave the target unresolved.
+- Use an authorized connection and the project's configured launcher. Keep the
+  original job, thread or attempt, and result in the project journal. Preserve a
+  blocked host assignment for reconciliation.
+
 # 0.8.0rc2080 — browser session routing and terminal Codex sessions
 
 - Treat “session” and “Chat session” as browser Chat. Start browser Work only

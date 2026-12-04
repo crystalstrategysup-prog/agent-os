@@ -1,5 +1,6 @@
 """The project journal owns reservations and exact terminal-session episodes."""
 
+import socket
 import threading
 from uuid import uuid5, NAMESPACE_URL
 
@@ -17,7 +18,9 @@ def setup_run(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv('AGENTOS_USER_HOME', str(tmp_path / 'private-config'))
     store = RunStore(tmp_path / 'journal', 'development')
-    store.create({'event_id': 'init', 'chief_id': 'chief', 'objective': 'Check routing', 'protocol_version': 2})
+    store.create({'event_id': 'init', 'chief_id': 'chief', 'objective': 'Check routing', 'protocol_version': 2,
+                  'project_id': 'example', 'execution_target': {'host_id': socket.gethostname(), 'workspace': str(tmp_path),
+                                                               'launcher': 'codex', 'transport': 'terminal'}})
     return store
 
 
@@ -184,3 +187,61 @@ def test_active_client_returns_tool_result_to_the_original_worker_turn(tmp_path)
         deliver(tmp_path / 'mailbox', row['ticket'], {'content': [], 'structuredContent': {'hosts': [], 'activation': 'ENABLED'}})
         assert running.result(timeout=3)['status'] == 'completed'
     assert rpc.replies[0]['id'] == 53 and rpc.replies[0]['result']['success'] is True
+
+
+def test_project_device_selection_persists_without_touching_remote_workspace(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('AGENTOS_USER_HOME', str(tmp_path / 'private-config'))
+    journal = tmp_path / 'journal'
+    def create(name, project='example'):
+        store = RunStore(journal, name)
+        store.create({'event_id': 'init', 'chief_id': name, 'objective': 'Inspect project',
+                      'project_id': project, 'protocol_version': 2})
+        return store
+
+    a = create('first')
+    command = batch(a, 2)
+    del command['data']['workspace']
+    assert submit(a, 'codex-start', command)['status'] == 'execution_target_required'
+    target = {'host_id': 'remote-device', 'hostname': 'observed-device', 'transport': 'owner-connector',
+              'workspace': '/remote/example', 'launcher': 'codex'}
+    command['data'].update(execution_target=target, project_id='different')
+    with pytest.raises(ValueError, match='project_identity_conflict'):
+        submit(a, 'codex-start', command)
+    assert a.status()['revision'] == 1 and 'execution_target' not in a.status()['project_work']
+    command['data']['project_id'] = 'example'
+    monkeypatch.setattr('agent_os.session_orchestration.codex_team.validate_workspace',
+                        lambda *_: pytest.fail('remote workspace probed on coordinator'))
+    destination = submit(a, 'codex-start', command)
+    assert destination['status'] == 'route_to_execution_host' and destination['execution_target'] == target
+    assert submit(a, 'codex-start', command) == destination
+    b = create('successor')
+    fresh = batch(b, 1)
+    del fresh['data']['workspace']
+    assert submit(b, 'codex-start', fresh)['execution_target'] == target
+
+    replacement = {**target, 'host_id': 'different-device', 'hostname': 'observed-replacement'}
+    fresh['data']['execution_target'] = replacement
+    assert submit(b, 'codex-start', fresh)['execution_target'] == replacement
+    c = create('later')
+    new = batch(c, 1)
+    del new['data']['workspace']
+    assert submit(c, 'codex-start', new)['execution_target'] == replacement
+    unrelated = create('unrelated', 'different')
+    other = batch(unrelated, 1)
+    del other['data']['workspace']
+    assert submit(unrelated, 'codex-start', other)['status'] == 'execution_target_required'
+
+
+def test_known_host_can_resolve_technical_fields_without_asking_owner_again(tmp_path, monkeypatch):
+    store = setup_run(tmp_path, monkeypatch)
+    command = batch(store, 1)
+    del command['data']['workspace']
+    command['data']['execution_target'] = {'host_id': 'another-device'}
+    missing = submit(store, 'codex-start', command)
+    assert missing['status'] == 'resolve_execution_target' and 'question' not in missing
+    assert missing['missing'] == ['launcher', 'transport', 'workspace']
+    assert store.status()['project_work']['execution_target'] == {'host_id': 'another-device'}
+    command['expected_revision'] = missing['expected_revision']
+    del command['data']['execution_target']
+    assert submit(store, 'codex-start', command)['status'] == 'resolve_execution_target'

@@ -451,7 +451,7 @@
     {
       "bytes": 23961,
       "path": "skills/atlas/SKILL.md",
-      "sha256": "b49dc8bd2bcb893b881cc573eac230f808153af20872de7f375321d3647cc7be",
+      "sha256": "89e2cb9f0c9076b4d07adb8f036c08e0420ccf7326ea622e030935cdd3eaea46",
       "source_bytes": 14379,
       "source_sha256": "c5c841e5cdfbd55edad3835840e9c5ce4e36f0cf733855896813040983ca18cf"
     },
@@ -589,9 +589,9 @@
       "source_sha256": "845c1c6ab2d33d4bef866a91dd17e13f1d34f2aed454b3792c03278a558e1b31"
     },
     {
-      "bytes": 15676,
+      "bytes": 15681,
       "path": "skills/atlas/references/workflow.md",
-      "sha256": "458660375b071b4b1d65ba06fb64e778a74d713894663335e78cb1fcb9a8657e",
+      "sha256": "2a3c3bcead9ca1e03481322fe95b85dda0570408a785844d9253b4a3ffd89d91",
       "source_bytes": 15495,
       "source_sha256": "302b4d770a8ea305b62cafbf39a2254a8452e1a7bfb78a93e2d253ee05b4902a"
     },
@@ -1086,7 +1086,7 @@
   },
   "schema": "agent-os.atlas-source/v1",
   "selected_file_count": 74,
-  "selected_tree_sha256": "30a0cdae1f462ab287ea5ba6ed3a3ade7f0d651d5f854eed238d5330fdb9aa5f",
+  "selected_tree_sha256": "e6ab5bb81ef8f6b2b48bcd2f7d15740a4d2f5fb8991646ff631373f518983752",
   "session_orchestration_increment": {
     "base_commit": "7687578fa72551782f4eee35483966cd7ad3f0de",
     "changed_files": [
@@ -1209,5 +1209,16 @@
     "previous_selected_tree_sha256": "c619ed19d7a160efed1ffb584317bab89ee8df2089a08d004c1d5706bfc85b3d",
     "selected_tree_sha256": "30a0cdae1f462ab287ea5ba6ed3a3ade7f0d651d5f854eed238d5330fdb9aa5f",
     "scope": "Delegate development exclusively to native workers or local Linux Codex CLI sessions. Use a ten-minute default for new quiet cycles."
+  },
+  "codex_project_host_increment": {
+    "version": "0.8.0rc2081",
+    "changed_files": [
+      "skills/atlas/SKILL.md",
+      "skills/atlas/references/workflow.md"
+    ],
+    "base_commit": "d6b548bb589a4a3ab377572ab1f91e8555a7c5c3",
+    "previous_selected_tree_sha256": "30a0cdae1f462ab287ea5ba6ed3a3ade7f0d651d5f854eed238d5330fdb9aa5f",
+    "selected_tree_sha256": "e6ab5bb81ef8f6b2b48bcd2f7d15740a4d2f5fb8991646ff631373f518983752",
+    "scope": "Terminal Codex runs on the device bound to the project across Chief changes."
   }
 }
