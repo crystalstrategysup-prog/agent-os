@@ -58,7 +58,7 @@
     {
       "id": "session_launch",
       "path": "SESSION_LAUNCH.md",
-      "sha256": "dd64198a9d1c42dc8c150a343d45e1453bfc251439b61dbc73caa9604ebcc7d6",
+      "sha256": "2e0cb32023d9cc45eade6611b506c92fd4d303559b7859e5b393017ff03d623a",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "bfc3014228d08d3153cc7e45c3ceeeb73b348c889d8ed3b2010b0b379722ed9e",
+      "sha256": "267831c04c345017f6362c5c06d0aeb7b3904207c6be799b8cd9257b897230b4",
       "status": "SOURCE_CONTRACT"
     },
     {

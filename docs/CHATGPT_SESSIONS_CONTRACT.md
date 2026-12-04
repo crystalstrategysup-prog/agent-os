@@ -30,6 +30,12 @@ source begins with `work.agent_read_observed=false`; neither packet construction
 nor publication reads it on the recipient's behalf. Old sources without Work
 metadata keep their original interpretation and packet bytes.
 
+Runs carrying `chief_source.work` require AgentOS 0.8.0rc2082 or a later compatible
+reader. The strict source validator in rc2081 rejects the new field. Before a
+core rollback, retain a compatible reader and continuation route for these runs;
+do not strip Work metadata, rewrite a frozen snapshot or discard history to make
+an older reader accept it. This requirement does not migrate older run snapshots.
+
 Delivery follows the same frozen source: hired-parent packets carry
 `assignment.work`, terminal Codex requests carry `request.context.work` into
 their prompt, and direct Chief-helper spawn/followup JSON carries `work`.
