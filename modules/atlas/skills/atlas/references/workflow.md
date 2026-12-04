@@ -55,9 +55,16 @@ results; do not require all audit findings to be fixed before independent work.
 | Writer for a specific resource | Serialize prepared changes to a shared file/matrix, publish its new facts before waiting, check the previous revision, and preserve history. |
 | Reviewer accepting the result | Check criteria in the required scope and bind the decision to the exact basis. |
 
-One agent may perform multiple roles when the criteria permit. Require independent
-acceptance where a criterion or project process calls for it. Do not appoint a
-permanent separate documenter solely for Atlas.
+In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
+accepts returned results and communicates. Delegate substantive research,
+implementation, authoring, integration execution and execution checks to
+supported native workers or Codex CLI on the bound project host. Only those workers
+develop the product. Chief and browser parents distribute assignments, monitor
+progress and accept returned results. A leaf executor or reviewer can do its
+assigned work directly. If neither executor is available, retain the affected
+assignment and continue other eligible coordination. Require independent acceptance where the criterion or
+project process calls for it. Do not appoint a permanent separate documenter
+solely for Atlas.
 
 Assigning work does not grant rights to another actor's resource. Preserve one
 writer for a shared file and an explicit handoff. Give parallel implementers
@@ -81,6 +88,17 @@ checkpoint, without a new event, release or broad check. Workers return deltas
 through their existing authorized route; they do not become shared-matrix writers.
 If the source was already committed by the established project method, `finish`
 publishes it once. Do not run an extra finish after a completed checkpoint.
+
+At session start briefly announce quiet mode and subagent execution: automatic
+internal checks every 10 minutes by default for every tier, or the owner's exact
+fixed interval. An explicit interval takes priority. Use the selected interval
+for mandatory internal checks, preserving one absolute target through bounded
+wait slices. Keep due checks and automatic adaptation out of chat; report
+completion, material blockers or an owner decision promptly. Acknowledge an
+owner policy change. Inspect early returns and hard deadlines, use actual
+delivery capability and disclose real continuation limits. No model/speed
+change or background scheduler follows. Read AgentOS `docs/WORK_COORDINATION.md`
+and the existing sessions contract for exact automatic selection and fields.
 
 Keep dispatch, receipt and confirmed execution distinct. A queued or uncertain
 dispatch is not activity evidence; record its actual outcome and reconcile the

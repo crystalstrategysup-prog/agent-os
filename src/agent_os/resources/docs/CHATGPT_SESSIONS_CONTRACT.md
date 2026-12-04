@@ -2,6 +2,17 @@
 
 `agentos sessions` retains local Codex discovery. Its subcommands coordinate one expressly selected project run from a private POSIX directory. The chief translates the owner's ordinary-language objective into scoped assignments, uses supported browser and native controls, and records their readbacks. The directory contains private task nonces, return addresses and evidence references. Keep it outside public source and product output. The browser operating procedure is in [CHATGPT_ORCHESTRATION.md](CHATGPT_ORCHESTRATION.md).
 
+For new assignments, route «сессия» and «сессия чат» to browser Chat. Browser
+Work («Работа») needs an express Work request. «Сессия Codex» and «сессия
+кодекса» use the terminal Codex CLI [launch and continuation route](SESSION_LAUNCH.md).
+The terminal count is independent of the browser plan's three Chat and six
+Work parent limits. Use Standard speed for new Work and Codex assignments.
+Use `sessions resolve-surface LABEL` for a normalized session label. On browser
+plan/parent input, record the owner's explicit Work request as
+`owner_instruction: {"work": true}`. Add `"speed": "fast"` or `"ultrafast"`
+in that object only for an existing explicit owner selection of that speed.
+A new child needs an instruction covering its own scope.
+
 ## Chief activation
 
 New runs default to protocol 4. It freezes the strict owner profile, actual
@@ -17,27 +28,105 @@ The successor resolves and verifies the packet,
 checkpoint and archive in its own `handoff_readback`, then records adoption of
 the pinned source. The run tracks its three direct handles, each returned
 report and concrete use.
-`sessions wait --root ROOT --run RUN --after-revision N [--until UTC_TIME]`
+The Chief and every Chat/Work main agent delegate substantive work and retain
+planning, orchestration, acceptance and communication. Native leaf workers do
+their assigned work without compulsory recursive delegation. Missing native
+capability remains explicit. Assign development to a native worker or terminal
+Codex CLI on the host where the project lives and runs. Neither Chief nor a browser
+parent takes over implementation on delivery failure. The policy
+is an operating instruction, not provider enforcement.
+
+An optional `supervision_policy` in the existing init, `parent` or `configure`
+input for new policy has `version:3`, `mode:"quiet"` and optional `interval_seconds`.
+Omitting the interval selects automatic internal checks; an explicit integer
+from 1 through 86400 seconds selects a fixed owner interval and takes priority.
+Thus 180 and 1800 seconds are valid explicit choices. Current-Chief `chief_observe` (protocol 4) or
+`chief_capabilities` (protocol 3) can update that Chief's policy through their
+existing bound event. Apply a changed owner interval in the same journal
+with `supervision_set`, using `policy: {"version":3,"mode":"quiet","interval_seconds":600}`
+for ten minutes and an optional `parent_id` to scope the change to one parent.
+Record the actual new decision once. Preserve the original wait deadline.
+
+The ordinary interval is 600 seconds for all models, service tiers and
+worker states. The new 10-minute instruction supersedes the earlier 30-minute
+order for subsequent cycles in the scoped work. Retain prior deadlines,
+timestamps and observed work. A later explicit scoped instruction takes
+priority. Earlier quiet-policy versions retain their own historical timings.
+Earlier real events and hard deadlines still wake the supervisor. A saved explicit interval remains effective until superseded by a later
+applicable owner choice.
+With no parent policy, the parent inherits the run's fixed interval. An explicit
+parent version-3 policy without `interval_seconds` instead selects AUTO for that
+scope. Retained versions 1 and 2 keep their own policy semantics. Service-tier metadata
+and the retained `--ultrafast` option change neither cadence nor provider settings.
+
+New intakes default to policy version 3 and quiet mode; new tasks use
+`active_wait_version:3`. Intake and Chief bootstrap packets freeze their policy
+and initial notice. Historical policy-version-1 and version-2 packets retain
+their exact bytes; live `status`, `next` and `wait` expose the current quiet
+policy separately. A retained
+`--until` preserves its existing cycle; when that cycle's interval was not
+supplied, it may remain UNKNOWN with no new startup notice. Do not substitute
+the configured next-cycle interval or infer an interval from remaining time.
+
+Compatibility preserves historical journals and packets when read by the new
+runtime. It is not bidirectional: earlier strict reducers reject new
+`supervision_policy` fields and the new task policy marker. Keep an earlier
+reader bound to its unchanged historical journal; a journal that contains the
+new policy needs a capable reader for continuation. Switching an installed
+binary back does not migrate that journal, and the managed installer does not
+validate this separate session store. Preserve the original records and
+runtime paths rather than removing policy fields or replaying effects.
+
+At session start the Chief/main agent gives one brief quiet-mode notice in the
+user's chat language: subagents do the work, internal checks are automatic every
+10 minutes by default or use the owner's exact fixed interval, and chat is for
+completion, material blockers or an owner decision. Acknowledge an owner policy
+change once. A due internal check does not
+require routine chat prose (`current_chat_update_required:false`). The notice
+is required behavior, not an admission gate or proof of delivery. Delivery
+remains UNKNOWN until observed through the actual chat surface. Disclose real
+continuation/delivery limits; no scheduler is started. See
+[the coordination contract](WORK_COORDINATION.md#quiet-mode-and-internal-supervision).
+
+`sessions wait --root ROOT --run RUN --after-revision N [--until UTC_TIME] [--interval-seconds N]`
 is a read-only way for an active coordinator to await the next check. Scope a
 parent check with `--parent P`. Its `parent_blockers` map identifies the actionable roadmap items owned by that parent and preserves each reason and next action. Read those alongside the ongoing assignment. The first call without `--until` sets the
-absolute UTC target to the current clock plus 180 seconds, or 60 seconds for an
-explicitly observed ultrafast service tier (`--ultrafast` or the current
-parent’s recorded `observed.speed`). Ultra reasoning effort alone uses the
-ordinary interval. Read `wait.interval_seconds` and `wait.next_check_at`.
+absolute UTC target to the current clock plus the effective interval.
+`--interval-seconds` supplies a fixed invocation override within the same
+1–86400-second bounds, including a value below the ordinary 600-second interval.
+It represents an explicit owner choice, not an automatic optimization.
+The flag changes no model or provider speed. Read `wait.next_check_at` and
+`wait.cycle_interval_seconds` for the current cycle. With only an inherited
+deadline, that cycle interval is `null`/unknown; `wait.interval_seconds` and
+`wait.configured_next_cycle_interval_seconds` describe the configured next new
+cycle, not the interval previously announced for the retained deadline.
 Pass the original target in `--until` on subsequent slices. An earlier
-requested boundary is honored and a later one is capped at the policy horizon. A supervisor already waiting on an external
+requested boundary is honored; an explicit `--until` remains the exact retained
+UTC deadline and is not capped to the next-cycle policy horizon. Actual earlier
+boundaries and fresh events still wake the supervisor. A supervisor already waiting on an external
 action can repeat `--awaiting ACTION:ID` for its actual outstanding requests,
 for example `--awaiting send_chief_first_message:cursor-chief-g2`. Check
 `wait.ready_actions` for scoped action keys. Other eligible work still wakes
-the supervisor. The response contains the current next actions
+the supervisor. A full response contains the current next actions
 and `wait.outcome`, `wait.next_check_at`, `wait.checked_at`. Outcomes include
 `completed`, `unread_results`, `journal_changed`, `due`, `ready_work`,
 `time_boundary` and `slice_elapsed`. One wait slice is at most 45 seconds inside the 60-second outer bound.
-Continue eligible work or poll again in the current response with the original
-UTC target. Read the clock again before waiting. If already due, read the
+An unchanged `slice_elapsed` returns only compact continuation data; full state,
+policy and startup-notice prose are omitted. Its `terminal:false`,
+`continuation_required:true` and `actions_omitted:true` distinguish `actions:[]`
+from completion or an empty work queue; the original deadline remains in `wait`.
+Real events, due checks and ready work return the full view. Use `status`, `next` or a full wait
+response when that information is actually needed. Prefer supported passive
+native wait or push delivery. Continue an unchanged slice with the original UTC
+target without new provider snapshots, progress prose or a deadline reset. The short transport
+slice is separate from the supervision cadence; local polling within one CLI
+call does not establish main-model wake frequency. Longer intervals alone do
+not prove fewer resumptions or provider idle behavior.
+Continue eligible coordination or wait again in the current response. Read the
+clock again before waiting. If already due, read the
 journal immediately. The wait reads the run journal. For an expected browser ACK,
 host receipt or native completion outside that journal, inspect its original
-surface at the scheduled check or on the next returned slice. Record the actual
+surface at the scheduled check or on a fresh relevant signal. Record the actual
 observation before treating it as progress. A planned same-Chief restore uses
 its own checkpoint.
 
@@ -151,16 +240,29 @@ instruction or actual platform requirement.
 | `response_stop` | Empty details. A newly authorized effect permits one click on the exact bound control. |
 | `response_stop_readback` | Give the original `attempt_id`, a fresh `observation` with the same fields as above, and `outcome` of `unknown`, `still_generating`, `stopped`, `completed`, `waiting_user` or `replaced`. Reconcile an unresolved click on its own attempt. |
 | `response_reconciled` | Give `evidence` and the `operations` checked. Each has the original `operation_id`, `status` of `running`, `unknown`, `absent` or `completed`, `needs_decision` for this continuation, and direct `evidence`. Continue reconciling outstanding operations even after the UI resumes. |
-| `response_continue` | Supply matching `checkpoint_sha256` and `message_sha256`. A newly committed event authorizes the one checkpoint message on the same tab. |
+| `response_continue` | Supply matching `checkpoint_sha256` and `message_sha256`. A newly committed event authorizes one checkpoint message on the original tab after a confirmed Stop, or, after the qualified second Stop and wait, in a new browser Chat using `new_chat: {"mode":"chat_pro","surface_ref":"NEW_TAB_REF"}`. Verify the new conversation URL in its readback. |
 | `response_continue_readback` | Bind `attempt_id`, `outcome` and `evidence`. For `delivered` or `started`, verify the exact `message_sha256` and distinct observed `user_ref`. For `started`, identify a distinct new `activity_ref`. Reconcile `unknown` on its original attempt. |
 
-A new response watch retains its timing policy in its journal event. For ordinary stall recovery, allow about five minutes without substantive progress, check the same response again and act under its existing authority. After a physical Stop, allow about a minute for confirmation. If the same generation still runs and Stop is available, issue the second Stop and allow it another confirmation interval. A pending report preserves the original effect. Retained historical watches replay their own policy.
+A new response watch retains its timing policy in its journal event. For new watches the store stamps `stall_policy_version:3`. Observations
+include the observed reasoning and work-file digests (`reasoning_sha256`
+and `files_sha256`). Record `ui_limit` as `429` or `limit` when observed.
+For a new watch, compare two inspections of the same response more than
+five minutes apart. Compare visible answer/reasoning activity, tools and the
+actual state of the assigned work files with the initial inspection. Unreadable
+files or a UI rate limit leave work unknown. Never reload a working page.
+After an authorized Stop, wait about 60 seconds on the same document before
+checking. If it is still generating and Stop is available, issue the second
+Stop. Wait about 60 more seconds. If no result arrives, start a new browser
+Chat on the same project and journal from the verified checkpoint. Preserve
+old children, original operation IDs, uncertain effects and conflicting writers.
+Continue disjoint work. The new Chat follows actual service availability and
+permissions. Retained historical watches replay their own policy.
 
 ### Requested supervisor controls
 
 For a real directed stop, checkpoint or restart, the Chief, its authorized direct helper or a manager controlling its own native child may issue `supervisor_order`. Supply the existing task `identity`, `issuer`, `action`, original `operations` and `evidence`. A helper also supplies its `helper_role` and `delegation_evidence`. A manager names its existing `child_id`. The order ID is the journal event ID. The normal assignment and result workflow continues independently.
 
-Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
+Aim to quiesce and document the affected work in about two minutes and report its observed state in about three minutes. This is the operation's management readback; quiet mode separately governs owner-chat messages. A status report can say pending or unknown while an asynchronous browser operation settles. `supervisor_order_effect` binds a specific action to that original task and target. Each physical Stop uses the original response. A repeat binds the actual first attempt, its observed execution time, ongoing generation and available control. A native target uses its recorded child ID, provider ID, session ID and native path. `supervisor_order_readback` retains original operation IDs, writer state, evidence, actual checkpoint or restarted activity. A saved checkpoint and released writers are required for a replacement. Keep the affected scope protected through uncertain outcomes and continue separate work.
 
 ### Actionable feedback
 
@@ -184,7 +286,7 @@ each new assignment through that parent.
 | `chief_bootstrap` | Supply `chief_id`, `surface_ref`, `source` with `ref` and `sha256`, and the permanent `url` when already bound. Read the returned packet and the one-attempt authorization. |
 | `chief_bootstrap_readback` | Bind `chief_id`, original `attempt_id`, `surface_ref`, `url`, `outcome` and `evidence`. A delivered readback includes the matching `packet_sha256` and distinct `user_ref` and `assistant_ref`. On uncertainty reconcile the original attempt. |
 | `chief_ack` | Record `chief_id`, `assistant_ref`, `packet_sha256`, the Chief's `source` readback, `mode:chat_pro`, observed Pro model label in `observed`, native `capabilities` and `evidence`. This records delivery and source qualification. |
-| `chief_capabilities` | Refresh unavailable or unknown controls on the bound Chief conversation using `chief_id`, `url`, observed `capabilities`, `mode`, `observed` settings and `evidence`. Reinspect existing helper identities before another launch. |
+| `chief_capabilities` | Refresh unavailable or unknown controls on the bound Chief conversation using `chief_id`, `url`, observed `capabilities`, `mode`, `observed` settings and `evidence`. Optional `supervision_policy` updates that Chief's effective cadence without changing historical packets. Reinspect existing helper identities before another launch. |
 | `chief_helper_plan` | Select `chief_id` and one `duty` from `roadmap`, `contracts`, `acceptance`. Commit the intent before the native attempt. Use `child_readback` for the returned `child_id`, operation and actual provider handle. Follow up through `child_control` on that handle. |
 | `chief_helper_hold` | When the native control or a slot is unavailable, record `chief_id`, `duty`, observed `reason`, `evidence` and `next_action`. The duty stays visible. Independent parent work can proceed with the missing duty accounted for. |
 | `child_result` | While a native worker of the hired Chat or Work parent is bound, record `child_id`, `activity_ref`, `summary` and `evidence`. Link the actual returned work to its assignment. Release its writer before the parent submits RESULT. |
@@ -283,8 +385,8 @@ against its full criteria.
 
 | Event | Required data and effect |
 | --- | --- |
-| `parent` | `parent_id`, `mode` (`chat_pro` or `work`), `role` (`worker` or `supervisor`). Optional `requested`, imported `started_at`, rare Work Astra `agreement`. Records a lane ahead of browser setup. |
-| `configure` | `parent_id`, `mode`, `surface_ref`, `observed`, `evidence`. Optional permanent `url`, `capabilities`. Supply the read-back mode, model, effort and speed labels. An unknown or conflicting required selection holds dispatch. A documented unavailable parent speed control can waive the preferred Ultrafast setting. |
+| `parent` | `parent_id`, `mode` (`chat_pro` or `work`), `role` (`worker` or `supervisor`). Optional `requested`, imported `started_at`, rare Work Astra `agreement`, `supervision_policy`. Records a lane ahead of browser setup. |
+| `configure` | `parent_id`, `mode`, `surface_ref`, `observed`, `evidence`. Optional permanent `url`, `capabilities`, `supervision_policy`. Supply the read-back mode, model, effort and speed labels. An unknown or conflicting required selection holds dispatch. For a new Work selection, Standard is the default. An accelerated selection requires an explicit owner request for that specific speed and scope. Record the actual speed control and its readback. Preserve UNKNOWN for unobservable effective speed. |
 | `assign` | A roadmap assignment uses `task_id`, `parent_id`, `roadmap_item`. A standalone assignment uses `task_id`, `parent_id`, `objective`, `write_scope`, `dependencies`. Optional fields include `development_level`, `criteria`, `base` (40/64 lowercase hex), logical relative `worktree`, `canary` (`path`, `sha256`), `instructions`, `deadline`, `continues` and `requirements`. The packet carries its exact run, parent, task, episode and nonce. |
 | `dispatch` | `task_id`, `observation`. Reserves the parent and write scopes, verifies accepted dependencies and commits the assignment send intent. The newly committed receipt returns the packet, surface and `external_attempt_once:true`. Send that exact packet once. |
 | `readback` | `task_id`, `attempt_id`, `outcome`, `evidence`. For `delivered` supply the exact `packet_sha256`, permanent `url`, observed `user_ref` and distinct subsequent `assistant_ref`. A version 2 delivered receipt includes the original `surface_ref` on each readback. An unknown outcome retains the reservation. Only authoritative absence on the original surface and URL captured at dispatch reopens dispatch. While a temporary-tab dispatch is unknown, `configure` cannot attach a new URL; a matching delivered readback establishes it. |
@@ -337,7 +439,7 @@ Version 2 child absence and release require substantive evidence. A placeholder
 such as `UNKNOWN` records no authoritative absence and cannot release a writer.
 Unknown outcomes remain available for reconciliation under their original ID.
 
-In protocol 3 the Chief's three assistants request GPT-6.2 Astra at Ultra. A hired Chat requests GPT-6.2 Astra with reasoning effort chosen for its worker's assignment. A hired Work parent requests GPT-6.2 Sol with task-selected effort, usually medium or high, and preferred Ultrafast where the control exposes it. Existing protocol-2 journals retain their recorded profiles. Work parent Astra requires a scoped agreement and standard speed. On lanes with a selectable family version, recheck the supported catalog and the lane’s recorded profile. The child's effective model, effort and speed start at `UNKNOWN`. UI choices, requested settings and effective native runtime claims occupy distinct fields. No service tier is inferred from a parent's UI.
+In protocol 3 the Chief's three assistants request GPT-6.2 Astra at Ultra. A hired Chat requests GPT-6.2 Astra with reasoning effort chosen for its worker's assignment. A hired Work parent requests GPT-6.2 Sol with task-selected effort, usually medium or high, and, in historical profiles, could prefer Ultrafast where the control exposed it. Retain original recorded settings when replaying those journals. Apply the current owner's speed instruction to new work. Existing protocol-2 journals retain their recorded profiles. Work parent Astra requires a scoped agreement and standard speed. On lanes with a selectable family version, recheck the supported catalog and the lane’s recorded profile. The child's effective model, effort and speed start at `UNKNOWN`. UI choices, requested settings and effective native runtime claims occupy distinct fields. No service tier is inferred from a parent's UI.
 
 ## Checkpoint, archive and handoff
 

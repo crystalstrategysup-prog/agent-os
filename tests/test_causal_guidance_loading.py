@@ -261,7 +261,7 @@ def test_guidance_refuses_invalid_actual_resource_without_fabricated_fallback(tm
     elif invalid == "empty":
         data = (guidance.START + "\n\n" + guidance.END).encode()
     elif invalid == "oversize":
-        data = guidance.START.encode() + b"x" * (guidance.MAX_SECTION_BYTES + 1) + guidance.END.encode()
+        data = guidance.START.encode() + b"x" * (guidance.MAX_PROJECT_DEVELOPMENT_BYTES + 1) + guidance.END.encode()
     elif invalid == "document":
         data += b"x" * guidance.MAX_DOCUMENT_BYTES
     elif invalid == "utf8":

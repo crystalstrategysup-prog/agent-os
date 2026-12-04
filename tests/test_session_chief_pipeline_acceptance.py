@@ -102,7 +102,8 @@ class ChiefPipelineAcceptance(SessionJournalFixture):
 
     def hire(self, lane):
         obs = self.observation(lane)
-        self.apply('parent', 'hire-' + lane, parent_id=lane, mode=obs['mode'], role='worker')
+        self.apply('parent', 'hire-' + lane, parent_id=lane, mode=obs['mode'], role='worker',
+                   **({'owner_instruction': {'work': True, 'speed': 'ultrafast'}} if obs['mode'] == 'work' else {}))
         obs.pop('checked_at')
         self.apply('configure', 'configure-' + lane, parent_id=lane, **obs)
 

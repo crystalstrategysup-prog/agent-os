@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervisor_orders
+from . import bootstrap_reference, codex_lanes, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -52,7 +52,8 @@ WAIT_READY_TARGET = {
 def queue(state, now, events=(), *, original_bindings=False):
     actions = []
     view = {'schema': 'agentos.chatgpt-poll/v1', 'run_id': state['run_id'], 'revision': state['revision'],
-            'checked_at': timestamp(now), 'current_live_child_count': UNKNOWN, 'actions': actions}
+            'checked_at': timestamp(now), 'current_live_child_count': UNKNOWN, 'actions': actions,
+            'supervision': supervision.describe(state)}
     roadmap = roadmap_view(state, timestamp(now))
     if strict(state) or 'roadmap' in state:
         view.update(roadmap=roadmap, goal_status=roadmap['goal_status'])
@@ -175,6 +176,7 @@ def queue(state, now, events=(), *, original_bindings=False):
                     'reconcile_chief_native_operation': 2, 'prepare_chief_helper': 3,
                     'use_chief_helper_result': 4}
         actions.sort(key=lambda row: priority.get(row['action'], 7))
+    actions.extend(codex_lanes.actions(state))
     actions.extend(stall.actions(state, now))
     actions.extend(supervisor_orders.actions(state, now))
     actions.extend(results.pending_actions(state))
@@ -256,7 +258,7 @@ class RunStore:
         state = None
         seen = set()
         for revision, event in enumerate(events, start=1):
-            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'))
+            fields(event, ('revision', 'event_id', 'kind', 'data', 'at', 'token', 'chief_id'), ('surface_policy_version', 'project_host_policy'))
             require(type(event['revision']) is int and event['revision'] == revision, 'journal_revision')
             key = identifier(event['event_id'])
             participant = event['kind'] in ('result', 'feedback')
@@ -269,7 +271,7 @@ class RunStore:
     def status(self):
         state, _events = self._read()
         result = {**state, **{k: state['rotation'][k] for k in ('started_at', 'checkpoint_at', 'deadline')},
-                  'current_live_child_count': UNKNOWN}
+                  'current_live_child_count': UNKNOWN, 'supervision': supervision.describe(state)}
         if state.get('owner_reassignment'):
             result['journal_writer'] = state['owner_reassignment']['supervising_chief']
         if 'result_cursor_version' in state or 'feedback' in state or any('result_handling' in t for t in state['tasks'].values()):
@@ -339,9 +341,10 @@ class RunStore:
                                  if action.get('parent_id') == parent or action.get('task_id') in own
                                  or action.get('subject') in {parent, state['chief_id']}]
             result['parent_id'] = parent
+            result['supervision'] = supervision.describe(state, parent)
         return result
 
-    def wait(self, until=None, after_revision=None, parent=None, awaiting=(), *, ultrafast=False):
+    def wait(self, until=None, after_revision=None, parent=None, awaiting=(), *, ultrafast=False, interval_seconds=None):
         """Yield within the caller's response. One short slice, no lock, daemon or new owner."""
         requested_due = instant(until) if until is not None else None
         require(type(ultrafast) is bool, 'invalid_wait_service_tier')
@@ -363,14 +366,21 @@ class RunStore:
             state, events = self._read()
             now = self.clock()
             view = self._next_view(state, events, now, parent)
+            policy = supervision.describe(state, parent, ultrafast=ultrafast, interval_seconds=interval_seconds)
+            view['supervision'] = policy
+            interval = policy['interval_seconds']
+            if requested_due is not None:
+                # A timestamp alone cannot recover the cadence announced at the
+                # start of an older slice. Keep that notice, do not invent a new one.
+                policy['interval_applies_to'] = 'next_new_cycle'
+                policy['startup_notice'].update(action='retain_original_cycle_notice', fresh_notice_required=False,
+                                               text=None, interval_seconds=None)
+                policy['monitoring']['interval_seconds'] = interval_seconds
+                policy['monitoring']['cycle_cadence'] = 'retained_original' if interval_seconds is None else 'explicit_override'
             if due is None:
-                # Only the supervisor's actual speed qualifies. A child's requested speed or
-                # Ultra reasoning effort says nothing about its manager's service tier.
-                observed_fast = parent is not None and state['parents'][parent]['observed']['speed'].casefold() == 'ultrafast'
-                interval = 60 if ultrafast or observed_fast else 180
-                due = started + timedelta(seconds=interval)
-                if requested_due is not None:
-                    due = min(due, requested_due)
+                # An explicit UTC deadline is carried across transport slices, even
+                # after a longer per-call override. It is not a saved setting.
+                due = requested_due if requested_due is not None else started + timedelta(seconds=interval)
             if parent is not None:
                 # Unlike the Chief's next --parent planning filter, this is the manager's own wait.
                 view['actions'] = [row for row in view['actions'] if row.get('parent_id') == parent and
@@ -446,19 +456,47 @@ class RunStore:
                     time.sleep(min(1, remaining))
                 continue
             view['wait'] = {'outcome': outcome, 'next_check_at': timestamp(due),
-                            'checked_at': timestamp(now), 'interval_seconds': interval, 'ready_actions': ready}
+                            'checked_at': timestamp(now), 'interval_seconds': interval, 'ready_actions': ready,
+                            'cycle_interval_seconds': interval if requested_due is None else interval_seconds,
+                            'configured_next_cycle_interval_seconds': interval,
+                            'deadline_carried': requested_due is not None, 'background_scheduler': False,
+                            'current_chat_update_required': False, 'notification_delivery': UNKNOWN,
+                            'notification_reasons_allowed': policy['monitoring']['notification_reasons_allowed'],
+                            'continuation': ('resume_same_deadline_without_new_scan_or_update' if outcome == 'slice_elapsed'
+                                             else 'inspect_actual_progress_internally' if outcome == 'due'
+                                             else 'assess_event_materiality_or_handle_ready_work')}
+            if outcome == 'slice_elapsed':
+                # Transport expiry is not a new work snapshot. Repeating the
+                # full policy, roadmap and worker view would grow chat context
+                # while no journal event, due check or ready action has arrived.
+                return {
+                    **{key: view[key] for key in ('schema', 'run_id', 'revision', 'checked_at', 'current_live_child_count', 'parent_id') if key in view},
+                    'phase': state['rotation']['phase'], 'terminal': False, 'continuation_required': True,
+                    'actions': [], 'actions_omitted': True, 'wait': view['wait'],
+                    'supervision': {
+                        'version': policy['version'], 'mode': 'quiet', 'timing': policy['timing'],
+                        'interval_seconds': interval, 'interval_applies_to': 'next_new_cycle',
+                        'startup_notice': {'action': 'retain_original_cycle_notice',
+                                           'fresh_notice_required': False, 'text': None, 'delivery': UNKNOWN},
+                    },
+                }
             return view
 
     def create(self, command):
         fields(command, ('event_id', 'chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                                               'chief_profile', 'chief_source', 'chief_instructions', 'project_id', 'scope', 'supervising_run'))
+                                                               'chief_profile', 'chief_source', 'chief_instructions', 'project_id', 'scope', 'supervising_run', 'execution_target', 'supervision_policy'))
         require(type(command.get('protocol_version', 4)) is int and command.get('protocol_version', 4) in {2, 3, 4},
                 'unsupported_protocol_version')
         data = {k: v for k, v in command.items() if k != 'event_id'}
-        defaults = []
+        data['surface_policy_version'] = 1
+        data['project_host_policy'] = 1
+        defaults = ['surface_policy_version', 'project_host_policy']
         if 'protocol_version' not in data:
             data['protocol_version'] = 4
             defaults.append('protocol_version')
+        if 'supervision_policy' not in data:
+            data['supervision_policy'] = {'version': 3, 'mode': 'quiet'}
+            defaults.append('supervision_policy')
         if data['protocol_version'] == 4:
             data['result_cursor_version'] = 1
             defaults.append('result_cursor_version')
@@ -547,10 +585,15 @@ class RunStore:
                                 compared[key] = event['data'][key]
                             else:
                                 compared.pop(key, None)
+                    if kind in ('init', 'project_bind') and 'execution_target' in data and 'target_generation' in event['data']:
+                        compared = {**compared, 'target_generation': event['data']['target_generation']}
                     require(event['kind'] == kind and event['chief_id'] == owner and digest(event['data']) == digest(compared), 'event_id_conflict')
                     artifact = {'artifact': feedback.publish(self.root, self.run_id, event_id, event['data'])} if kind == 'feedback' else {}
-                    return {**artifact, 'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
-                            'event_id': event_id, 'committed': False, 'external_attempt_once': False}
+                    result = {**artifact, 'run_id': self.run_id, 'revision': len(events), 'event_revision': event['revision'],
+                              'event_id': event_id, 'committed': False, 'external_attempt_once': False}
+                    if kind == 'init':
+                        result['supervision'] = supervision.describe(state)
+                    return result
             if parent_submission:
                 owner = (state.get('owner_reassignment') or {}).get('supervising_chief', state['chief_id'])
                 if revision is None:
@@ -559,15 +602,21 @@ class RunStore:
             require(len(events) < MAX_EVENTS, 'journal_bound')
             require(not state or reassignment.writer(state, kind, data, owner, participant=parent_submission),
                     'chief_owner_mismatch')
+            if kind in ('codex_start', 'codex_continue'):
+                require('execution_target' in data, 'execution_target_required')
+            if kind in ('init', 'project_bind') and 'execution_target' in data:
+                from .project_work import lookup, target_choices
+                generation, _choices = target_choices(lookup(self.root, data.get('project_id'))['work'])
+                data = {**data, 'target_generation': generation + 1}
             # Freeze the supervisor instruction in new task episodes only; old receipts and
             # attempts still render their exact historical packet during reducer replay.
             if kind == 'assign' or (kind == 'plan' and isinstance(data.get('lanes'), list)
                                     and any(isinstance(row, dict) and 'task' in row for row in data['lanes'])):
-                data = {'active_wait_version': 1, 'role_faq_version': 1, **data}
+                data = {'active_wait_version': 3, 'role_faq_version': 1, **data}
             if kind == 'chief_helper_intent' and data.get('action') == 'spawn_agent':
                 data = {'role_faq_version': 1, **data}
             if kind == 'response_watch':
-                data = {'stall_policy_version': 2, **data}
+                data = {**data, 'stall_policy_version': 3}
             if kind == 'init' and 'chief_source' in init_defaults:
                 data = {**data, 'chief_source': chief_profile.default_source()}
                 raw = encoded(data)
@@ -585,7 +634,7 @@ class RunStore:
                     require(len(encoded(data)) <= MAX_COMMAND, 'command_bound')
             at = timestamp(self.clock())
             event = {'revision': revision + 1, 'event_id': event_id, 'at': at, 'chief_id': owner,
-                     'kind': kind, 'data': data, 'token': secrets.token_hex(16)}
+                     'kind': kind, 'data': data, 'token': secrets.token_hex(16), 'surface_policy_version': 1, 'project_host_policy': 1}
             if kind in {'readback', 'go_readback'} and data.get('outcome') == 'delivered':
                 # Older journals may contain labels accepted by their original reducer.
                 # A new observation needs an actual user/assistant ref, never a generic UI placeholder.
@@ -624,6 +673,10 @@ class RunStore:
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
                       'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+            if kind in {'init', 'parent', 'configure', 'chief_observe', 'chief_capabilities', 'supervision_set'}:
+                result['supervision'] = supervision.describe(state, data.get('parent_id'))
+                if kind == 'init':
+                    result['supervision']['startup_notice']['fresh_notice_required'] = True
             if kind == 'owner_reassign':
                 result['handoff_writer'] = state['owner_reassignment']['supervising_chief']
                 result['successor_id'] = data['successor_id']
@@ -633,7 +686,9 @@ class RunStore:
                 case = state['response_recoveries'][data['recovery_id']]
                 result.update(attempt_id=event_id, target=case['binding'], observer=case['observer'])
                 if kind == 'response_continue':
-                    result.update(message=case['message'], message_sha256=case['continuation']['message_sha256'],
+                    result.update(target=case['continuation'].get('new_chat', case['binding']),
+                                  message=stall.continuation_message(case, 'new_chat' in case['continuation']),
+                                  message_sha256=case['continuation']['message_sha256'],
                                   checkpoint_sha256=case['checkpoint_sha256'])
             elif kind == 'chief_bootstrap_send':
                 result.update(message=bootstrap_message, surface_ref=data['surface_ref'], url=data.get('url'))
@@ -674,7 +729,7 @@ class RunStore:
                 progress = queue(state, instant(at), events)
                 result['continuation'] = {'revision': state['revision'], 'goal_status': progress['goal_status'],
                                           'actions': progress['actions'], 'cursor': progress['result_cursor'],
-                                          'unread_results': progress['unread_results']}
+                                          'unread_results': progress['unread_results'], 'supervision': progress['supervision']}
                 if 'lanes' in progress:
                     result['continuation']['lanes'] = progress['lanes']
             return result

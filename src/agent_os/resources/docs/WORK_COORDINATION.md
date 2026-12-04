@@ -43,6 +43,68 @@ Preserve provider identity, requested versus observed settings, parent-qualified
 child IDs and one writer. Default unselected development is 1; an independently
 scoped supervisor can use 5. Explicit counts include that supervisor.
 
+### Delegate substantive work by default
+
+The Chief and the main agent of every Chat or Work session are coordinators.
+They read the task context, plan and assign work, inspect actual progress,
+decide acceptance from returned evidence and communicate with the owner.
+Assign substantive research, calculations, implementation, document drafting,
+artifact production and execution checks to supported native workers or terminal
+Codex CLI sessions on the device where the project lives and runs. Only these executors
+develop the product. Chief and browser Chat/Work parents never implement a
+product change themselves, even as a one-time fallback. They build the roadmap,
+scope and distribute work, review evidence and accept or return each result. Assign source edits,
+integration execution and verification to their respective scoped workers;
+the main agent retains the integration and acceptance decisions.
+
+A native leaf executor or reviewer performs its assigned substantive work and
+returns the result to its own parent. A direct Chief helper may be such a leaf.
+A straightforward terminal Codex CLI assignment can also be a leaf. It runs its scoped
+work directly and returns its result and evidence. A terminal assignment with independent
+work can use available subagents. Leaf work does not require another delegation layer. If a helper supervises
+children, it applies the same direct-owner coordination duty to those children.
+Missing native-child capability is an explicit gap: select an available,
+authorized executor or retain an owned blocker. The supervisor continues with
+other eligible coordination work. These source rules
+create neither a provider capability nor new authority.
+
+### Quiet mode and internal supervision
+
+Quiet mode is the default for every Chief and Chat/Work main agent. Perform
+mandatory internal checks of workers and relevant receipts; do not send periodic
+status prose to the owner. The ordinary interval is **10 minutes (600 seconds)** for every model, tier and
+recorded worker state. The owner's change from 30 minutes to 10 applies to
+future checks in the specified scope. Keep completed checks, original event
+times and inherited absolute deadlines. A later explicit scoped interval wins.
+Earlier results, signals and hard deadlines still receive prompt attention.
+
+An explicit owner interval takes priority over automatic selection: 3 minutes
+or 30 minutes are both valid fixed choices within the runtime's bounds. Do not
+change a model, effort or speed to choose the cadence. At session start give one
+brief notice in the user's chat language, for example: «Тихий режим: работу
+выполняют субагенты; внутренние проверки — автоматически, раз в 10 минут.
+Сообщу о завершении, существенном блокере или решении, которое нужно от вас».
+For a fixed interval, state its actual minutes and seconds instead of the
+automatic rule. Briefly acknowledge the owner’s change of interval. Never promise chat updates at the internal check cadence.
+Send completion, material blockers and requests for an owner decision promptly.
+Worker returns, required receipts and durable internal progress remain required.
+
+Use the existing run policy and [session wait contract](CHATGPT_SESSIONS_CONTRACT.md#chief-activation).
+Keep one absolute next-check time through bounded wait slices and inspect an
+earlier result or signal promptly. Prefer passive native wait or push delivery
+when the actual surface supports it. An unchanged `slice_elapsed` resumes the
+same deadline without fresh provider snapshots, progress prose or a new review.
+An inherited deadline retains its original cycle. If the cycle's interval is
+unknown, do not infer it from time remaining or announce the configured
+next-cycle default as its cadence.
+Local polling inside one CLI call is not main-chat polling; longer intervals
+alone do not demonstrate fewer model resumptions or provider idle behavior.
+A read-only wait is not notification delivery. Deliver required owner messages
+through the actual current-chat capability and retain delivery evidence
+separately. Disclose a real limit on continuation or after-turn delivery and
+retain an owned resume step. Loading this policy starts no timer or background
+scheduler, and source text does not establish live adoption.
+
 ## Terms and ownership
 
 - **Agent / role**: the responsibility, decision rights and acceptance duty.
@@ -73,8 +135,9 @@ against a former writer. The display name does not authenticate an actor.
    separately. Detect dependency cycles and explicitly track integration work.
 4. **Distribute independent parts rationally.** Assign bounded work to separate
    supported working sessions with explicit non-conflicting write/effect sets.
-   A session may use subagents only within current instructions, permissions,
-   available capability and budget. Keep reviewers separate from authors where
+   Chat/Work main agents delegate substantive work within current instructions,
+   permissions, available capability and budget; leaf executors do the work.
+   Keep reviewers separate from authors where
    independent review is required. No replacement writer for unknown outcomes.
 5. **Notify on partial and final results.** Each session supplies work/session
    identity, result kind, exact source/task/revision, indexed handoff ref,

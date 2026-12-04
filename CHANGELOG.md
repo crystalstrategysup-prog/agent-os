@@ -1,3 +1,33 @@
+# 0.8.0rc2081 — run terminal Codex on the project's host
+
+- Resolve the terminal workspace on the device where the project lives and runs.
+  Save the owner's selection with the project and reuse it after Chief changes.
+  Ask one host question when the current request and project record leave the target unresolved.
+- Use an authorized connection and the project's configured launcher. Keep the
+  original job, thread or attempt, and result in the project journal. Preserve a
+  blocked host assignment for reconciliation.
+
+# 0.8.0rc2080 — browser session routing and terminal Codex sessions
+
+- Treat “session” and “Chat session” as browser Chat. Start browser Work only
+  when explicitly requested. Route “Codex session” to the terminal CLI and
+  retain requested counts and the original identities on continuation.
+- Default terminal Codex to the latest available Sol. Work and terminal Codex
+  use Standard speed by default. Fast and Ultrafast each require the owner's
+  explicit choice for that assignment. Track reasoning effort and the project
+  development level separately.
+- Preserve Chat Pro Chief's three direct Astra Ultra assistants and browser
+  managers' planning and acceptance role. Product development goes to their
+  native workers or terminal Codex CLI on the coordinator's Linux environment.
+  Owner machines are targets through available client MCP tools. A simple
+  terminal assignment can run directly as a leaf.
+- New quiet cycles default to 10 minutes, independently of tier and worker
+  state. Apply a new owner interval prospectively in the same journal.
+- Keep working browser pages loaded during recovery. Check the same response,
+  tools and work files more than five minutes apart. After two authorized
+  Stops with separate one-minute waits and no result, continue in a new
+  Chat from the same project journal and checkpoint. Preserve old operations.
+
 # 0.8.0rc2077 — continue development from the parent-result cursor
 
 - Find existing project work by project ID and optional scope, including delegated runs and the last recorded action, evidence, time and Chief URL.

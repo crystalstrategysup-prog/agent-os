@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2077",
+      "version": "0.8.0rc2081",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "9c264350a260302c6c39ab1c396160d4d8df29d1340ad3012b4286f9089a845a"
+          "sha256": "0d77857db1b608801c94b854f4ac4d56633a4c67cce8389d31b5c516bbd354ab"
         }
       ]
     },
@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "21ce08219b3a8eca6cbdc27fe5e7112eb12da6febd6b27de1ed8dde53c7efa7a"
+          "sha256": "89e2cb9f0c9076b4d07adb8f036c08e0420ccf7326ea622e030935cdd3eaea46"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",
@@ -142,6 +142,39 @@
         {
           "path": "qa/templates/adapter.py",
           "sha256": "5c61233447d023d785a944c1fc09a39665c1447f4d2537167f901ae04018f9a1"
+        }
+      ]
+    },
+    "microscope": {
+      "version": "1.0.0",
+      "pins": [
+        {
+          "path": "microscope/engine.py",
+          "sha256": "957dbc4d8b7ddb6a1d4a5df160381a9ce906f52f95ad7d4d54c5ed20f39da5bf"
+        },
+        {
+          "path": "skills/crystal-microscope/SKILL.md",
+          "sha256": "b29b38670279c8abf44a24d9f361c3f1cb8e23dc47bb498882acd7150959c1b6"
+        },
+        {
+          "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE.md",
+          "sha256": "c3bf0e64703bccae9e04a250857ca3208430f4e93a25707949c74bc13c08997a"
+        },
+        {
+          "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md",
+          "sha256": "20989835c9fb2f45e3579b1208406d48465cafc273b65750c31047db004dcf96"
+        },
+        {
+          "path": "skills/crystal-microscope/references/example.json",
+          "sha256": "7efd59527c0ce4b7577693e86b206d1411ac8d07d7e01af4e02e2d7d09a5e56d"
+        },
+        {
+          "path": "skills/crystal-microscope/references/profile-contract.md",
+          "sha256": "c6e7fc23975e2918920ea12092307811b0b07f0b8b8673a7ec54c97126b36298"
+        },
+        {
+          "path": "skills/crystal-microscope/scripts/microscope.py",
+          "sha256": "957dbc4d8b7ddb6a1d4a5df160381a9ce906f52f95ad7d4d54c5ed20f39da5bf"
         }
       ]
     }

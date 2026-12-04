@@ -1,5 +1,101 @@
 # Session launch admission
 
+## Start or continue terminal Codex sessions
+
+Run terminal Codex on the device where the project lives and runs. Use the
+owner's current selection or the project's saved host and workspace. Retain
+the selection with the project across Chief changes. If evidence is missing
+or names conflicting targets and the current request does not resolve them,
+ask which device holds this project and save the answer. A host-only selection
+is retained. The coordinator fills missing workspace, launcher or transport
+from the connected environment when `resolve_execution_target` identifies them.
+A blocked connection leaves the original assignment and host in place.
+
+Reach that host through an available authorized transport, such as Owner Hosts
+MCP, Remote Desktop Commander or the owner's existing connector. Check the
+host identity and rules, the exact project workspace, and its configured Codex
+launcher and effective permissions. Run the terminal command there. A project
+may select an installed wrapper such as `codexv` when it matches the task's
+permissions. Use its supported entry point and keep its access settings on that host.
+Record the job, native thread or attempt, result and supporting evidence in the
+Chief's existing project journal. On an uncertain external operation, inspect
+its original ID before retrying. A connected CLI may separately call MCP tools
+during a task when its own tool catalog exposes them.
+
+Set `execution_target` when binding the project's `project_id` in the journal
+or use an explicit current `data.execution_target` in `codex-start`. A binding
+may begin with `host_id` alone. Physical launch needs the host ID, its absolute
+project workspace, its configured launcher and the chosen transport.
+Optional `hostname` records the machine name
+already observed through that transport. Resolve a missing or conflicting target before
+dispatch (`execution_target_required`). If `route_to_execution_host` is
+returned, carry the command once via the selected transport to the matching
+host, retaining the returned `transport_request_id` for reconciliation.
+Use the observed hostname to verify a connector alias, or match the machine’s
+configured `codex.host_id` or system hostname. Resume the original host and thread.
+
+In the existing run, use `agentos sessions codex-start --root ROOT --run RUN --input jobs.json`.
+Give each requested session its own job ID, assignment and write scope. The
+number of jobs is the terminal session count. For example, this read-only
+request assigns two independent questions to two terminal leaves:
+
+```json
+{
+  "event_id": "batch-1",
+  "expected_revision": 1,
+  "data": {
+    "workspace": "/absolute/path/to/project",
+    "execution_target": {
+      "host_id": "project-host",
+      "workspace": "/absolute/path/to/project",
+      "launcher": "codex",
+      "transport": "owner-hosts"
+    },
+    "executor": {
+      "approved_version": "VERSION",
+      "approved_sandbox": "workspace-write",
+      "approved_approval_policy": "on-request"
+    },
+    "jobs": [
+      {"id": "formats", "prompt": "Which input formats does the parser accept? Cite the source."},
+      {"id": "outputs", "prompt": "Where does the report writer place the output? Cite the source."}
+    ]
+  }
+}
+```
+
+Use the current journal revision and the authorized workspace on the bound host.
+For these read-only jobs the `executor` block is optional. When supplying it,
+replace its example values with the approved executor version and settings.
+An existing configured launch request can also supply the executor. For a continuation use `codex-continue`, a fresh event
+ID and the current revision, the same workspace and original job IDs, and
+each follow-up prompt. Read the existing run's status and history for the
+bound thread, attempt and outcome before retrying an uncertain operation.
+A completed turn still needs its result checked against the assignment.
+If the canonical journal stays with the Chief, reserve the batch there with
+`sessions apply` and `codex_start` or `codex_continue`. Record the original
+host operation ID and only the `codex_thread`, `codex_dispatch`, `codex_turn`
+and `codex_outcome` events supported by actual receipts. This keeps one
+authoritative journal even when a host launcher has a different entry point.
+
+Keep the `codex-start` stdio connection running and read status or next from
+the same project journal in a second call. Each completed assignment becomes
+visible independently. If a worker needs the separate client-assisted inventory
+route, `data.owner_hosts: {"allow_hosts_list": true}` enables its bounded
+request. The authorized client uses `sessions owner-hosts-next`, calls the
+existing host-list tool and returns its original ticket and result through
+`sessions owner-hosts-return`. Keep both endpoints active and reconcile absent
+results by their original identities. An inventory read grants no write access.
+
+A terminal request defaults to the latest available Sol, the model's supported
+default reasoning effort, and Standard speed. Set a different supported effort
+when the work warrants it. Reserve Astra for a rare justified need and apply
+Fast or Ultrafast only on the owner's explicit instruction for that speed.
+For an existing explicit Fast instruction, record `settings.speed: "fast"`
+and `settings.owner_instruction: {"speed": "fast"}` in its job or batch.
+Keep the saved project development level independent of all three controls.
+A simple terminal leaf may execute the task directly.
+
 ## Scope and stage contract
 
 This source change adds an explicit admission boundary to session creation. It

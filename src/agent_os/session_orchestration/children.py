@@ -1,12 +1,12 @@
 """Record native child intent and parent observations without invoking a provider."""
 
 from ..safeio import digest, identifier
+from . import surface_policy
 from .execution import strict
 from .model import active, lookup, supervisor_present, task_receipt
 from .validation import (
     ROLES,
     UNKNOWN,
-    child_profile,
     covered,
     enum,
     evidence_text,
@@ -66,7 +66,7 @@ def reserve_child(state, parent, path, scopes, role, objective, task_id, level, 
     identity = {'parent_id': parent['parent_id'], 'session_id': parent['session_id'], 'path': path, 'episode': episode}
     key = digest(identity)
     require(len(state['children']) < 2048, 'child_bound')
-    requested = child_profile(parent['mode'], settings)
+    requested = surface_policy.child(state, parent, settings)
     applicable = {k: requested[k] for k in ('model', 'effort', 'speed')
                   if parent['capabilities']['child_' + k] == 'supported' and requested[k] != 'default'}
     child = {'child_id': key, **identity, 'task_id': task_id, 'role': role,

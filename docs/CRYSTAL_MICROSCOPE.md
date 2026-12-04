@@ -223,6 +223,46 @@ validate the forecast.
 
 ## 7. Keep the instrument faithful and maintainable
 
+### Built-in AgentOS module
+
+Crystal Microscope is an integral module of the AgentOS distribution. A normal
+AgentOS installation includes the engine, module identity, profile contract and
+native commands; a separate personal skill installation is unnecessary.
+
+```bash
+agentos microscope status
+agentos microscope validate profile.json
+agentos microscope render profile.json --output microscope.html
+agentos microscope extract microscope.html --output recovered.json
+agentos modules check
+```
+
+`status` reports the installed module and integrity, without loading a project or
+starting an observation. Native CLI commands check both the required Microscope
+files and the common packaged module inventory. The lightweight engineering
+context descriptor checks only Microscope's own files. The other commands use the same canonical engine and
+the existing `crystal-microscope/v1` profile. `validate` reads the explicit input;
+`render` and `extract` create only the explicitly selected new output. They refuse
+an existing output. Exit 0 means the requested operation completed; exit 2 means
+invalid input, unavailable module integrity or a refused operation. Structural
+success always leaves `claims_verified: false`.
+
+Ordinary engineering guidance includes a compact `microscope` descriptor beside
+the retained method. The existing context builder carries it with the actual
+goal, source, acceptance and saved development choice. Use those existing
+records to maintain the useful structure, execution and cost chain for the
+current increment. Deepen material gaps and reuse the previous scoped map.
+Generating a separate HTML map for every edit is unnecessary. An absent supplied
+profile or runtime measurement remains unknown; reading the descriptor never
+creates evidence, a collector, a permission or a second project journal.
+
+The authored engine lives in `agent_os/resources/microscope/engine.py`. The
+portable skill script is a mechanically checked delivery of those same bytes.
+Native commands load the pinned built-in engine independently of personal skills.
+The release check rejects a missing required module, damaged engine or drift
+between canonical and portable delivery. Project profiles and private evidence
+remain outside the installed module.
+
 Use a versioned canonical data model and generate views/exports from it. Retain
 unknown extension fields, raw evidence references, contracts, explicit zeros,
 UNKNOWN reasons and experimental variants. Validate references and identities.
@@ -237,8 +277,8 @@ silently carrying their authority to new code. Reuse unchanged evidence by its
 scope. Document the actual limits of the renderer and refuse overflow rather than
 silently truncating the project.
 
-The supplied portable `crystal-microscope` skill includes a standard-library
-validator and offline viewer for `crystal-microscope/v1`. It accepts explicit
+The compatible portable `crystal-microscope` skill retains a standard-library
+entry for environments without AgentOS. It accepts explicit
 data, preserves original JSON bytes for export, and runs no profiler or source
 code. Its validation result explicitly leaves `claims_verified: false`.
 Its installed `references/profile-contract.md` defines structural checks and

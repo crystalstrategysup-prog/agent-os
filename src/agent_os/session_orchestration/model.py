@@ -3,7 +3,7 @@
 import re
 
 from ..safeio import digest, identifier
-from . import chief, chief_profile, execution, results, roadmap
+from . import chief, chief_profile, execution, results, roadmap, supervision, surface_policy
 from .validation import (
     MODES,
     ROLES,
@@ -18,7 +18,6 @@ from .validation import (
     number,
     observed,
     overlap,
-    parent_profile,
     relpath,
     require,
     requirements,
@@ -46,7 +45,7 @@ def active(state, parent, at):
 
 def init(run, data, at, token=None):
     fields(data, ('chief_id', 'objective'), ('development_level', 'started_at', 'protocol_version',
-                                               'chief_profile', 'chief_source', 'chief_instructions', 'result_cursor_version', 'project_id', 'scope', 'supervising_run'))
+                                               'chief_profile', 'chief_source', 'chief_instructions', 'result_cursor_version', 'surface_policy_version', 'project_host_policy', 'project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation', 'supervision_policy'))
     start = data.get('started_at', at)
     require(instant(start) <= instant(at), 'future_start')
     rotation = window(start)
@@ -54,9 +53,15 @@ def init(run, data, at, token=None):
     state = {'schema': SCHEMA, **version, 'run_id': run, 'revision': 0, 'chief_id': identifier(data['chief_id']),
             'objective': string(data['objective']), 'development_level': number(data.get('development_level', 1), 1, 5),
             'rotation': rotation, 'parents': {}, 'children': {}, 'tasks': {}, 'archives': {}, 'handoffs': []}
-    if any(key in data for key in ('project_id', 'scope', 'supervising_run')):
+    if 'project_host_policy' in data:
+        state['project_host_policy'] = number(data['project_host_policy'], 1, 1)
+    if 'surface_policy_version' in data:
+        state['surface_policy_version'] = number(data['surface_policy_version'], 1, 1)
+    if 'supervision_policy' in data:
+        state['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state)
+    if any(key in data for key in ('project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation')):
         from .project_work import bind
-        bind(state, {key: data[key] for key in ('project_id', 'scope', 'supervising_run') if key in data})
+        bind(state, {key: data[key] for key in ('project_id', 'scope', 'supervising_run', 'execution_target', 'target_generation') if key in data})
     if 'result_cursor_version' in data:
         require(data['result_cursor_version'] == 1 and type(data['result_cursor_version']) is int
                 and chief_profile.enabled(state), 'invalid_result_cursor_version')
@@ -73,11 +78,11 @@ def init(run, data, at, token=None):
 
 
 def new_parent(state, data, at):
-    fields(data, ('parent_id', 'mode', 'role'), ('requested', 'started_at', 'agreement'))
+    fields(data, ('parent_id', 'mode', 'role'), ('requested', 'started_at', 'agreement', 'supervision_policy', 'owner_instruction'))
     key = identifier(data['parent_id'])
     mode = enum(data['mode'], MODES)
     role = enum(data['role'], ROLES)
-    require(key not in state['parents'] and key != state['chief_id'], 'id_conflict')
+    require(key not in state['parents'] and key not in state.get('codex_sessions', {}) and key != state['chief_id'], 'id_conflict')
     require(key not in state.get('chief_generations', {}), 'id_conflict')
     require(not chief_profile.enabled(state) or all(g['chief_id'] != key for g in
             state['chief']['generations'].values()), 'id_conflict')
@@ -90,10 +95,16 @@ def new_parent(state, data, at):
     require(instant(start) <= instant(at), 'future_start')
     lane = {'parent_id': key, 'mode': mode, 'role': role, 'session_id': None, 'url': None,
             'phase': 'planned', 'surface_ref': None, 'evidence': None, 'observed_at': None, 'capabilities_at': None,
-            'requested': parent_profile(mode, data.get('requested', {}), data.get('agreement')),
+            'requested': surface_policy.parent(state, mode, data.get('requested', {}), data.get('agreement'), data.get('owner_instruction')),
             'agreement': data.get('agreement'), 'observed': observed({}),
             'capabilities': capabilities({}), 'rotation': window(start)}
+    if 'surface_policy_version' in state:
+        lane['surface_policy_version'] = state['surface_policy_version']
+    if 'owner_instruction' in data:
+        lane['owner_instruction'] = data['owner_instruction']
     state['parents'][key] = lane
+    if 'supervision_policy' in data:
+        lane['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state, key)
     return lane
 
 
@@ -116,9 +127,18 @@ def bind_url(state, parent, url):
 
 
 def configure(state, data, at):
-    fields(data, ('parent_id', 'mode', 'surface_ref', 'observed', 'evidence'), ('url', 'capabilities'))
+    fields(data, ('parent_id', 'mode', 'surface_ref', 'observed', 'evidence'), ('url', 'capabilities', 'supervision_policy', 'owner_instruction'))
     parent = lookup(state['parents'], data['parent_id'])
     require(parent['rotation']['phase'] != 'handed_off', 'parent_retired')
+    if 'surface_policy_version' in state and ('surface_policy_version' not in parent or 'owner_instruction' in data):
+        # Past Work selection belongs to the historical episode. A fresh readback
+        # may authorize a new tier, otherwise use Standard on subsequent sends.
+        selection = {key: value for key, value in parent['requested'].items() if key != 'speed' and value != UNKNOWN}
+        owner = data.get('owner_instruction', {})
+        bound = bool(parent['surface_ref'] and parent['url'] and parent['session_id'])
+        parent['requested'] = surface_policy.parent(state, parent['mode'], selection, parent['agreement'], owner, existing=bound)
+        parent['surface_policy_version'] = state['surface_policy_version']
+        parent['owner_instruction'] = owner
     require(enum(data['mode'], MODES) == parent['mode'], 'surface_mode_mismatch')
     ref = identifier(data['surface_ref'])
     if execution.strict(state):
@@ -146,6 +166,8 @@ def configure(state, data, at):
                   observed_at=at, evidence=string(data['evidence'], 500))
     if 'capabilities' in data:
         parent.update(capabilities=capabilities(data['capabilities']), capabilities_at=at)
+    if 'supervision_policy' in data:
+        parent['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state, parent['parent_id'])
 
 
 def assign(state, data, event):
@@ -193,7 +215,18 @@ def assign(state, data, event):
     if 'role_faq_version' in data:
         task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
     if 'active_wait_version' in data:
-        task['active_wait_version'] = number(data['active_wait_version'], 1, 1)
+        task['active_wait_version'] = number(data['active_wait_version'], 1, 3)
+        if task['active_wait_version'] == 2:
+            # Configuration may change after dispatch. The ACK/GO must continue
+            # naming these original assignment bytes, never a live policy view.
+            task['supervision'] = supervision.legacy_describe(state, parent['parent_id'])
+            task['delegation'] = supervision.delegation(
+                chief.CHAT_POLICY if parent['mode'] == 'chat_pro' else chief.WORK_POLICY)
+        elif task['active_wait_version'] == 3:
+            planned = {**state, 'tasks': {**state['tasks'], key: task}}
+            task['supervision'] = supervision.describe(planned, parent['parent_id'], historical='surface_policy_version' not in state)
+            task['delegation'] = supervision.quiet_delegation(
+                chief.CHAT_POLICY if parent['mode'] == 'chat_pro' else chief.WORK_POLICY)
     if strict:
         needed = requirements(data.get('requirements', {}))
         require(all(task[k] is not None for k in needed['source']), 'required_source_missing')
@@ -234,7 +267,7 @@ def assignment(state, key):
                                       'all writers before RESULT. Preserve attempt IDs for uncertain effects.')
     if 'role_faq_version' in task:
         packet['role_guidance'] = 'Read sessions faq --role parent. Pass sessions faq --role native to every worker and reviewer. Report protective fallbacks via sessions submit-feedback using the same task identity and URL.'
-    if 'active_wait_version' in task:
+    if task.get('active_wait_version') == 1:
         packet['receipt_protocol'] += (
             ' If you supervise subordinate sessions or native children, keep this response active during ordinary waits. '
             'Check their real progress, evidence, correctness and next action. Continue independent work. Otherwise set '
@@ -243,9 +276,18 @@ def assignment(state, key):
             'wait or yield; check the actual clock before sleeping. On wake inspect the real external receipt or activity '
             'and the shared journal. If overdue check immediately. Resume waiting on the same deadline when appropriate. '
             'A pending receipt or helper alone does not end your response. Preserve original effects and authority.')
+    elif task.get('active_wait_version') == 2:
+        packet['receipt_protocol'] += ' ' + supervision.INSTRUCTION
+        packet['supervision'] = task['supervision']
+        packet['delegation'] = task['delegation']
+    elif task.get('active_wait_version') == 3:
+        packet['receipt_protocol'] += ' ' + supervision.packet_instruction(task['supervision']['version'], codex_location=task['supervision'].get('codex_location'))
+        packet['supervision'] = task['supervision']
+        packet['delegation'] = task['delegation']
     if 'execution_mode' in task:
         packet['schema'] = 'agentos.chatgpt-task/v3'
-        packet['delegation'] = chief.CHAT_POLICY if task['execution_mode'] == 'chat_pro' else chief.WORK_POLICY
+        if 'delegation' not in packet:
+            packet['delegation'] = chief.CHAT_POLICY if task['execution_mode'] == 'chat_pro' else chief.WORK_POLICY
     if 'result_cursor_version' in state:
         packet['result_submission'] = {
             'command': 'sessions submit-result', 'sender': 'assigned parent manager',
@@ -258,7 +300,7 @@ def assignment(state, key):
 def lane_ready(parent, required_capabilities=()):
     require(parent['phase'] == 'configured', 'parent_not_configured')
     for key, expected in parent['requested'].items():
-        if key == 'speed' and expected == 'ultrafast' and parent['capabilities']['parent_speed'] == 'unavailable':
+        if key == 'speed' and 'surface_policy_version' not in parent and expected == 'ultrafast' and parent['capabilities']['parent_speed'] == 'unavailable':
             continue
         seen = parent['observed'][key].casefold()
         if key == 'model' and parent['mode'] == 'work':
@@ -278,11 +320,17 @@ def ready(state, task, at, *, after_release=False):
         chief.ready_to_dispatch(state)
     if chief_profile.enabled(state):
         require(chief_profile.generation(state)['adoption'] is not None, 'chief_adoption_required')
+    if 'surface_policy_version' in state and parent['mode'] == 'work' and 'surface_policy_version' not in parent:
+        require(parent['observed']['speed'].casefold() == 'standard', 'parent_setting_unconfirmed_speed')
+        parent = {**parent, 'requested': {**parent['requested'], 'speed': 'standard'}}
     lane_ready(parent, task.get('requirements', {}).get('capabilities', ()))
     if execution.strict(state):
         roadmap.roadmap_ready(state, task)
     require(instant(at) < instant(task['deadline']), 'task_deadline')
     require(all(state['tasks'][d]['phase'] == 'accepted' for d in task['dependencies']), 'dependency_pending')
+    if state.get('codex_sessions'):
+        from .codex_lanes import check_writers
+        check_writers(state, task['write_scope'])
     for other in state['tasks'].values():
         if other is task:
             continue

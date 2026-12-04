@@ -17,7 +17,7 @@ def contender(directory, suffix, start, output):
     start.wait(5)
     try:
         store.apply({'event_id': suffix, 'expected_revision': 1, 'kind': 'parent',
-                     'data': {'parent_id': suffix, 'mode': 'work', 'role': 'worker'}})
+                     'data': {'parent_id': suffix, 'mode': 'work', 'role': 'worker','owner_instruction': {'work': True}}})
         output.put('won')
     except ValueError:
         output.put('conflict')
@@ -42,6 +42,8 @@ class Coordination(unittest.TestCase):
         self.assertEqual(self.store.history()[0]['data'], self.initial)
 
     def event(self, kind, data, key=None, **options):
+        if kind == 'plan' and data.get('work') or kind == 'parent' and data.get('mode') == 'work':
+            data = {'owner_instruction': {'work': True, 'speed': 'ultrafast'}, **data}
         rev = self.store.status()['revision']
         return self.store.apply({'event_id': key or 'e-' + str(rev), 'kind': kind, 'expected_revision': rev, 'data': data, **options})
 
@@ -108,7 +110,7 @@ class Coordination(unittest.TestCase):
                     original['expected_revision'] = event['revision'] - 1
                     original['data'] = {k: v for k, v in event['data'].items() if k != 'active_wait_version'}
                     originals.append(original)
-                    self.assertEqual(event['data']['active_wait_version'], 1)
+                    self.assertEqual(event['data']['active_wait_version'], 3)
                     if not current_format:
                         event['data'] = original['data']
                 journal['sha256'] = digest([journal['schema'], journal['run_id'], journal['events']])
@@ -177,7 +179,7 @@ class Coordination(unittest.TestCase):
                 self.event('child_plan', {**params, **extra})
         op = self.event('child_plan', params)
         child = self.store.status()['children'][op['child_id']]
-        self.assertEqual(child['requested']['speed'], 'ultrafast')
+        self.assertEqual(child['requested']['speed'], 'standard')
         self.assertNotIn('speed', child['applicable_settings'])
         self.assertEqual(child['observed'], dict.fromkeys(('model','speed','effort'), 'UNKNOWN'))
         with self.assertRaises(ValueError):
@@ -231,7 +233,7 @@ class Coordination(unittest.TestCase):
 
         reconfigure({'native_children': 'supported', 'child_model': 'supported',
                      'child_effort': 'supported', 'child_speed': 'supported'})
-        accelerated = self.event('child_plan', {**request, 'path': '/root/second-reader'})
+        accelerated = self.event('child_plan', {**request, 'path': '/root/second-reader', 'settings': {'speed': 'ultrafast', 'owner_instruction': {'speed': 'ultrafast'}}})
         self.assertEqual(accelerated['applicable_settings']['speed'], 'ultrafast')
         self.assertEqual(self.store.status()['children'][accelerated['child_id']]['observed']['speed'], 'UNKNOWN')
 

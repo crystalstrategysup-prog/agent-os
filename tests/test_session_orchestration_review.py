@@ -167,7 +167,7 @@ class AssignmentRecovery(unittest.TestCase):
                                  "kind": kind, "data": data})
 
     def parent(self, key, role="worker"):
-        self.apply("parent", "add-" + key, parent_id=key, mode="work", role=role)
+        self.apply("parent", "add-" + key, parent_id=key, mode="work", role=role, owner_instruction={"work": True, "speed": "ultrafast"})
         self.apply("configure", "config-" + key, parent_id=key, mode="work", surface_ref="tab-" + key,
                    observed={"model": "GPT-6.2 Sol", "effort": "Medium", "speed": "Ultrafast"}, evidence="fixture UI snapshot",
                    capabilities={"native_children": "supported", "child_model": "supported", "child_effort": "supported"})
@@ -361,7 +361,7 @@ class AssignmentRecovery(unittest.TestCase):
             ready.wait(timeout=5)
             try:
                 return writer.apply({"event_id": "lane-" + label, "expected_revision": before, "kind": "parent",
-                                     "data": {"parent_id": label, "mode": "work", "role": "worker"}})["committed"]
+                                     "data": {"parent_id": label, "mode": "work", "role": "worker", "owner_instruction": {"work": True}}})["committed"]
             except (GateError, HandoffError) as exc:
                 self.assertIn(str(exc), {"GENERATION_CONFLICT", "sessions_revision_conflict"})
                 return False

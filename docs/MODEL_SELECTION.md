@@ -142,11 +142,25 @@ GPT-6.2 Astra Ultra assistants for the roadmap, technical controls and
 independent acceptance of results from hired parent sessions. A hired Chat
 delegates substantive work to its own GPT-6.2 Astra workers and chooses each
 worker's effort for the task. A hired Work parent delegates to its own GPT-6.2
-Sol workers, usually at medium or high, with preferred
-Ultrafast when exposed. Exceptional Work Astra uses Standard speed. The current
-owner's scoped selection is the agreement for these lanes; it does not change
-unrelated Codex or product-model roles. Re-read the actual catalog and controls.
+Sol workers, usually at medium or high. Browser Work requires an explicit
+request for that surface. Work defaults to Standard speed. Fast and Ultrafast
+each require an explicit owner instruction for that specific speed and scope.
+Exceptional Work Astra uses Standard. «Сессия» and «сессия чат» select browser
+Chat. «Сессия Codex» and «сессия кодекса» select a terminal Codex CLI session,
+using the latest available Sol and Standard speed by default. Reserve terminal
+Astra for a rare justified need. Read the selected terminal or browser catalog
+and controls. Choose and record the reasoning effort, speed and development
+level independently.
 A native delegation schema without a speed field cannot prove or set child
 speed. Missing runtime metadata remains UNKNOWN. This dedicated operator
 profile does not pass UI-only `ultra` through the generic API planner as an alias
 for `max`, or claim that configuring the UI changes an already running turn.
+
+The delegation duty applies to every Chat/Work main agent: coordinate and accept
+results while supported subagents perform substantive work. A native leaf
+executes its assignment without another mandatory layer. The separate
+[quiet-mode supervision](WORK_COORDINATION.md#quiet-mode-and-internal-supervision)
+uses automatic internal checks every 10 minutes by default for every model and
+service tier, with an explicit owner interval taking priority. Routine checks
+do not produce chat updates. This changes no model/effort preference or speed;
+neither supervisor nor child tier selects the cadence.

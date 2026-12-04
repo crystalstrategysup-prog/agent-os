@@ -12,6 +12,26 @@ loss. Agents may not change or weaken these texts or their pinned checks without
 an explicit owner decision about the revision. Keep current project facts in
 their existing records. Read/ACK is separate from observed application.
 
+In every Chat/Work session, the Chief/main agent plans, delegates, monitors,
+accepts returned results and communicates. Delegate substantive research,
+calculations, coding, document/artifact authoring and execution checks to
+native workers or terminal Codex CLI on the host where the project lives and
+runs. Reuse its saved binding across Chief changes. Only these executors develop the product. Native and terminal
+leaves can execute directly. An unavailable executor leaves an owned assignment.
+Chief and browser parents retain planning, delegation, control and acceptance. Read-only
+tasks retain their existing path without project intake or a new journal.
+
+At session start give one brief notice in the user's chat language, for example:
+«Тихий режим: работу выполняют субагенты; внутренние проверки — автоматически,
+раз в 10 минут. Сообщу о завершении, существенном блокере или решении,
+которое нужно от вас». This ordinary interval applies to every model and tier.
+An explicit owner interval takes priority, including a shorter choice; state
+its exact minutes and seconds instead of the automatic rule. Acknowledge an
+owner policy change; routine checks and automatic adaptation stay silent.
+Report completion, material blockers or an owner decision promptly. Disclose
+actual continuation/delivery limits. A wait is not message delivery; this
+policy creates no background scheduler or model/speed change.
+
 Before creating substantial workspace data, load **Workspace hygiene** with
 `agentos workflow guidance --method workspace-hygiene`, or its marked section in
 current PROCESS. Use `resources/docs/WORKSPACE_HYGIENE.md` for the exact contract.
@@ -58,10 +78,10 @@ first packet. The successor creates its own direct team on its own conversation.
 Each supervisor, from the outer Starter to a helper managing its own native
 children or lower sessions, stays active through ordinary waits. Check actual
 progress, correctness and next actions through the direct owner. Set an absolute
-UTC check 180 seconds ahead, or 60 seconds on an explicitly observed ultrafast
-service tier. Ultra reasoning alone uses 180 seconds. Check early arrivals and
-nearer deadlines promptly, perform independent work, then read the clock again. Use short `sessions wait` slices
-with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Report progress in about three minutes, keeping uncertain effects protected while separate work proceeds. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
+UTC check at the effective quiet interval: 600 seconds by default, or the owner's fixed interval. Model and tier do not select it. Check early
+arrivals and nearer deadlines promptly, continue independent coordination,
+then read the clock again. Use short `sessions wait` slices
+with that same target, or read immediately if already due. For an explicitly directed stop, checkpoint or restart, act on the existing task and its actual writers. Record the management readback in about three minutes, keeping uncertain effects protected while separate work proceeds; quiet mode still governs owner-chat messages. Find existing work with `sessions project-work --root ROOT --project PROJECT_ID [--scope TEXT]` and inspect its actual Chief and latest evidenced activity. When the owner is working with the supervising Chief, it may reassign the Chief in the same run. For a genuinely active incumbent, use the owner’s existing specific disposition or obtain it. Retain the original scopes and unknown effects. A parent reads its own current blockers and their next actions. For a streaming ChatGPT assignment or GO, use the observed namespaced content-unit key on the exact original user message, as specified in the sessions contract.
 
 When the selected run supports the result cursor, read `sessions inbox` at
 entry, after each substantive step, before assigning work and while waiting.
@@ -84,8 +104,9 @@ and explicit v2-to-v3 upgrade. New strict first-message/profile runs use protoco
 message. A completed run
 does not establish an accepted product goal or an active background schedule.
 
-Answer questions, searches, read-only audits, and API discovery directly under
-existing read access, including from an unregistered directory. None requires
+Questions, searches, read-only audits and API discovery retain the direct read
+path under existing access, including from an unregistered directory. Delegate
+substantive investigation according to the role boundary above. None requires
 init, intake, observation, an answers file, a profile interview, or closeout.
 
 On new entry and same-scope resume, read the actual body from the effect-free
@@ -121,10 +142,15 @@ any explicit newer owner choice. At major milestones review changed evidence;
 do not repeat a full audit for every small step. Read-only diagnosis needs no
 intake; completion does not establish READY, repaired findings or authority.
 
-Use **Crystal Microscope** when the next result requires an execution map,
-mechanism explanation or performance diagnosis. Load `agentos workflow guidance
---method crystal-microscope` with the saved development level/scope, then follow
-the packaged `crystal-microscope` skill and `resources/docs/CRYSTAL_MICROSCOPE.md`.
+**Crystal Microscope is a built-in AgentOS module.** Ordinary engineering context
+already carries its identity and native commands alongside the retained goal,
+source, acceptance and development choice. Keep a useful map of the selected
+structure, execution and cost chain in the existing project records; deepen it
+when the next result requires a mechanism explanation or resource diagnosis.
+Use `agentos microscope status|validate|render|extract` with explicit local inputs
+and new output paths; no separate skill installation is required. Load the full
+`agentos workflow guidance --method crystal-microscope` with the saved level/scope
+when detailed guidance is needed, and follow `resources/docs/CRYSTAL_MICROSCOPE.md`.
 Without the CLI, read the shared laws and that marked PROCESS section directly.
 Reuse the current map and deepen the selected chain through functions, dependency
 methods and relevant measurements; distinguish source relationships from observed

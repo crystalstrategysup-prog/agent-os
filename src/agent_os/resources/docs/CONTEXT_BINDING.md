@@ -138,6 +138,35 @@ identities and hashes, combined content hash, package version and effective
 `development` selection. The capsule repeats that selection beside the goal;
 its hash binds both selection and method content. This has no user-home dependency.
 The sections remain the single normative source, not another method copy.
+Every engineering guidance result also contains `microscope`, the description
+of the built-in `microscope` module and its native `status`, `validate`, `render`
+and `extract` commands. It carries the same saved development selection and a
+reference to the already read PROCESS document. `method.content_loaded` is true
+only when the Crystal Microscope method itself was selected; otherwise its
+content hash and byte count remain null and the explicit lookup is supplied.
+The instrument descriptor does not require a separate skill installation, a
+full audit, a newly created profile or a collector.
+
+An engineering capsule's `microscope_binding` uses JSON pointers to its existing
+question, scope, acceptance criteria, source reference and development selection.
+An actual task source or active diagnostic is linked only when present in that
+capsule. No task, source claim or journal is duplicated. The profile and execution
+evidence are null with explicit reasons until separately supplied by authorized
+project work. Loading the context neither scans source nor fetches evidence,
+starts a process, collects measurements or changes the saved level.
+
+The descriptor verifies only its own bounded packaged module identity and
+required pins; it neither executes the engine nor checks unrelated module
+inventories. Its engine hash and verified-pin result identify those inspected
+bytes. An unavailable or changed unpinned module gives the controlled refusal
+`engineering_microscope_unavailable` with the module's integrity reason.
+The capsule hash covers the descriptor and its bindings. Repeated materialization
+checks the current descriptor along with the method bytes, so a changed descriptor
+or repinned engine invalidates an earlier capsule receipt. Package integrity is
+distinct from structural profile validation and observed use; `collection_started`
+and `claims_verified` remain false. Ordinary read-only fast paths do not load this
+descriptor or check the module.
+
 For a concrete malfunction, explicitly load `workflow guidance --method
 causal-debugging` and restore its existing experiment journal. Ordinary feature
 work requires no artificial failure. Standalone research/calculations may read

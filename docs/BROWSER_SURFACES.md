@@ -59,12 +59,15 @@ Keep the saved checkpoint, intended continuation and original external operation
 IDs. Maintain separate records of prior authority to stop and continue, any
 action-specific approval requirement and the owner's request for notifications.
 
-1. For a new watch, compare two substantive observations spanning about five minutes without progress. Inspect
-   visible answer content, tool activity, signs of ongoing work, requests for
-   user input, completion and the Stop control. Changed content or tool evidence
-   resets the interval. Genuine execution, user wait, completion, a different
-   response or an indeterminate observation precludes a Stop. A visible Stop
-   control alone cannot establish a stall.
+1. Never reload a working Chat/Work page. A temporary loading limit or HTTP
+   429 leaves backend progress unknown. Parallel requests and rate limits were
+   observed together; this does not establish the provider's mechanism.
+   Compare the same response twice more than five minutes apart. Check visible
+   reasoning or answer activity, tools and the actual assigned work files
+   at both observations. Progress on any of them resets the interval. Missing
+   observations, a pending human reply or a changed response leave the Stop
+   unwarranted. Use the original worker receipts and local files while the
+   UI is unavailable and keep independent work moving.
 2. On a confirmed stall, notify the owner briefly. With current authority for
    this action, commit one Stop intent and click once. A request to report
    deviations preserves existing recovery permission. Wait for a decision only
@@ -76,15 +79,18 @@ action-specific approval requirement and the owner's request for notifications.
    generation is still running and Stop is available again on a fresh check
    about one minute after the first physical Stop, allow one second Stop. Give that asynchronous action about another minute to confirm. An earlier status can say pending. Keep the directly observed outcome and timestamps. Reconcile
    an uncertain attempt before doing anything else to that response.
-4. Verify that the original response stopped in the same loaded document.
+4. Record whether the original response stopped in the same loaded document.
+   If its state remains unknown, preserve that original attempt.
    Reconcile the original sends, tools, child work and possible external effects
    at their own destinations. Retain unresolved operations with their original
    IDs and owners. Stopping the displayed response supplies no evidence that
    child work or an external operation terminated. A branch-specific hold lets
    other authorized work continue.
-5. With continuation authority and a current stopped readback, commit a single
-   continuation bound to the saved checkpoint. Send its exact message, verify
-   its appearance as a distinct user turn, and observe actual new activity.
-   Reopen the same attempt on uncertain delivery and preserve the delivery and
-   activity evidence separately. This procedure performs no browser action by
-   itself.
+5. If the original response produced a result, inspect and accept it normally.
+   If a Stop was confirmed, use the authorized checkpoint continuation with
+   its exact delivery and first-activity evidence. After two actual Stops and
+   their separate roughly 60-second waits without a result, create a new Chat
+   from the verified checkpoint in the same project and journal. Respect
+   current service limits and permitted controls. Preserve possible effects
+   and all old children. Reconcile their original identities before assigning
+   overlapping writes. Independent scopes can continue immediately.

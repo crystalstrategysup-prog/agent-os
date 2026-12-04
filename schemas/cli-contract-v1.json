@@ -378,7 +378,8 @@
         "crystal-microscope",
         "chatgpt-orchestration"
       ],
-      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session."
+      "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session.",
+      "builtin_microscope_contract": "Every engineering result includes a compact pinned built-in module descriptor with the saved development choice, exact engine identity and native commands. Selected method content and source hashes retain their existing meaning; absent profiles and observations are not invented. No collector, state write or extra project journal is created."
     },
     {
       "effect": "read_only",
@@ -1070,7 +1071,84 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Create a private protocol-4 run with frozen owner Chief profile and actual loaded source by default. Explicit protocols 2/3 and exact historical init retries retain their original wire. No provider effect."
+      "contract": "Create a private protocol-4 run with frozen owner Chief profile and loaded source. Quiet supervision v3 checks every 600 seconds by default on all tiers. A recorded owner interval takes priority. Preserve historical packets and prior UTC deadlines. No provider effect or background scheduler."
+    },
+    {
+      "name": "sessions resolve-surface",
+      "effect": "read_only",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [],
+      "contract": "Resolve an owner session label to browser Chat, explicitly requested browser Work, or terminal Codex CLI."
+    },
+    {
+      "name": "sessions codex-start",
+      "effect": "local_codex_and_private_journal",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root",
+        "selected local Codex session"
+      ],
+      "contract": "Reserve each independent job once and run the batch concurrently. Use the latest advertised Sol and Standard unless a matching owner instruction selects acceleration."
+    },
+    {
+      "name": "sessions codex-continue",
+      "effect": "local_codex_and_private_journal",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root",
+        "selected local Codex session"
+      ],
+      "contract": "Start a new assignment on the existing terminal thread in the same workspace and run journal after the prior assignment has terminated."
+    },
+    {
+      "name": "sessions codex-stop",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "explicit private coordinator root"
+      ],
+      "contract": "Request interruption of the exact open turn by its owning attached worker. Return of this command acknowledges the request."
+    },
+    {
+      "name": "sessions owner-hosts-next",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Claim one exact pending client tool call from this run for the connected Owner Hosts client."
+    },
+    {
+      "name": "sessions owner-hosts-bind",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Bind exact Owner Hosts arguments chosen by the active authorized client to the original task, project and operation. The client performs the actual MCP call."
+    },
+    {
+      "name": "sessions owner-hosts-return",
+      "effect": "private_journal_commit",
+      "status_values": [
+        "REFUSED"
+      ],
+      "write_surfaces": [
+        "private coordinator run client mailbox"
+      ],
+      "contract": "Complete one previously claimed private call with the actual connected MCP result."
     },
     {
       "name": "sessions plan",
@@ -1103,7 +1181,7 @@
       "write_surfaces": [
         "explicit private coordinator root"
       ],
-      "contract": "Strict typed input and expected revision; atomic checksummed event journal. Only a fresh effect-intent receipt can authorize one external attempt. No provider I/O performed by this CLI."
+      "contract": "Commit one typed event with expected revision. supervision_set replaces the selected run or manager cadence prospectively. Version-3 response watches retain original operation identities and require reasoning, tools and working-file evidence. Never reload working pages. A UI limit leaves backend state unconfirmed. Two unresolved Stops about one minute apart lead to a checkpoint Chat with original writers held."
     },
     {
       "name": "sessions project-work",
@@ -1148,7 +1226,7 @@
         "REFUSED"
       ],
       "write_surfaces": [],
-      "contract": "Wait one bounded slice after --after-revision. The ordinary check interval is 180 seconds, or 60 for explicitly selected ultrafast service. Reuse --until for the absolute deadline across slices. Wake for an unread parent result, a changed revision, a ready independent action or the next check. The supervising caller reads the actual expected surface. --parent scopes the manager view. --awaiting identifies an individual action and target."
+      "contract": "Read the run in bounded waits of at most 45 seconds. Default quiet cadence is 600 seconds for every service tier. A saved owner interval or explicit --interval-seconds takes priority. Carry --until across slices and retain the original deadline. Earlier results and actual recovery deadlines may wake the caller. Opens no background scheduler."
     },
     {
       "name": "sessions inbox",
@@ -1291,14 +1369,94 @@
         "explicit archive or receiver root"
       ],
       "contract": "Selected bounded contents with introduction and byte manifest, destination identity/capacity checks, immutable content-addressed archive. No archive deletion by age."
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope status",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "required_options": [],
+      "input": "none",
+      "status_values": [
+        "PASS",
+        "BLOCKED"
+      ]
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope validate",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "required_options": [],
+      "input": "explicit bounded regular JSON profile"
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope render",
+      "effect": "create_new_file",
+      "write_surfaces": [
+        "explicit --output path; exclusive creation, existing files preserved"
+      ],
+      "required_options": [
+        "--output"
+      ],
+      "input": "explicit bounded regular JSON profile"
+    },
+    {
+      "contract": "docs/CRYSTAL_MICROSCOPE.md#built-in-agentos-module",
+      "module_id": "microscope",
+      "profile_schema": "crystal-microscope/v1",
+      "exit_codes": {
+        "0": "requested local operation completed; claims are not verified",
+        "2": "invalid input, output conflict or module integrity refusal"
+      },
+      "claims_verified": false,
+      "collection_started": false,
+      "authority_granted": false,
+      "name": "microscope extract",
+      "effect": "create_new_file",
+      "write_surfaces": [
+        "explicit --output path; exclusive creation, existing files preserved"
+      ],
+      "required_options": [
+        "--output"
+      ],
+      "input": "explicit bounded regular HTML; parse only, never execute"
     }
   ],
-  "distribution_version": "0.8.0rc2077",
+  "distribution_version": "0.8.0rc2081",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2077",
+  "release": "0.8.0rc2081",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

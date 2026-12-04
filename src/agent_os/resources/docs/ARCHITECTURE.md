@@ -20,7 +20,8 @@ and speech features are not prerequisites for this route.
 | Component | Responsibility | Boundary |
 | --- | --- | --- |
 | `workflow` | Optional stateless route from declared kind and effects | Does not interpret natural language, execute work, or grant capability |
-| `engineering_guidance` | Bounded current PROCESS section, supplied by workflow/context entry and continuation | No second normative copy, user-home read, experiment execution, authority grant or behavior claim |
+| `engineering_guidance` | Bounded current PROCESS section and built-in Microscope descriptor, supplied by workflow/context entry and continuation | No second normative copy, user-home read, experiment execution, authority grant or behavior claim |
+| `microscope_module` | Native `microscope` module interface, context description and checked access to the portable map validator/viewer | Explicit profiles and output files only; no automatic collection, source execution, evidence fetch or claim verification |
 | `development_level` | Normalize the scoped 1–5 choice carried by existing task answers and context goals | No settings registry, history lookup, inferred scope tree, readiness or authority grant |
 | `project` / `doc_catalog` | Applicable docs, answer reuse, readiness, checks, current closeout | Does not intercept every tool or prove live deployment |
 | `turns` | Explicit project entry and terminal transitions | Does not receive native prompt events or reset a task for an ordinary question |
@@ -33,6 +34,30 @@ and speech features are not prerequisites for this route.
 | `mcp_server` | Six bounded planning and status tools | Exposes no arbitrary file, shell, or write tool |
 | `tools/install` | Offline wheel, venv, probe, atomic current switch, rollback | Makes no service or production change |
 | Connection scenarios | Versioned public goals, flows, and checks | Do not run a private provider, read secrets, or prove live readiness |
+
+## Built-in Crystal Microscope
+
+The `microscope` module is delivered with AgentOS and is available through
+`agentos microscope status|validate|render|extract`; a separate skill installation
+is not needed for the native entry. The portable skill remains a compatible
+delivery of the same engine and `crystal-microscope/v1` profile format.
+
+`engineering_guidance.load` supplies the native module descriptor after a bounded
+check of that module's identity and required pins, without loading its engine
+or checking unrelated module inventories. It retains the selected normative
+method. `workflow.route` and engineering `context build`
+reuse that result, preserving the saved level and temporary diagnostic return
+choice. The context binds the instrument to its existing goal, criteria and
+source with JSON pointers, keeping absent profiles and execution evidence
+explicitly unknown. The current descriptor participates in the existing context
+hash and read-again drift check, including the verified engine hash. Ordinary
+read-only fast paths remain independent.
+
+The instrument reads explicitly supplied profiles and creates only explicitly
+named new viewer/export files. Structural validation cannot establish that a
+recorded event happened, that a measurement is accurate or that a product is
+accepted. Runtime collection and interpretation remain authorized project work;
+the module adds no daemon, permission record, task registry or automatic audit.
 
 ## Terminal workflow receipt boundary
 

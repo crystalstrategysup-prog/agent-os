@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import chief, chief_helpers, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervisor_orders
+from . import codex_lanes, chief, chief_helpers, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -36,9 +36,9 @@ from .validation import (
 
 
 def plan(state, data, event):
-    fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version', 'role_faq_version'))
+    fields(data, ('chat_pro', 'work'), ('lanes', 'active_wait_version', 'role_faq_version', 'owner_instruction'))
     if 'active_wait_version' in data:
-        number(data['active_wait_version'], 1, 1)
+        number(data['active_wait_version'], 1, 3)
     wanted = {'chat_pro': number(data['chat_pro'], 0, 3), 'work': number(data['work'], 0, 6)}
     require(sum(wanted.values()) > 0, 'empty_plan')
     lanes = data.get('lanes', [])
@@ -47,7 +47,7 @@ def plan(state, data, event):
     preferred_mode = 'chat_pro' if wanted['chat_pro'] else 'work'
     named = set()
     for lane in lanes:
-        fields(lane, ('parent_id', 'mode'), ('role', 'task', 'requested', 'agreement'))
+        fields(lane, ('parent_id', 'mode'), ('role', 'task', 'requested', 'agreement', 'supervision_policy', 'owner_instruction'))
         require('task' not in lane or isinstance(lane['task'], dict), 'invalid_plan_task')
         key = identifier(lane['parent_id'])
         require(key not in named, 'duplicate_lane')
@@ -56,10 +56,12 @@ def plan(state, data, event):
         if key in state['parents']:
             parent = state['parents'][key]
             require(parent['mode'] == mode and parent['role'] == lane.get('role', parent['role'])
-                    and parent['rotation']['phase'] == 'active' and 'requested' not in lane, 'plan_binding_conflict')
+                    and parent['rotation']['phase'] == 'active' and 'requested' not in lane
+                    and 'supervision_policy' not in lane, 'plan_binding_conflict')
         else:
             default_role = 'supervisor' if mode == preferred_mode and not explicit_supervisor and not supervisor_present(state) and not lane.get('task', {}).get('write_scope') else 'worker'
-            parent = new_parent(state, {k: v for k, v in {**lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
+            instruction = {k: data[k] for k in ('owner_instruction',) if k in data and mode == 'work'}
+            parent = new_parent(state, {k: v for k, v in {**instruction, **lane, 'role': lane.get('role', default_role)}.items() if k != 'task'}, event['at'])
         if 'task' in lane:
             require(isinstance(lane['task'], dict) and 'parent_id' not in lane['task'], 'invalid_plan_task')
             task = {**lane['task'], 'parent_id': key}
@@ -67,7 +69,7 @@ def plan(state, data, event):
                 task['role_faq_version'] = number(data['role_faq_version'], 1, 1)
             if 'active_wait_version' in data:
                 if 'active_wait_version' in task:
-                    number(task['active_wait_version'], 1, 1)
+                    number(task['active_wait_version'], 1, 3)
                 task['active_wait_version'] = data['active_wait_version']
             # Every assignment has an independent nonce even in one bulk command.
             assign(state, task, {**event, 'token': digest([event['token'], key, task.get('task_id')])})
@@ -81,7 +83,8 @@ def plan(state, data, event):
             if key in state['parents']:
                 continue
             role = 'supervisor' if mode == preferred_mode and not supervisor_present(state) else 'worker'
-            live.append(new_parent(state, {'parent_id': key, 'mode': mode, 'role': role}, event['at']))
+            instruction = {k: data[k] for k in ('owner_instruction',) if k in data and mode == 'work'}
+            live.append(new_parent(state, {'parent_id': key, 'mode': mode, 'role': role, **instruction}, event['at']))
 
 
 def timer_for(state, subject):
@@ -100,6 +103,8 @@ def recovery_digest(state, subject):
     payload = [subject, parents, tasks, children]
     # Keep historical checkpoints byte-for-byte stable. New plans must survive
     # handoff with their original outcome/dependency and blocker semantics.
+    if 'codex_sessions' in state and subject == state['chief_id']:
+        payload.append(state['codex_sessions'])
     if 'roadmap' in state and subject == state['chief_id']:
         payload.append(state['roadmap'])
     if chief.enabled(state) and subject == state['chief_id']:
@@ -192,9 +197,13 @@ def rotate(state, kind, data, event):
                 state['handoffs'][-1]['owner_reassignment'] = state.pop('owner_reassignment')
         else:
             old = state['parents'][subject]
-            new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'], **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
+            incoming = new_parent(state, {'parent_id': successor, 'role': old['role'], 'mode': old['mode'], 'requested': old['requested'],
+                                          **({k: old[k] for k in ('owner_instruction',) if k in old}),
+                                          **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
             configure(state, {'parent_id': successor, 'mode': old['mode'], 'url': data.get('url'), 'surface_ref': data.get('surface_ref'),
                               'observed': data.get('observed', {}), 'evidence': evidence}, at)
+            if 'supervision_policy' in old:
+                incoming['supervision_policy'] = dict(old['supervision_policy'])
 
 
 
@@ -203,6 +212,7 @@ def finish(state, data, at):
     timer = state['rotation']
     require(not timer['offer'] and not any(p['rotation']['offer'] for p in state['parents'].values()
                 if p['rotation']['phase'] != 'handed_off'), 'handoff_offer_pending')
+    require(all(codex_lanes.latest(lane)['status'] in codex_lanes.TERMINAL for lane in state.get('codex_sessions', {}).values()), 'unfinished_codex_sessions')
     require(all(t['phase'] in TERMINAL for t in state['tasks'].values()), 'unfinished_assignments')
     require(not any(list(results.open_operations(t)) for t in state['tasks'].values()), 'result_operation_pending')
     require(all('result' not in t['receipts'] or 'result_handling' in t
@@ -247,6 +257,10 @@ def finish(state, data, at):
 
 def reduce_event(state, run, event):
     kind, data, at = event['kind'], event['data'], event['at']
+    if state is not None and 'project_host_policy' in event:
+        state['project_host_policy'] = number(event['project_host_policy'], 1, 1)
+    if state is not None and 'surface_policy_version' in event:
+        state['surface_policy_version'] = number(event['surface_policy_version'], 1, 1)
     before = chief_profile.decision_basis(state) if state and chief_profile.enabled(state) else None
     require(state is None or state['rotation']['phase'] != 'completed' or kind in ('feedback', 'feedback_update'), 'run_completed')
     if state and state.get('supervisor_orders'):
@@ -258,10 +272,17 @@ def reduce_event(state, run, event):
         chief_profile.HANDLERS[kind](state, data, event)
     elif chief_profile.enabled(state) and kind in chief_helpers.HANDLERS:
         chief_helpers.HANDLERS[kind](state, data, event)
+    elif kind in codex_lanes.EVENTS:
+        codex_lanes.apply(state, kind, data, event)
     elif kind in supervisor_orders.EVENTS:
         supervisor_orders.apply(state, kind, data, event)
     elif kind in stall.EVENTS:
         stall.apply(state, kind, data, event)
+    elif kind == 'supervision_set':
+        fields(data, ('policy',), ('parent_id',))
+        parent = data.get('parent_id')
+        target = state if parent is None else lookup(state['parents'], parent)
+        target['supervision_policy'] = supervision.checked_settings(data['policy'], state, parent)
     elif kind == 'upgrade':
         fields(data)
         require(state.get('protocol_version') == 2, 'upgrade_requires_v2')

@@ -147,6 +147,19 @@ def verify_release_references(source):
         if qa.returncode:
             raise ValueError("QA_SOURCE_PACKAGE_MISMATCH: " + qa.stdout.strip())
 
+    project = tomllib.loads((source / "pyproject.toml").read_text())["project"]
+    if project.get("name") == "crystal-agent-os":
+        # Microscope is an integral distribution component. Its absence must not
+        # turn the generic catalog's empty/partial iteration into a release PASS.
+        if "microscope" not in metadata["modules"]:
+            raise ValueError("MICROSCOPE_MODULE_REQUIRED")
+        microscope = subprocess.run(
+            [sys.executable, "-I", "-S", "-B", str(source / "tools/sync_microscope_resources.py")],
+            cwd=source, text=True, capture_output=True, check=False,
+        )
+        if microscope.returncode:
+            raise ValueError("MICROSCOPE_SOURCE_PACKAGE_MISMATCH: " + microscope.stdout.strip())
+
 
 def build_wheel(source, output, epoch):
     env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC"}

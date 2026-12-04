@@ -5,7 +5,10 @@ Work sessions through the tools actually available in that account. The typed
 state machine is [CHATGPT_SESSIONS_CONTRACT](CHATGPT_SESSIONS_CONTRACT.md);
 archive storage is [SESSION_ARCHIVES](SESSION_ARCHIVES.md). The acceptance
 matrix is [CHATGPT_ORCHESTRATION_ACCEPTANCE](CHATGPT_ORCHESTRATION_ACCEPTANCE.md).
-These are separate from the existing Codex App Server and Screen launch routes.
+Resolve the requested surface before creating a session. «Сессия» and «сессия чат»
+mean browser Chat. Use browser Work only for an explicit request for Work or
+«Работа». «Сессия Codex» and «сессия кодекса» mean a terminal Codex CLI session.
+A project development or coding task alone supplies no Work selection.
 
 For a question during work, open the relevant role in the [session FAQ](SESSION_ROLE_FAQ.md). The role lookup `agentos sessions faq --role parent` covers a hired Chat or Work session. A native worker or reviewer uses `--role native`; a Chief uses `--role chief`, and its direct helper uses `--role helper`.
 
@@ -23,11 +26,14 @@ Normalize the request once into the existing run's objective, exact counts,
 roles, dependencies, write scopes, acceptance and retention destination. Use
 `agentos sessions plan` for the bounded desired composition. Explicit counts
 include the supervisor; three Chat plus two Work means five parent sessions,
-not five workers plus an extra reviewer. "Maximum parallelism" permits up to
-three Chat and six Work parents where available and useful. It does not justify
-overlapping writers, empty work, exceeding provider limits or waiting for nine
-slots before beginning independent work. Keep unavailable capacity visible and
-use the available authorized subset. Preserve the requested counts in the plan.
+not five workers plus an extra reviewer. Apply “maximum parallelism” within
+the selected surfaces and available capacity. A Chat-only request stays within
+the three-Chat limit. Work's separate six-parent limit applies only when the
+owner expressly requests Work. For terminal Codex, carry the specified count
+(for example 2, 3, 5 or 10) to the terminal route and retain separate
+session identities and disjoint assignments. Continue a saved session on
+its original identity. See [terminal launch and continuation](SESSION_LAUNCH.md).
+Start eligible independent work and report any unfilled part of the request.
 
 One chief owns integration and the authoritative session ledger. Prefer one
 Chat Pro parent for independent level-5 supervision when Chat slots exist; in a
@@ -37,6 +43,25 @@ The supervisor reviews mechanisms, contracts, progress and blockers, proposes
 alternatives and returns findings. It does not silently acquire product writes
 or become another global approval barrier. The chief connects accepted results
 to the next work and preserves unaffected execution.
+
+Use [the coordination role boundary](WORK_COORDINATION.md#delegate-substantive-work-by-default)
+in every Chat/Work session, including a session outside a multi-parent run.
+The Chief and each session's main agent plan, delegate, monitor, accept results
+and communicate. Only delegated native workers and Codex CLI on the bound
+project host perform development, substantive research, artifact authoring and
+execution checks. A leaf executor or reviewer does its
+assigned work without a compulsory further layer. If native delegation is
+unavailable, expose that capability gap and select a supported authorized
+Codex CLI worker on the project host. If neither executor is reachable, retain the
+assignment and continue available coordination. Chief and browser managers
+cannot take a one-time implementation exception.
+
+Use [quiet mode](WORK_COORDINATION.md#quiet-mode-and-internal-supervision).
+At session start briefly state automatic internal checks every 10 minutes
+by default, or the owner's exact fixed interval. Automatic selection is independent
+of service tier; an explicit owner interval takes priority. Keep routine checks
+internal and chat for completion, material blockers or owner decisions. State
+actual delivery limits without promising a background message service.
 
 ## Activate the chief and its native assistants
 
@@ -129,15 +154,24 @@ The outer Starter monitors the Chief, the Chief monitors its managers, and
 each manager or helper monitors its own workers or lower sessions. Inspect
 real progress, check the work against its criteria and assign the next
 permitted action through the direct owner. After a journal read, hold its revision and set the next absolute
-UTC check to the current time plus 180 seconds, or 60 seconds for an explicitly
-observed ultrafast service tier. Reasoning effort is a separate setting. An
-ordinary check set at 12:00 is due at 12:03. If independent work or reasoning
-lasts until 12:04, check the inbox immediately. If it ends before 12:03, use a
+UTC check from the effective quiet policy: 600 seconds per ordinary cycle, or a later explicit owner interval.
+Apply the new 10-minute choice to future cycles where it supersedes the
+earlier 30-minute order. A check set at 12:00 is due at 12:10. If work lasts
+until 12:11, read the inbox immediately. If it ends before 12:10, use a
 bounded `sessions wait --root ROOT --run RUN --until TIME --after-revision N`
 and preserve the target through successive slices. A parent can add
-`--parent P`. New work, an earlier clock boundary or a fresh signal may bring
+`--parent P`; `--interval-seconds 1800` selects a 30-minute invocation interval
+within the contract bounds. New work, an earlier clock boundary or a fresh signal may bring
 the check forward. Re-read after each substantive step. The manager remains
 available to its existing workers without asking the owner to resume.
+Prefer supported passive native wait or push. An unchanged `slice_elapsed`
+continues the same deadline without new provider snapshots or progress prose;
+the short tool slice is not a new periodic review or proof of provider idling.
+
+Do not turn a due check or automatic cadence change into routine chat prose.
+Briefly acknowledge an owner policy change. Report completion, material blockers
+or an owner decision promptly. Keep unobserved delivery UNKNOWN and preserve
+the next action if the active response cannot continue.
 
 Assign available helpers independent actions in parallel and use their returned
 evidence. A helper with observed parent-chat access may contact its assigned
@@ -182,11 +216,15 @@ provider-wide defaults, pricing, concurrency or guaranteed runtime identity.
 | --- | --- | --- | --- |
 | Main Chief | Chat, Pro selection read back | Three direct GPT-6.2 Astra assistants at Ultra for roadmap, controls and independent acceptance of parent results | Record only exposed child controls |
 | Hired Chat | Select Pro in its composer | Its own GPT-6.2 Astra workers; select reasoning effort for the task | Preserve the observed Chat setting |
-| Work | Prefer latest available Sol, currently 6.2; medium normally, high for a justified difficult task | Own GPT-6.2 Sol workers; select effort for each task, normally medium or high | Prefer Ultrafast when available and authorized; record actual selected control |
+| Explicitly requested Work | Latest available Sol, medium normally, high for a justified difficult task | Own GPT-6.2 Sol workers, normally medium or high reasoning | Standard by default. Fast or Ultrafast requires the owner's explicit choice of that speed for this scope |
+| Terminal Codex CLI | Latest available Sol from the selected terminal's catalog, Astra only for a rare justified need | A bounded leaf can execute directly. A manager delegates independent substantive work where useful | Standard by default. Select Fast or Ultrafast only on the owner's explicit instruction |
 | Exceptional Work architecture | Astra only for a justified exceptional scoped assignment | Prefer Sol children within the Work effort ceiling | Standard, without acceleration |
 
-Retained protocol-1, protocol-2 and protocol-3 runs keep their original packet identities and settings rules. An exact owner request takes precedence for its scope. Model, reasoning and
-speed are separate fields. Re-read after changing a family: it can reset effort.
+Retained protocol-1, protocol-2 and protocol-3 runs keep their original packet identities and settings rules. Use the current owner's instruction for a new selection or dispatch. An earlier
+record of an accelerated setting is evidence of that selection only. Read back
+the current control before new work. Keep model, reasoning effort, service
+speed and the saved development level separate. «Быстро подними сессии» requests
+prompt startup. It selects no accelerated service tier. Re-read after changing a family: it can reset effort.
 Do not silently substitute an unavailable model or effort. Record requested,
 assigned, UI-observed and runtime-observed settings separately with source and
 time. A UI label such as "6 Pro" does not identify an internal Astra version.
@@ -204,7 +242,7 @@ promised by this method.
 
 1. Inspect the known run before creating tabs. Reopen a saved conversation by
    its permanent URL in the same browser. A stale local browser handle is not a
-   lost conversation. Never reload a live response merely to recover a handle.
+   lost conversation. Never reload a working Chat/Work page. A loading limit leaves execution unknown.
 2. For the next assignment on the same parent, keep its bound permanent
    conversation and issue a new task episode. Open a fresh tab for a new
    parent or a new generation that needs its own context. Save the observed

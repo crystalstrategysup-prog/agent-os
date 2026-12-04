@@ -24,6 +24,9 @@ START = "<!-- agentos:project-development:start -->"
 END = "<!-- agentos:project-development:end -->"
 MAX_DOCUMENT_BYTES = 128 * 1024
 MAX_SECTION_BYTES = 16 * 1024
+# The current canonical project-development section is 16,732 UTF-8 bytes.
+# Keep the existing common/other-method and aggregate bounds unchanged.
+MAX_PROJECT_DEVELOPMENT_BYTES = 17 * 1024
 MAX_CONTENT_BYTES = 2 * MAX_SECTION_BYTES + 2
 
 
@@ -35,7 +38,8 @@ def _section(text: str, method: str) -> tuple[str, tuple[int, int]]:
         raise GateError("engineering_guidance_section_invalid")
     first, last = text.index(start), text.index(end)
     content = text[first + len(start):last].strip()
-    if not content or len(content.encode("utf-8")) > MAX_SECTION_BYTES:
+    limit = MAX_PROJECT_DEVELOPMENT_BYTES if method == DEFAULT_METHOD else MAX_SECTION_BYTES
+    if not content or len(content.encode("utf-8")) > limit:
         raise GateError("engineering_guidance_section_bound")
     return content, (first, last + len(end))
 
@@ -90,6 +94,32 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> di
         "behavior_compliance": "NOT_PROVEN",
         "writes": [],
     }
+    from .microscope_module import _IntegrityError, describe_context
+
+    # The native instrument is part of every engineering entry, not a separate
+    # skill-installation prerequisite. Reference the already read PROCESS bytes;
+    # an unselected method is not loaded or claimed to have been applied.
+    try:
+        microscope = describe_context(development=selected)
+    except _IntegrityError as exc:
+        # The native module emits fixed, public-safe integrity reason codes.
+        raise GateError("engineering_microscope_unavailable:" + str(exc)) from exc
+    microscope_section = next(
+        (section for section in sections
+         if section["source"] == f"docs/PROCESS.md#{MICROSCOPE_METHOD}"), None
+    )
+    microscope["method"] = {
+        "id": MICROSCOPE_METHOD,
+        "source": f"docs/PROCESS.md#{MICROSCOPE_METHOD}",
+        "document_sha256": result["document_sha256"],
+        "content_loaded": microscope_section is not None,
+        "content_sha256": microscope_section["content_sha256"] if microscope_section else None,
+        "content_bytes": microscope_section["content_bytes"] if microscope_section else None,
+        "lookup": ["agentos", "workflow", "guidance", "--method", MICROSCOPE_METHOD,
+                   "--development-level", str(selected["level"]),
+                   "--development-scope", selected["scope"]],
+    }
+    result["microscope"] = microscope
     if method == DIAGNOSTIC_METHOD:
         # A method lookup supplies instructions; only an explicit diagnostic run
         # changes the task's temporary mode. The saved 1–5 choice stays intact.

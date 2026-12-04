@@ -2,11 +2,12 @@
 
 import re
 from collections import Counter
+from pathlib import PurePosixPath, PureWindowsPath
 
 from ..safeio import GateError, identifier
 from ..session_archive import SLUG
 from . import chief_profile
-from .validation import archive_slug, fields, require, string
+from .validation import archive_slug, fields, number, require, string
 
 # Intents and elapsed time do not establish actual work.
 OBSERVATIONS = {'started', 'result', 'result_handled', 'accept', 'return', 'child_readback', 'child_result',
@@ -18,8 +19,45 @@ def archive_projects(state):
     return {key.split('/', 1)[0] for key in state['archives']}
 
 
+def execution_target(value, *, complete=True):
+    """A transport address and target-side paths, never a command line."""
+    attributes = ('workspace', 'launcher', 'transport')
+    fields(value, ('host_id', *attributes) if complete else ('host_id',), ('hostname', *attributes))
+    identifier(value['host_id'])
+    if 'transport' in value:
+        identifier(value['transport'])
+    if 'hostname' in value:
+        hostname = string(value['hostname'], 253)
+        require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', hostname), 'invalid_target_hostname')
+    if 'workspace' in value:
+        target_path(value['workspace'])
+    if 'launcher' in value:
+        launcher = string(value['launcher'], 1024)
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+', launcher):
+            target_path(launcher)
+    return dict(value)
+
+
+def target_path(value):
+    path = string(value, 4096)
+    posix, windows = PurePosixPath(path), PureWindowsPath(path)
+    require((posix.is_absolute() or windows.is_absolute()) and '..' not in posix.parts
+            and '..' not in windows.parts and all(ord(c) >= 32 for c in path), 'absolute_workspace_required')
+    return path
+
+
+def target_choices(rows):
+    generation = max((r.get('target_generation', 0) for r in rows), default=0)
+    choices = []
+    for row in rows:
+        target = row.get('execution_target')
+        if target and row.get('target_generation', 0) == generation and target not in choices:
+            choices.append(target)
+    return generation, choices
+
+
 def bind(state, data):
-    fields(data, ('project_id',), ('scope', 'supervising_run'))
+    fields(data, ('project_id',), ('scope', 'supervising_run', 'execution_target', 'target_generation'))
     project = identifier(data['project_id'])
     previous = state.get('project_work', {})
     require(previous.get('project_id', project) == project, 'project_identity_conflict')
@@ -30,6 +68,9 @@ def bind(state, data):
         supervisor = archive_slug(data['supervising_run'])
         require(supervisor != state['run_id'], 'self_supervising_run')
         updated['supervising_run'] = supervisor
+    if 'execution_target' in data:
+        updated['execution_target'] = execution_target(data['execution_target'], complete=False)
+        updated['target_generation'] = number(data.get('target_generation', 1), 1, 2147483647)
     state['project_work'] = updated
 
 
@@ -100,6 +141,8 @@ def lookup(root, project, scope=None):
                'task_phases': dict(Counter(t['phase'] for t in state['tasks'].values())),
                'last_observation': last_observation(events),
                'last_chief_observation': last_observation(events, actor, generation.get('url'), generation.get('generation'))}
+        if 'execution_target' in context:
+            row.update(execution_target=context['execution_target'], target_generation=context['target_generation'])
         if state.get('completion'):
             row['completion'] = state['completion']
         if state.get('owner_reassignment'):

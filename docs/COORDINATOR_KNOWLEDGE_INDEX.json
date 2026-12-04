@@ -10,13 +10,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "ae68bd28e9adaf0c9be4d0c02d29cc7e5f304ecbf1aec687ca114e61c76371a6",
+      "sha256": "aec5ed61b53997f5243d9148412a1999fd5cf68b3bc5c8955d366f6e69f978a2",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "c719399f9e3f605ee953c24b122a9fa269d36a09bc50be670938e33cb6acf6d9",
+      "sha256": "070d8b771b54a2c58d1c6a51cddb304d6e8ef714a4641861b4133e781084f3ae",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -52,13 +52,13 @@
     {
       "id": "model_selection",
       "path": "MODEL_SELECTION.md",
-      "sha256": "ed030484cee2bdf34a628f1ede3bc92ad94a33d8225a6918ce21b7dd67e66e49",
+      "sha256": "a50556489c4a0edf50dd63a39d93e82534aba7ae009e1487ac34ecd243101241",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "session_launch",
       "path": "SESSION_LAUNCH.md",
-      "sha256": "912c68a61105865bd2a448b6e6054447ef9ad0a0063800232b2e050f24615126",
+      "sha256": "dd64198a9d1c42dc8c150a343d45e1453bfc251439b61dbc73caa9604ebcc7d6",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -70,7 +70,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "35fc00d85f28f2850a3d7ce2c3633ae090265296a5d1a84425ae8b47005a6fe5",
+      "sha256": "aa680b41dc30c283efb67f555586517f91048e487bbdd63a6d09cba94d8bcc30",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,19 +100,19 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "5187090da7151efc793abca290b23822292c38a5a1689fb749eb9fde825cca1e",
+      "sha256": "3844e329378fa7c28154bda46a6844e4481fd6d4684bf1187cca57fc8dae5cc6",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "77e7c5458774ecd2f19f8faf10e084ad6d4a813247d8f5bbf4f0791372eec793",
+      "sha256": "bc67f5a7c0cc9870755a7f6cbabc226568f492df6f63f006a43717d0a7bac357",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "chatgpt_orchestration_acceptance",
       "path": "CHATGPT_ORCHESTRATION_ACCEPTANCE.md",
-      "sha256": "5230a5fcf35609e54f5a5a47cb1d1980df77358c5005c7ed4438be542c909e94",
+      "sha256": "8dc4a86e120b31b11355780b452611b63d908d32b0f91afa76c6920ff01ea408",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -124,13 +124,25 @@
     {
       "id": "chatgpt_chief",
       "path": "CHATGPT_CHIEF.md",
-      "sha256": "8d8d8b08c50cea6a34488ad49fc59efe11b75a8057b4c245bb946c0517b58cdb",
+      "sha256": "b00f18fd91c164a0f0e0fe26168f87bba4d4cab89f93416109f38fb3e501a1ec",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "session_role_faq",
       "path": "SESSION_ROLE_FAQ.md",
-      "sha256": "886afefca2eca88e0adc18f081845b9a8c027a82bc20db8ff41f0e24fad69b15",
+      "sha256": "5a2969cfba5bbe2df22b76fa60c7c1ff6ce9bb365192a343cc9e030f96418d36",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "crystal_microscope",
+      "path": "CRYSTAL_MICROSCOPE.md",
+      "sha256": "c3bf0e64703bccae9e04a250857ca3208430f4e93a25707949c74bc13c08997a",
+      "status": "SOURCE_CONTRACT"
+    },
+    {
+      "id": "integrated_modules",
+      "path": "INTEGRATED_MODULES.md",
+      "sha256": "4c37f1fb1768467701fe6215cf3effff792a0e90456f758b04b824fd26e9d6c6",
       "status": "SOURCE_CONTRACT"
     }
   ],
@@ -149,5 +161,15 @@
   "session_role_feedback_increment": "0.8.0rc2077: selected-role FAQ and actionable feedback in the same journal, with evidence and scoped engineering level at follow-up.",
   "solution_integrity_increment": "0.8.0rc2064: shared laws for development, diagnosis and standalone research; current affected document pins only, with historical provenance and separate behavior evidence preserved.",
   "status": "PUBLIC_RELEASE_CANDIDATE_NOT_ADOPTED",
-  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained."
+  "workspace_hygiene_increment": "0.8.0rc2066: current canonical workspace resource ownership, capacity and cleanup-planning method; observation only, no native reservation or deletion; historical provenance and separate behavior evidence retained.",
+  "microscope_core_increment": {
+    "release": "0.8.0rc2079",
+    "module": "microscope",
+    "module_version": "1.0.0",
+    "entrypoint": "agentos microscope",
+    "default_engineering_context": true,
+    "structural_validation_only": true,
+    "automatic_collection": false,
+    "live_adoption_proven": false
+  }
 }
