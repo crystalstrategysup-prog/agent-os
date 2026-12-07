@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "03a0cb7af538a4c07d132b19c02bdc56661799bbed5f52a43c0b26e88c0dbf9f",
+      "sha256": "9156d3051b31ec0e9b020688594f8606398b5af0daa9dc0a516a26d018c69ff5",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -70,7 +70,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "aa680b41dc30c283efb67f555586517f91048e487bbdd63a6d09cba94d8bcc30",
+      "sha256": "059f359cae0c43acb3a5b1a91d9e61920bf3c7fe9b09497b878e167813f67c75",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "chatgpt_sessions_contract",
       "path": "CHATGPT_SESSIONS_CONTRACT.md",
-      "sha256": "267831c04c345017f6362c5c06d0aeb7b3904207c6be799b8cd9257b897230b4",
+      "sha256": "5dafa0c9b5ae1f15794454beaac51faf364f74ce5a9da6ae56ae03db602bdfde",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -136,7 +136,7 @@
     {
       "id": "crystal_microscope",
       "path": "CRYSTAL_MICROSCOPE.md",
-      "sha256": "c3bf0e64703bccae9e04a250857ca3208430f4e93a25707949c74bc13c08997a",
+      "sha256": "badd8f2b341d568f9ae0f4f0d9955f626206c63688dd1c8c9aaefff073c149f0",
       "status": "SOURCE_CONTRACT"
     },
     {

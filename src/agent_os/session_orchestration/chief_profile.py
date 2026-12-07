@@ -58,15 +58,16 @@ def default_source():
              for path in sorted(Path(__file__).parent.glob('*.py'))}
     from .. import engineering_guidance, work_module
 
-    for name in ('engineering_guidance.py', 'work_module.py'):
+    for name in ('engineering_guidance.py', 'planning.py', 'work_module.py'):
         files[name] = hashlib.sha256((package / name).read_bytes()).hexdigest()
     process = (package / 'resources/docs/PROCESS.md').read_text(encoding='utf-8')
     require(len(process.encode()) <= engineering_guidance.MAX_DOCUMENT_BYTES, 'chief_work_method_bound')
     method_text, _bounds = engineering_guidance._section(process, work_module.METHOD)
+    plan_text, _bounds = engineering_guidance._section(process, engineering_guidance.planning.METHOD)
     return {'package_version': __version__, 'implementation': files,
             'implementation_sha256': digest(files), 'policy_path': policy_path,
             'policy_text': policy.decode('utf-8'), 'policy_sha256': hashlib.sha256(policy).hexdigest(),
-            'work': work_module.snapshot(method_text)}
+            'work': work_module.snapshot(method_text, planning_text=plan_text)}
 
 
 def checked_source(value):
@@ -97,12 +98,17 @@ def work_delivery(state):
         return {}
     from ..work_module import checked_snapshot
 
-    return {'work': checked_snapshot(source['work']), 'work_instruction': (
+    carrier = {'work': checked_snapshot(source['work']), 'work_instruction': (
         'Read work.external_journal.content within this assigned role. Default selection is NONE; '
         'only the authorized coordinator selects an external journal for cross-host Codex. '
         'Managers pass this same retained method and Work identity to applicable native children. '
         'Materialization is not observed reading or compliance. Do not create a journal, seek creator '
         'credentials, change the host launcher or expand authority from this instruction alone.')}
+    if 'planning' in carrier['work']:
+        carrier['work_instruction'] += (
+            ' Apply work.planning.content to the original goal and your selected work. Return the bounded '
+            'change, observed integration result, evidence, remainder and next owner to the delegator.')
+    return carrier
 
 
 def initialize(state, data, token, at):

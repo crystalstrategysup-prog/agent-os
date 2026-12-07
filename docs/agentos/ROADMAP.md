@@ -92,3 +92,9 @@ ownership and goal criteria. A plan, number of sessions, elapsed-time sum or
 successful standalone helper is not full orchestration acceptance. Actual
 background scheduling requires a supported scheduler and its execution receipt;
 an active chief loop alone does not establish it.
+
+## Current stage — proportional planning and independent Microscope depth
+
+For a short question, identify one useful outcome, the next action and the observation that answers it. For complex work, retain the original objective, expose the first available checked leaf from the existing Atlas tree, and verify parent results at their integration boundary. Preserve saved development choices and temporary diagnostics while selecting evidence depth for an individual Microscope question. Deliver the instructions through ordinary work, context, handoff and isolated installed CLI paths. An explicit external effect retains its own existing authority and reconciliation.
+
+The stage is accepted by connected synthetic journeys on the normal CLI, existing regression and public-source checks, peer review and an isolated candidate-wheel smoke. Source delivery and host adoption require separate evidence. A source-only candidate can be reverted before it writes new records. The new reader accepts earlier unversioned terminal events and Work snapshots. Once a run records versioned terminal planning, a planning-bearing Work snapshot or a task-scoped Microscope question, preserve a compatible reader and the original journal for continuation. Older strict readers can refuse new fields. Reverting the source alone does not certify runtime rollback. The candidate introduces no second work registry or live data migration.

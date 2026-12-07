@@ -168,14 +168,15 @@ calls. This method applies within levels 1–5 and temporary 0 without replacing
 either choice, launching a profiler, granting authority or requiring a new full
 audit after every increment.
 
-The development level defaults to **3** on a **1–5** scale. The owner may set or
-change it at any time for a project, stage or module; retain the latest scoped
-choice in the existing plan/context without a new register. At the start of
-genuinely new development that has not begun, offer the five briefly described
-levels from the canonical method as one native single-choice control, unless
-the owner already selected a level. For patches, fixes, enhancements and
-continuation, inherit the existing level or use 3 without asking again.
-Level 1 means fast assembly with useful debug context and an error journal;
+Plan each task proportionately. A direct question takes one intended outcome,
+one action and a check. On a project change, read `workflow guidance`: its
+`planning.content` supplies the current method. A registered Atlas project has
+an effect-free `agentos atlas plan PROJECT` view of existing work; a read does
+not initialize Atlas. A planning-only request stops at the requested plan.
+
+The development level defaults to **1** on a **1–5** scale. Preserve the
+saved level and scope for patches and continuation, and explain the five
+choices when asked. A new, unselected task starts at 1. Level 1 means fast assembly with useful debug context and an error journal;
 level 3 means a connected stage result, launch and a light synthetic check;
 level 5 means detailed design and immediate checking at each step. Use the
 canonical method for all five descriptions and diagnostic cleanup. This level is

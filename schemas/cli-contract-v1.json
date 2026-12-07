@@ -226,7 +226,8 @@
       "write_surfaces": [
         ".agentos/tasks/",
         "state/turns/"
-      ]
+      ],
+      "microscope_resume_option": "--clear-microscope"
     },
     {
       "effect": "read_only",
@@ -371,6 +372,7 @@
       "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant.",
       "methods": [
         "project-development",
+        "project-planning",
         "causal-debugging",
         "solution-integrity",
         "project-diagnostics",
@@ -381,7 +383,12 @@
       ],
       "guidance_contract": "Read-only common Solution integrity followed by the selected method; standalone solution-integrity needs no intake. Ordered sections identify exact UTF-8 content, and the aggregate content hash covers every returned section. Development selection, authority and behavior-compliance limits are unchanged. Project diagnostics is temporary level 0; development retains the saved 1–5 return choice. execution.lifecycle=GUIDANCE_ONLY does not start a diagnostic run. Workspace hygiene applies at every saved level and temporary diagnostic 0; it supplies no native reservation or deletion capability. Crystal Microscope supplies a scoped execution-map and measurement method within levels 1-5 and temporary diagnostic 0. It retains the selected development choice; lookup does not change diagnostic lifecycle, collect runtime data or launch profilers. ChatGPT orchestration supplies an operator procedure for observed parent/child execution; reading guidance never launches a provider session.",
       "builtin_microscope_contract": "Every engineering result includes a compact pinned built-in module descriptor with the saved development choice, exact engine identity and native commands. Selected method content and source hashes retain their existing meaning; absent profiles and observations are not invented. No collector, state write or extra project journal is created.",
-      "external_journal_contract": "Default NONE. Development and orchestration return the verified Work identity and actual bounded external-journal policy text; other method lookups expose availability only. Materialization is not an observed agent read or authority to create a journal. No network, journal, profile or service effect."
+      "external_journal_contract": "Default NONE. Development and orchestration return the verified Work identity and actual bounded external-journal policy text; other method lookups expose availability only. Materialization is not an observed agent read or authority to create a journal. No network, journal, profile or service effect.",
+      "planning_contract": "Ordinary development and diagnostic guidance include the actual bounded project-planning text and hash. Each route requires a proportional plan; the requirement alone proves no action, execution, acceptance or authority.",
+      "microscope_options": [
+        "--microscope-question",
+        "--microscope-depth"
+      ]
     },
     {
       "effect": "read_only",
@@ -395,7 +402,11 @@
         "--development-level",
         "--development-scope"
       ],
-      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant."
+      "development_contract": "Paired explicit selection; level 1-5 or 1D alias of 1, scope at most 200 characters; missing selection defaults to 1/task; explicitly saved choices are preserved. On route, valid only for a project change. No settings store or authority grant.",
+      "microscope_options": [
+        "--microscope-question",
+        "--microscope-depth"
+      ]
     },
     {
       "effect": "read_only",
@@ -1387,10 +1398,14 @@
       "effect": "read_only",
       "write_surfaces": [],
       "required_options": [],
-      "input": "none",
+      "input": "Optional single investigation question and its evidence depth 1–5.",
       "status_values": [
         "PASS",
         "BLOCKED"
+      ],
+      "optional_options": [
+        "--question",
+        "--depth"
       ]
     },
     {
@@ -1483,6 +1498,26 @@
         "explicit authenticated journal operations"
       ],
       "contract": "No invocation from ordinary entry or NONE. Preserve the reviewed timestamped create request bundle and keys before a request; explicit ACK/CAS/Chief export. Endpoint and scoped credentials come from owner files. HTTPS with verified TLS and no redirects; no remote admin API, listener, scheduler or server install."
+    },
+    {
+      "name": "atlas plan",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "required_options": [
+        "PROJECT"
+      ],
+      "optional_options": [
+        "--work",
+        "--registry"
+      ],
+      "status_values": [
+        "PLANNING_VIEW",
+        "NO_CURRENT_VIEW",
+        "NARROW_SELECTION_REQUIRED",
+        "REFUSED"
+      ],
+      "contract": "docs/ATLAS.md",
+      "authority_granted": false
     }
   ],
   "distribution_version": "0.8.0rc2082",

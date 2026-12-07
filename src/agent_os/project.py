@@ -19,7 +19,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import __version__
+from . import __version__, planning
 from . import task_metadata as tm
 from .doc_catalog import DOCS, FEATURES, TYPES, select
 from .safeio import (
@@ -408,7 +408,7 @@ def _recover_entry(root: Path, user_home: Path) -> None:
             backup_dir.rmdir()
 
 
-def reuse_answers(root: Path, task_id: str, supplied: dict) -> dict:
+def reuse_answers(root: Path, task_id: str, supplied: dict, *, clear_microscope: bool = False) -> dict:
     """Explicit same-scope resume draft. Current authority must come from this entry."""
     task = load_task(root, task_id)
     if task.get("project_id") != load_project(root)["id"]:
@@ -417,11 +417,15 @@ def reuse_answers(root: Path, task_id: str, supplied: dict) -> dict:
         raise GateError("closed_task_is_immutable_start_new_task")
     if not isinstance(supplied, dict):
         raise GateError("answers_must_be_object")
+    if clear_microscope and "microscope" in supplied:
+        raise GateError("microscope_selection_conflicts_with_clear")
     previous = task["answers"]
-    if any(k not in {"authority", "development"} and previous.get(k) != v
+    if any(k not in {"authority", "development", "microscope"} and previous.get(k) != v
            for k, v in supplied.items()):
         raise GateError("scope_changed_supply_full_answers")
     result = {**{k: v for k, v in previous.items() if k != "authority"}, **supplied}
+    if clear_microscope:
+        result.pop("microscope", None)
     if "development" in result:
         from .development_level import normalize
 
@@ -440,6 +444,10 @@ def questionnaire(
     answers = answers or {}
     if resume_task:
         answers = reuse_answers(root, resume_task, answers)
+    if "microscope" in answers:
+        from .microscope_module import normalize_investigation
+
+        answers = {**answers, "microscope": normalize_investigation(answers["microscope"])}
     from .profile_adapter import context as profile_context
     from .development_level import effective
 
@@ -531,6 +539,10 @@ def _answers(raw: dict) -> dict:
         raise GateError("duplicate_acceptance_id")
     if raw["change_kind"] == "observe" and raw["write_paths"]:
         raise GateError("observe_cannot_authorize_product_writes")
+    if "microscope" in raw:
+        from .context_gate import checked_development_fields
+
+        raw = {**raw, **checked_development_fields({"microscope": raw["microscope"]})}
     if "development" in raw:
         from .development_level import normalize
 
@@ -547,16 +559,21 @@ def enter(
     user_home: Path,
     resume_task: str | None = None,
     reuse: bool = False,
+    clear_microscope: bool = False,
 ) -> dict:
     """Every distinct task/turn has a fresh receipt. Resume invalidates readiness."""
     from .overlay import validate_roots
     from .turns import bind_turn, turn_path, validate_entry
 
     root = root_path(root)
+    if clear_microscope and not resume_task:
+        raise GateError("clear_microscope_requires_resume_task")
+    if clear_microscope and isinstance(answers, dict) and "microscope" in answers:
+        raise GateError("microscope_selection_conflicts_with_clear")
     if reuse:
         if not resume_task:
             raise GateError("reuse_requires_resume_task")
-        answers = reuse_answers(root, resume_task, answers)
+        answers = reuse_answers(root, resume_task, answers, clear_microscope=clear_microscope)
     answers = _answers(answers)
     nonempty(session_id, "session_id", 200)
     nonempty(turn_id, "turn_id", 200)
@@ -592,6 +609,10 @@ def enter(
                 from .development_level import effective
 
                 answers = {**answers, "development": effective(answers, task["answers"])}
+            if (not clear_microscope and "microscope" not in answers and "microscope" in task["answers"]
+                    and all(answers[key] == task["answers"][key]
+                            for key in ("objective", "outcome", "scope_in", "scope_out"))):
+                answers = {**answers, "microscope": task["answers"]["microscope"]}
             if task["status"] == "RECOVERY_REQUIRED":
                 # Keep the existing project -> user-turn lock order through the
                 # entire metadata entry transaction, before any answers/docs write.
@@ -719,6 +740,13 @@ def enter(
             }
             from .development_level import effective
 
+            # Keep private answers in their existing owner record. The receipt
+            # identifies their exact revision and fields without echoing them.
+            result["planning"] = {**planning.describe(), "status": "PROPOSED", "task_id": task["id"],
+                                  "revision": task["revision"], "outcome": "/answers/outcome",
+                                  "next_action": "/answers/operation", "criteria": "/answers/acceptance"}
+            if "microscope" in answers:
+                result["microscope"] = answers["microscope"]
             result["development"] = effective(answers)
             if "diagnostics" in task:
                 from .project_diagnostics import view
@@ -1478,6 +1506,8 @@ def make_parser() -> argparse.ArgumentParser:
     ent.add_argument("--turn", required=True)
     ent.add_argument("--resume-task")
     ent.add_argument("--reuse-answers", action="store_true")
+    ent.add_argument("--clear-microscope", action="store_true",
+                     help="Finish the selected investigation on this resumed task; retain its development choice.")
     nxt = sub.add_parser("next-turn")
     nxt.add_argument("--session", required=True)
     nxt.add_argument("--from-turn", required=True)
@@ -1614,7 +1644,8 @@ def command(argv: list[str], user_home: Path) -> tuple[dict, int]:
         if args.reuse_answers:
             if not args.resume_task:
                 raise GateError("reuse_requires_resume_task")
-            answers = reuse_answers(root_path(root), args.resume_task, answers)
+            answers = reuse_answers(root_path(root), args.resume_task, answers,
+                                    clear_microscope=args.clear_microscope)
         if args.interactive:
             for key, question in QUESTIONS.items():
                 if not answers.get(key):
@@ -1632,6 +1663,7 @@ def command(argv: list[str], user_home: Path) -> tuple[dict, int]:
             turn_id=args.turn,
             user_home=user_home,
             resume_task=args.resume_task,
+            clear_microscope=args.clear_microscope,
         )
     elif args.action == "next-turn":
         from .refusal_recovery import document as recovery_document

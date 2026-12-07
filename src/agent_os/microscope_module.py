@@ -11,18 +11,28 @@ import copy
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import stat
 import sys
+from pathlib import Path, PurePosixPath
 from types import ModuleType
 
 from . import __version__
+from .profile_adapter import SECRET
+from .safeio import GateError
 
 MODULE_ID = "microscope"
 MODULE_VERSION = "1.0.0"
 PROFILE_SCHEMA = "crystal-microscope/v1"
 COMMANDS = ("status", "validate", "render", "extract")
+DEFAULT_DEPTH = 1
+_EVIDENCE_BY_DEPTH = {
+    1: "Identify the selected object, one relevant observation, its source and its limits.",
+    2: "Check one boundary: its input, output, state owner and actual consumer.",
+    3: "Trace one scenario through its relevant transitions to the consumer's observed result.",
+    4: "Examine the mechanism at the selected transition and test a prediction that distinguishes plausible causes.",
+    5: "Check the explanation against independent evidence and a material alternative, failure or recovery case.",
+}
 _RESOURCES = Path(__file__).resolve().parent / "resources"
 _MANIFEST = "contracts/agentos-modules-v1.json"
 _ENGINE = "microscope/engine.py"
@@ -37,7 +47,32 @@ class _IntegrityError(ValueError):
     """A stable code; private file contents are not included in diagnostics."""
 
 
-def describe_context(development: dict | None = None) -> dict:
+def normalize_investigation(value: object) -> dict:
+    """Keep one portable investigation question with its own evidence depth."""
+    if not isinstance(value, dict) or set(value) - {"question", "depth"}:
+        raise GateError("microscope_investigation_invalid")
+    question = value.get("question")
+    if (not isinstance(question, str) or not question.strip() or len(question) > 4000
+            or "\x00" in question):
+        raise GateError("microscope_question_required")
+    if SECRET.search(question):
+        raise GateError("microscope_secret_like_question_refused")
+    depth = value.get("depth", DEFAULT_DEPTH)
+    if type(depth) is not int or depth not in _EVIDENCE_BY_DEPTH:
+        raise GateError("microscope_depth_must_be_1_to_5")
+    return {"question": question, "depth": depth}
+
+
+def _investigation_fields(investigation: dict | None) -> dict:
+    selected = normalize_investigation(investigation) if investigation is not None else None
+    return {
+        "investigation": selected,
+        "default_depth": DEFAULT_DEPTH,
+        "requested_evidence": _EVIDENCE_BY_DEPTH[selected["depth"]] if selected else None,
+    }
+
+
+def describe_context(development: dict | None = None, *, investigation: dict | None = None) -> dict:
     """Describe the integral module after bounded read-only own-module checks.
 
     The caller owns the validated saved development choice. This verifies package
@@ -57,6 +92,7 @@ def describe_context(development: dict | None = None) -> dict:
         "engine_sha256": hashlib.sha256(raw).hexdigest(),
         "files_checked": checked,
         "development": copy.deepcopy(development),
+        **_investigation_fields(investigation),
         "commands": {
             "status": {"command": "agentos microscope status", "effect": "read_only"},
             "validate": {"command": "agentos microscope validate INPUT", "effect": "read_only"},
@@ -186,7 +222,9 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agentos microscope", allow_abbrev=False,
         description="Validate and view explicit Crystal Microscope profiles offline.")
     actions = parser.add_subparsers(dest="command", required=True)
-    actions.add_parser("status", help="Check the integral packaged module without loading its engine")
+    status = actions.add_parser("status", help="Check the integral packaged module without loading its engine")
+    status.add_argument("--question", help="Question for one read-only investigation")
+    status.add_argument("--depth", type=int, help="Requested evidence depth for that question (1–5, default 1)")
     for name in ("validate", "render", "extract"):
         action = actions.add_parser(name)
         action.add_argument("input", type=Path)
@@ -221,10 +259,20 @@ def main(argv: list[str] | None = None) -> int:
                           "pins_verified": False}, ensure_ascii=True))
         return 2
     if args.command == "status":
+        selection = None
+        if args.question is not None or args.depth is not None:
+            selection = {"question": args.question}
+            if args.depth is not None:
+                selection["depth"] = args.depth
+        try:
+            investigation = _investigation_fields(selection)
+        except GateError as exc:
+            print(json.dumps({**_base_result(), "status": "BLOCKED", "reason": str(exc)}))
+            return 2
         print(json.dumps({**_base_result(), "status": "PASS", "engine": "PACKAGED",
                           "pins_verified": True, "files_checked": checked,
                           "engine_sha256": hashlib.sha256(raw).hexdigest(),
-                          "commands": list(COMMANDS)}, ensure_ascii=True))
+                          "commands": list(COMMANDS), **investigation}, ensure_ascii=True))
         return 0
     engine = _load_engine(raw)
     return engine.main(argv, prog="agentos microscope")

@@ -215,9 +215,21 @@ def main(argv: list[str] | None = None) -> int:
     selected = list(sys.argv[1:] if argv is None else argv)
     if not selected:
         print(json.dumps({'schema': 'agentos.atlas-help/v1', 'status': 'HELP',
-                          'commands': ['list', 'views', 'refresh', 'work', 'checkpoint'],
+                          'commands': ['list', 'plan', 'views', 'refresh', 'work', 'checkpoint'],
                           'registry': 'EXPLICIT_FOR_PROJECT_OPERATIONS'}))
         return 0
+    # The existing registry can precede the operation. No parser for another
+    # Atlas operation is invoked and no source matrix is initialized here.
+    command_index = 2 if selected[0] == '--registry' else int(selected[0].startswith('--registry='))
+    if selected[command_index:command_index + 1] == ['plan']:
+        from . import atlas_planning
+        try:
+            return atlas_planning.command(selected[:command_index] + selected[command_index + 1:],
+                                         default_registry(), _workspace, MAX_STDOUT_BYTES)
+        except (AtlasModuleError, ImportError, OSError) as exc:
+            print(json.dumps({'status': 'REFUSED', 'code': str(exc) if isinstance(exc, AtlasModuleError)
+                              else type(exc).__name__}))
+            return 1
     if selected and selected[0] == 'source-relocate':
         # Explicit native route. No registry lookup or implicit project choice.
         try:
@@ -252,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         except (AtlasModuleError, ImportError, OSError, ValueError) as exc:
             print(json.dumps({'status': 'REFUSED', 'code': str(exc)}))
             return 1
+    workspace_help = selected[command_index:] == ['--help']
     if not any(arg == '--registry' or arg.startswith('--registry=') for arg in selected):
         selected = ['--registry', str(default_registry()), *selected]
     captured = io.StringIO()
@@ -267,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
                           else type(exc).__name__}, sort_keys=True))
         return 1
     sys.stdout.write(_render(captured.getvalue(), code, selected))
+    if workspace_help and code == 0:
+        print('Additional AgentOS command: plan PROJECT [--work ID] (read-only planning projection)')
     return code
 
 

@@ -207,3 +207,36 @@ The integration bootstrap routes through this command for dependent work.
 Existing open chats require a fresh output read and observed behavior review.
 No code here can prove a hidden prompt was loaded or that a human-readable
 instruction was followed. No live installation or adoption is implied.
+
+
+## Planning and per-question evidence depth
+
+Every workflow route describes the required proportional plan. Direct reading keeps
+the fast path without registration, a user home, or a separate command. If no
+actual goal was supplied, `planning.status` is `REQUIRED`. With a typed goal and
+criteria it is `ACTION_REQUIRED` until the caller supplies the optional nonempty
+`goal.next_action`; a supplied outcome, action and check form a `PROPOSED`
+step. Intake can use the existing outcome, operation and acceptance answers.
+A registered Atlas project uses `agentos atlas plan PROJECT [--work WORK_ID]`
+to inspect its existing tree, accepted inputs and available work; this syntax
+never dispatches a worker. A proposed step grants no rights or semantic acceptance.
+
+The normal project guidance includes the actual marked `project-planning` text
+and hash in `planning`, separately from the selected development method. The
+complete context capsule binds both and preserves the established byte limit.
+`workflow guidance --method project-planning` selects the method explicitly.
+For a new Codex assignment use the original goal, selected work and inputs,
+expected artifact and acceptance, bounded implementation, consumer integration
+check and a factual result with remaining work. A resumed run uses retained
+instructions and source identity. Historical packets retain the fields they had.
+
+`goal.microscope` optionally carries `question` and integer `depth` 1–5.
+An explicit question defaults to depth 1. Registered task answers may carry
+the same selection and retain it through same-scope continuation; a conflicting
+explicit goal must be reconciled with the bound task. An explicit investigation
+may select the instrument on an ordinary read without a project or collection.
+When the question is answered, use `project enter --resume-task TASK --clear-microscope` with current authority and full answers or `--reuse-answers`. The next bound revision has no active question and retains its development choice. An explicit replacement question without a depth starts at 1.
+
+Use `workflow guidance --method crystal-microscope --microscope-question QUESTION
+--microscope-depth 5` to request evidence depth for one question. Depth changes
+neither diagnostic 0 nor the saved development selection or available scales.

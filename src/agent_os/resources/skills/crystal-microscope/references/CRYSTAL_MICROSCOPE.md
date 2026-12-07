@@ -29,6 +29,44 @@ which transformation changes the quantity, or which alternative preserves the
 contract at a justified cost. For new work, describe the intended useful chain;
 an invented malfunction is unnecessary.
 
+### Choose investigation depth for one question
+
+Depth describes the evidence needed to answer this question. Choose any of the
+eight scales in section 3 at every depth. A depth-1 question can require an OS
+observation. A depth-5 question can concern the user-visible result. Keep the
+project's saved development level and scope when changing investigation depth
+or entering and leaving a diagnostic pass.
+At every depth, ground each claim in the current evidence and use an independent
+reference where the claim requires one. Select a greater depth to answer a wider
+question or investigate material alternatives and failure or recovery conditions.
+
+| Depth | Expected result |
+| --- | --- |
+| 1 · Observation | Identify the object, one relevant observation, its source and the limit of the conclusion. |
+| 2 · Boundary | Check a relevant input and output, who owns the state and what the consumer receives. |
+| 3 · Scenario | Follow one identified case through the relevant transitions to the consumer's observed result. |
+| 4 · Mechanism | Examine the selected transition. Test a prediction that distinguishes the proposed mechanism from a plausible alternative. |
+| 5 · Independent check | Compare the explanation with independent evidence and a material counterexample, failure or recovery case. Record remaining conditions and uncertainty. |
+
+For example, at depth 2 check that the confirmation identifier produced by one
+component is the identifier its consumer reads. At depth 4 investigate a missing
+confirmation by comparing the same identifier before and after a retry. Record
+what would distinguish a stale read from a second write. The depth describes
+requested work. Execution evidence comes from the actual observations.
+
+```bash
+agentos microscope status --question "Why is confirmation missing after retry?" --depth 4
+```
+
+This read-only command returns the question, depth and requested evidence. An
+explicit question of up to 4,000 characters without a depth starts at 1. With no
+question, status reports the module and its default, with an empty investigation. In an engineering goal,
+carry the same selection across a handoff or resume, for example
+`"microscope": {"question": "Why is confirmation missing after retry?", "depth": 4}`.
+Keep this alongside the existing `goal.development` selection. A new question
+can start at a different depth. The selection creates no profile, attaches no
+collector and establishes no finding.
+
 Identify the actual source revision and deployed build, relevant dependency
 versions, configuration, inputs and scenario. A repository checkout is not proof
 that its code is loaded. Tie runtime evidence to the executable/build identity,

@@ -315,12 +315,14 @@ class CodexRunner:
         from .codex_launch import CodexLaunchProvider, StdioRpc
         from .config import AgentOSPaths
         from .dispatch_gate import claim
-        from .session_launch import LaunchError, LaunchJournal, launch, validate_request
+        from .session_launch import LaunchError, LaunchJournal, check_retained_codex_context, launch, validate_request
 
         request = launch_request or self.config.get("codex", {}).get("launch_request")
         validate_request(request)
         if request["original_goal"].strip() != prompt.strip() or request["workspace"] != str(selected):
             raise LaunchError("request_does_not_match_dispatch")
+        if not request.get("transfer"):
+            check_retained_codex_context(request["context"])
         binary = shutil.which(self.executable)
         if binary is None:
             raise LaunchError("codex_binary_unavailable", status="UNAVAILABLE")
@@ -328,7 +330,7 @@ class CodexRunner:
         rpc = StdioRpc(Path(binary).resolve(), selected, self._environment(),
                        request["executor"].get("approved_version", ""))
         try:
-            receipt = launch(request, CodexLaunchProvider(rpc, work_timeout=min(self.timeout, 1800)),
+            receipt = launch(request, CodexLaunchProvider(rpc, work_timeout=min(self.timeout, 1800)), fresh_codex_task=True,
                              target_guard=target_guard,
                              dispatch_claim=lambda: claim(prompt, workspace=selected), journal=journal)
         finally:

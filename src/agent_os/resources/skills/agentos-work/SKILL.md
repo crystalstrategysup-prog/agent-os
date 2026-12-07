@@ -28,6 +28,20 @@ Owner Hosts MCP, Remote Desktop Commander or the owner's existing transport may 
 procedures and a runtime probe; it does not register a new MCP server, grant
 permissions, replace the ChatGPT model, or install hooks.
 
+## Plan the next verifiable result
+
+For every request identify the outcome, a feasible next action and the check.
+A simple read needs one step and no intake. For compound work use the current
+`project-planning` section in PROCESS (or `workflow guidance` → `planning.content`),
+the existing project tree, accepted inputs and a check at each material join.
+Use `agentos atlas plan PROJECT [--work WORK_ID]` for a registered Atlas tree.
+Give Codex the original goal, selected work, accepted inputs, bounded write
+scope, expected artifact and criterion. Use the ordinary product entry point;
+return the actual integration result, evidence, remainder and next owner.
+On continuation read the retained packet, including `work.planning.content`
+when present. Carry one investigation's Microscope question and evidence
+depth independently of the development level and the selected instrument scale.
+
 ## Delegate substantive work in every Chat and Work session
 
 Keep the Chief and each session's main agent on context reading, planning,

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 
+from . import planning
 from .safeio import GateError
 
 KINDS = ("question", "search", "audit", "discovery", "project-change")
@@ -19,7 +20,7 @@ TARGET_EFFECTS = (
 EFFECTS = ("local-project-write", *TARGET_EFFECTS)
 
 
-def route(kind: str, effects: list[str] | None = None, *, development: dict | None = None) -> dict:
+def route(kind: str, effects: list[str] | None = None, *, development: dict | None = None, investigation: dict | None = None) -> dict:
     if kind not in KINDS:
         raise GateError("unknown_request_kind")
     effects = [] if effects is None else effects
@@ -43,6 +44,7 @@ def route(kind: str, effects: list[str] | None = None, *, development: dict | No
         "mode": mode,
         "kind": kind,
         "effects": selected,
+        "planning": planning.describe(),
         "intake_required": project_change,
         "documentation_before_product_writes": project_change,
         "closeout_required": "registered_task_only" if project_change else False,
@@ -56,7 +58,11 @@ def route(kind: str, effects: list[str] | None = None, *, development: dict | No
     if project_change:
         from .engineering_guidance import load
 
-        result["foundation_guidance"] = load(development=development)
+        result["foundation_guidance"] = load(development=development, investigation=investigation)
+    elif investigation is not None:
+        from .microscope_module import normalize_investigation
+
+        result["microscope"] = normalize_investigation(investigation)
     return result
 
 
@@ -94,15 +100,25 @@ def command(argv: list[str]) -> tuple[dict, int]:
     p.add_argument("--effect", choices=EFFECTS, action="append", default=[])
     p.add_argument("--method", choices=METHODS)
     add_development_arguments(p)
+    p.add_argument("--microscope-question", help="Scope evidence depth to this investigation")
+    p.add_argument("--microscope-depth", type=int, choices=range(1, 6))
     a = p.parse_args(argv)
+    investigation = None
+    if a.microscope_question is not None or a.microscope_depth is not None:
+        from .microscope_module import normalize_investigation
+
+        question = {"question": a.microscope_question}
+        if a.microscope_depth is not None:
+            question["depth"] = a.microscope_depth
+        investigation = normalize_investigation(question)
     development = development_from_args(a)
     if a.action == "guidance":
         if a.kind is not None or a.effect:
             raise GateError("engineering_guidance_does_not_accept_route_arguments")
-        return load(a.method or DEFAULT_METHOD, development=development), 0
+        return load(a.method or DEFAULT_METHOD, development=development, investigation=investigation), 0
     if a.method is not None:
         p.error("--method is only valid for guidance")
     if a.kind is None:
         p.error("route requires --kind")
-    result = route(a.kind, a.effect, development=development)
+    result = route(a.kind, a.effect, development=development, investigation=investigation)
     return result, 2 if result["status"] == "BLOCKED" else 0

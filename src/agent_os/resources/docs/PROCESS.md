@@ -225,6 +225,21 @@ Rollback means a sufficient recovery route, not an automatic full copy.
 
 <!-- agentos:solution-integrity:end -->
 
+<!-- agentos:project-planning:start -->
+
+## Project planning
+
+Plan every task in proportion to its scope. For an ordinary question, search or read-only audit, identify the requested outcome, one feasible action and the observation or source that answers it. Carry that step in the ordinary answer or work context. This needs no tool call, project registration, new file, role assignment or owner questionnaire. A request to prepare a plan ends with the plan unless execution is also authorized.
+
+For substantial work, restore the original user, outcome, scope, known facts, source and acceptance. Use the project's authoritative plan and current writer. With Atlas, inspect the registered tree using `agentos atlas plan PROJECT` and select a branch with `--work WORK_ID`. If another system owns the plan, consult it through its established binding. A source-free instruction is a requirement to plan; never present it as a completed plan, a verified input or permission.
+
+1. Identify the next demonstrable user result. Cover each required part of its parent goal with a child outcome or an explicit integration check. Give shared outputs one owner and reference them across branches. Separate containment from prerequisite, resource and authority constraints. Expand the nearest uncertain or high-impact branch; retain later milestones, dependencies and the trigger for refinement. Stop splitting when a worker has a bounded action, available inputs, expected artifact or visible result, a meaningful check and a receiver.
+2. For Codex execution, give the worker the original goal, the selected work identity or bounded one-step outcome, accepted input references, writable scope, expected output and its named acceptance criterion. Preserve the source revision and actual available model/settings evidence. A requested setting or a newly shipped instruction is not a runtime observation. If a prerequisite is missing, name it and its owner; continue unrelated authorized work.
+3. Implement the bounded change through the normal entry point and connect it to the existing stand. Compare the expected and observed result on the agreed input and version, including its consumer or adjacent module. Return the artifact, evidence, limitations and remaining work with its next owner and action. A submission does not satisfy a dependency until accepted. To accept a parent, verify its own user scenario and coverage, including obligations of any cancelled child. A green leaf or test count alone does not establish the joined result.
+4. Resume the same plan, retained source and accepted inputs. Reconcile the original ID of an uncertain effect before taking a conflicting action. Preserve completed evidence; revise only the affected work and its dependents when scope, inputs or evidence change. Keep development levels 1–5, diagnostic 0 and per-question Microscope depth independent. No planner grants target authority, starts a collector, or substitutes for the independent acceptance decision.
+
+<!-- agentos:project-planning:end -->
+
 <!-- agentos:workspace-hygiene:start -->
 
 ## Workspace hygiene
