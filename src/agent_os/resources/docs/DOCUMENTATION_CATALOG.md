@@ -40,6 +40,8 @@ Basic IDs: onboarding, quality. The necessary additional documents are listed in
 
 ## 7. Operations
 
+For release-to-release evidence of Codex work, use the host-local report index and its source references. See [Codex work reports](CODEX_WORK_REPORTS.md).
+
 Options: IaC, Helm values, CRD, Docker / compose, Runbook, SLO / SLI / error budget, on-call, postmortem, capacity, DR, backup / restore, topology, CI / CD, environments.
 
 Basic IDs: operations, incident, release. The necessary additional documents are listed in the stage contract and checked by a separate check.
