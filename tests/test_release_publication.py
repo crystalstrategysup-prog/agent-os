@@ -47,22 +47,27 @@ def remote(
     missing=(),
     unknown_create=False,
     incomplete_upload=False,
+    body="",
+    annotated=True,
 ):
     _folder, hashes = package
-    state = {"release": existing, "names": set(hashes) - set(missing), "calls": []}
+    state = {"release": existing, "names": set(hashes) - set(missing), "calls": [], "body": body}
 
     def release():
         return {
             "tag_name": TAG,
             "target_commitish": COMMIT,
             "draft": False,
+            "body": state["body"],
             "prerelease": True,
             "assets": [{"name": name} for name in sorted(state["names"])],
             "html_url": "https://github.com/" + REPO + "/releases/tag/" + TAG,
         }
 
     def api(path, missing=False):
-        if "/git/ref/" in path:
+        if "/git/ref/" in path and annotated:
+            return {"object": {"type": "tag", "sha": "b" * 40}}
+        if "/git/" in path:
             return {"object": {"type": "commit", "sha": COMMIT}}
         return release() if state["release"] else None
 
@@ -70,6 +75,7 @@ def remote(
         state["calls"].append(args)
         if args[:2] == ("release", "create"):
             state["release"] = True
+            state["body"] = args[args.index("--notes") + 1]
             state["names"] = set()
             return SimpleNamespace(returncode=1 if unknown_create else 0)
         if args[:2] == ("release", "upload"):
@@ -259,3 +265,29 @@ def test_wheel_metadata_is_reproducible_across_producer_settings(tmp_path):
                 assert archive.getinfo("mode_fixture-1.0.dist-info/" + member).external_attr >> 16 == 0o100644
         wheels.append(wheel.read_bytes())
     assert wheels[0] == wheels[1]
+
+
+def test_reviewed_notes_survive_uncertain_create_and_exact_readback(package, monkeypatch):
+    folder, _ = package
+    notes = folder / "notes.md"
+    notes.write_text("# Known scope\n\nSynthetic checked release.\n")
+    state = remote(monkeypatch, package, existing=False, unknown_create=True)
+    assert publisher.publish(REPO, TAG, folder, notes)["status"] == "PASS"
+    assert state["body"] == notes.read_text().rstrip("\n")
+
+
+def test_existing_release_with_different_notes_stops_before_upload(package, monkeypatch):
+    folder, _ = package
+    notes = folder / "notes.md"
+    notes.write_text("Reviewed release notes.")
+    state = remote(monkeypatch, package, body="A different candidate.", missing=["SHA256SUMS"])
+    with pytest.raises(RuntimeError, match="notes differ"):
+        publisher.publish(REPO, TAG, folder, notes)
+    assert not state["calls"]
+
+
+def test_lightweight_tag_refused_before_release_mutation(package, monkeypatch):
+    state = remote(monkeypatch, package, annotated=False)
+    with pytest.raises(RuntimeError, match="annotated release tag required"):
+        publisher.publish(REPO, TAG, package[0])
+    assert not state["calls"]

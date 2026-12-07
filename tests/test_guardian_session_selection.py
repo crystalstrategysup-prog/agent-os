@@ -26,7 +26,8 @@ class RecordingAPI:
 
 
 @pytest.fixture
-def hub(tmp_path):
+def hub(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENTOS_USER_HOME", str(tmp_path / "agentos-overlay"))
     root = tmp_path / "sessions"
     root.mkdir()
     config = default_config()

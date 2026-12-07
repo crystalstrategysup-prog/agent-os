@@ -228,6 +228,8 @@ Indexed results successor: follow `resources/docs/INDEXED_HANDOFF.md`. Both coor
 
 For work coordination read the single `resources/docs/COORDINATOR_KNOWLEDGE_INDEX.json` then selected `resources/docs/WORK_COORDINATION.md` references. Keep parent open until checked original user result. Every partial/final report needs verification, remainder and next owned action; receipt or session completion is not user-goal acceptance. Preserve independent work and reconcile exact unknown operations before retries. Personal role/name knowledge stays in the selected private overlay; linked files require explicit read/hash checks and live root/voice adoption is separate.
 
+For Codex work evidence, use `agentos codex-evidence report` on the selected host and user home. Use `show ID` privately to inspect the original attempt. For work outside managed launch paths, retain a local result and record a clearly marked declaration. See `resources/docs/CODEX_WORK_REPORTS.md` for the exact command, limits and interpretation.
+
 ## Atlas project context
 
 Before starting or continuing project development, including a plain-language

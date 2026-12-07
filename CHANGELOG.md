@@ -1,3 +1,38 @@
+# 0.8.0rc2083 — Codex work reports, proportional planning and per-question investigation
+
+## Finding and comparing Codex work
+
+- Run `agentos --home USER codex-evidence report` to list locally recorded attempts,
+  `show ID` to inspect one, and `export` to read the portable evidence view.
+  The private evidence root is `USER/state/codex-evidence/`. Use the selected
+  user overlay on each host. See [Codex work reports](docs/CODEX_WORK_REPORTS.md)
+  for record provenance, available measurements and coverage limits.
+- Managed delivery binds the recorded observations to the original attempt.
+  Direct Codex work can submit a bounded source-backed declaration through
+  `record --input FILE`. Keep declared work, observed transport, independent
+  checks and product acceptance distinct. Workspace contents, prompts, raw
+  conversations and private host identifiers do not belong in published assets.
+- A new reader cannot reconstruct all historical or unmanaged runs. Empty
+  records and missing cost, token, model or result evidence remain visible
+  gaps. Existing clients and running workers need their own verification.
+
+## Planning and compatibility
+
+- Ordinary tasks receive a proportional planning contract. `agentos atlas plan
+  PROJECT --work ID` reads the existing canonical tree, accepted prerequisites
+  and next executable action. Joined outcomes keep their own acceptance.
+- Select Microscope evidence depth 1–5 for one question while preserving the
+  saved development level and diagnostic choice. A new Codex write assignment
+  needs explicit criteria or matching retained criteria for the same work.
+- The source reads earlier records. After a new versioned assignment, a
+  planning-bearing Work source or a question is recorded, retain a compatible
+  reader for continuation. Keep the original evidence and reports during
+  rollback. A prior core pointer alone does not establish reader compatibility.
+- The public release publisher can check a version-specific notes file and
+  requires an annotated tag on the reviewed commit before creating a release.
+  The managed installer retains the preceding verified wheel. See the install
+  and rollback procedure for target checks and an independent readback.
+
 # 0.8.0rc2082 — optional cross-host journal and versioned AgentOS Work
 
 - Choose an external journal at development entry only when Codex on another

@@ -150,6 +150,7 @@ class LaunchJournal:
     """Crash-visible one-shot launch journal, separate from business authority."""
 
     def __init__(self, home: Path, launch_id: str):
+        self.home = home
         self.path = within(home, "state/session-launch/" + digest(launch_id) + ".json")
         self.lock_path = within(home, "state/session-launch.lock")
 
@@ -292,6 +293,15 @@ def launch(request: dict, provider: LaunchProvider, *,
         if journal:
             journal.save(receipt)
 
+    observation = None
+    if journal and request["executor"]["provider"] == "codex-app-server-stdio":
+        from . import codex_evidence
+        try:
+            observation = codex_evidence.begin(journal.home, "session_launch", [journal.path.stem, attempt],
+                                               journal.path, request, context=context, checkpoint=digest(request))
+        except codex_evidence.STORE_ERRORS as exc:
+            raise LaunchError("codex_evidence_begin_unavailable", status="BLOCKED", receipt=receipt) from exc
+
     guard = None
     if target_guard:
         def guard(bound_request: dict, guard_phase: str) -> dict:
@@ -369,3 +379,10 @@ def launch(request: dict, provider: LaunchProvider, *,
         receipt["error"] = type(exc).__name__
         phase("OUTCOME_REQUIRES_RECONCILIATION" if receipt["provider_mutation_started"] else "STOPPED")
         raise LaunchError("provider_io_unresolved", status=receipt["status"], receipt=receipt) from exc
+    finally:
+        if observation and receipt["phase"] in ("DISPATCH_OBSERVED", "STOPPED", "OUTCOME_REQUIRES_RECONCILIATION"):
+            try:
+                codex_evidence.finish_launch(journal.home, observation, receipt)
+            except codex_evidence.STORE_ERRORS:
+                # Keep the provider outcome; BEGIN and canonical journal survive.
+                receipt["codex_evidence"] = codex_evidence.warning(observation)

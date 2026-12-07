@@ -70,7 +70,7 @@ class SessionBot:
         self.paths = paths
         self.config = config
         self.api = api
-        self.runner = CodexRunner(config)
+        self.runner = CodexRunner(config, home=paths.home)
         self.states: dict[int, ChatState] = {}
         self.owner_ids = {int(item) for item in config["telegram_session_hub"]["owner_ids"]}
 

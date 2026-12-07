@@ -47,6 +47,7 @@ def parser() -> argparse.ArgumentParser:
     journal = commands.add_parser("journal", add_help=False,
         help="Explicit optional journal client; credentials and endpoint are owner-selected")
     journal.add_argument("journal_args", nargs=argparse.REMAINDER)
+    commands.add_parser("codex-evidence", add_help=False, help="Discover local Codex work evidence; codex-evidence --help")
     commands.add_parser("init", help="Create a private local AgentOS home")
     commands.add_parser("doctor", help="Run secret-free local checks")
     commands.add_parser(
@@ -122,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             prefix_end += 1
         else:
             break
+    selected_home = None
     if prefix_end:
         from argparse import ArgumentParser
 
@@ -130,8 +132,14 @@ def main(argv: list[str] | None = None) -> int:
         # allowing a missing home value to be silently discarded.
         prefix = ArgumentParser(prog="agentos", add_help=False, allow_abbrev=False)
         prefix.add_argument("--home", "--user-home", dest="home")
-        prefix.parse_args(selected_argv[:prefix_end])
+        selected_home = prefix.parse_args(selected_argv[:prefix_end]).home
     extension_args = selected_argv[prefix_end:]
+    if selected_home is not None and extension_args and extension_args[0] in ("codex-evidence", "sessions"):
+        from pathlib import Path
+        selected_home = Path(selected_home)
+    if extension_args and extension_args[0] == 'codex-evidence':
+        from .codex_evidence_cli import main as evidence_main
+        return evidence_main(extension_args[1:], home=selected_home)
     if extension_args and extension_args[0] == 'work':
         from .work_module import main as work_main
         return work_main(extension_args[1:])
@@ -140,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         return journal_main(extension_args[1:])
     if len(extension_args) > 1 and extension_args[0] == 'sessions':
         from .session_orchestration.cli import main as sessions_main
-        return sessions_main(extension_args[1:])
+        return sessions_main(extension_args[1:], home=selected_home)
     if extension_args and extension_args[0] == 'qa':
         from .qa_module import main as qa_main
         return qa_main(extension_args[1:])

@@ -71,3 +71,7 @@ existing level-1 roadmap and single writer through release.
 ## Planning stage baseline
 
 The source candidate already contains the Atlas recursive work tree, ordinary effect-free routing, scoped development levels and temporary diagnostics. The work addresses the route from a request to an executable plan and a per-question Microscope depth. Existing project matrices retain their owners. This stage uses a local source checkout, synthetic fixtures and an isolated wheel; it does not operate another project or install on an owner host.
+
+## Codex evidence scope
+
+The public foundation owns the report reader, recorder, integration and documentation. A registered user's private overlay owns work evidence and the original receipts. A source checkout and a published wheel identify different stages of delivery. The current source stage adds report discovery to the previous planning stage. A host becomes a verified reader only through exact artifact, installation and ordinary report readback. Model execution and product acceptance remain separately observed.

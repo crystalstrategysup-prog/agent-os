@@ -26,12 +26,14 @@ def api(path, missing=False):
     return json.loads(result.stdout)
 
 
-def validate_release(release, tag, commit):
+def validate_release(release, tag, commit, notes=None):
     # The bounded remote tag dereference is authoritative; target_commitish may be a branch.
     if not (release["tag_name"] == tag and re.fullmatch(r"[0-9a-f]{40}", commit)):
         raise RuntimeError("VALIDATION_FAILED")
     if not (not release["draft"] and release["prerelease"]):
         raise RuntimeError("VALIDATION_FAILED")
+    if notes is not None and release.get("body", "").replace("\r\n", "\n").rstrip("\n") != notes:
+        raise RuntimeError("release notes differ from reviewed text")
 
 
 def verify_asset(repo, tag, name, expected):
@@ -56,6 +58,8 @@ def verify_asset(repo, tag, name, expected):
 
 def verify_tag(repo, tag, commit):
     obj = api("repos/" + repo + "/git/ref/tags/" + tag)["object"]
+    if obj["type"] != "tag":
+        raise RuntimeError("annotated release tag required")
     for _ in range(4):
         if obj["type"] != "tag":
             break
@@ -64,9 +68,18 @@ def verify_tag(repo, tag, commit):
         raise RuntimeError("VALIDATION_FAILED")
 
 
-def publish(repo, tag, folder):
+def publish(repo, tag, folder, notes_file=None):
     if not repo == CANONICAL_REPO:
         raise RuntimeError("VALIDATION_FAILED")
+    notes = None
+    if notes_file is not None:
+        with Path(notes_file).open("rb") as stream:
+            raw_notes = stream.read(65537)
+        if len(raw_notes) > 65536:
+            raise RuntimeError("release notes exceed 64 KiB")
+        notes = raw_notes.decode("utf-8").replace("\r\n", "\n").rstrip("\n")
+        if not notes.strip() or "\x00" in notes:
+            raise RuntimeError("nonempty UTF-8 release notes required")
     manifest = json.loads((folder / "MANIFEST.json").read_text())
     commit = manifest["source_commit"]
     if not re.fullmatch("[0-9a-f]{40}", commit):
@@ -115,10 +128,10 @@ def publish(repo, tag, folder):
             "--title",
             "AgentOS " + manifest["version"],
             "--notes",
-            "Bounded source-literal handoff scan and precise JSON input errors. Public assets are SHA-pinned; host installation and session behavior require separate evidence.",
+            notes if notes is not None else f"AgentOS {manifest['version']} public release candidate. See the versioned CHANGELOG and hashed assets.",
         )
         release = api(route)
-    validate_release(release, tag, commit)
+    validate_release(release, tag, commit, notes)
     names = [item["name"] for item in release["assets"]]
     if not (len(names) == len(set(names)) and set(names) <= set(hashes)):
         raise RuntimeError("unexpected or duplicate assets")
@@ -135,7 +148,7 @@ def publish(repo, tag, folder):
             *(str(folder / name) for name in missing),
         )
         release = api(route)
-        validate_release(release, tag, commit)
+        validate_release(release, tag, commit, notes)
     names = [item["name"] for item in release["assets"]]
     if not (len(names) == len(set(names)) and set(names) == set(hashes)):
         raise RuntimeError("incomplete release after reconciliation")
@@ -156,10 +169,11 @@ def main():
     parser.add_argument("--tag", required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--assets", required=True)
+    parser.add_argument("--notes-file", type=Path, help="Reviewed UTF-8 notes, checked against the published release body")
     args = parser.parse_args()
     print(
         json.dumps(
-            publish(args.repo, args.tag, Path(args.assets).resolve()), sort_keys=True
+            publish(args.repo, args.tag, Path(args.assets).resolve(), args.notes_file), sort_keys=True
         )
     )
 

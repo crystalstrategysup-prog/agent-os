@@ -139,7 +139,7 @@ unknown external outcome as an offline result.
 
 ## Rollback
 
-`core/previous.json` records the preceding release ID; `none` means there was
+`core/PREVIOUS.json` records the preceding release ID; `none` means there was
 no previous managed release. Plan first, then apply against the observed current:
 
 ```sh

@@ -3,7 +3,7 @@ name: agentos-work
 description: "Use for substantive Chat/Work tasks to delegate execution from the main agent, coordinate subagents, accept results and apply quiet mode with internal checks. Use for project development, new features, patches and continuation to load the owner's current AgentOS method and scoped development level. Also use for Crystal Microscope system maps, code/runtime/resource investigation and human-readable research provenance; workspace hygiene, temporary run resources, capacity planning, ENOSPC/EDQUOT and safe cleanup planning; temporary level-0 project diagnostics, inventory/dossier refresh and goal alignment; quantitative research, calculations and result validation; causal debugging; orchestrating browser Chat, Work and terminal Codex CLI sessions, native subagents, session handoff and durable development archives; installed Crystal AgentOS and Atlas runtime checks, host tasks, restoring project bindings, uncertain-operation reconciliation and checkpoints through existing authorized tools."
 ---
 
-# AgentOS Work — release 0.8.0rc2082
+# AgentOS Work — release 0.8.0rc2083
 
 ## Release identity and method source
 
@@ -27,6 +27,10 @@ Use the selected project and an available authorized connection to its host.
 Owner Hosts MCP, Remote Desktop Commander or the owner's existing transport may serve that route. This skills-only plugin adds
 procedures and a runtime probe; it does not register a new MCP server, grant
 permissions, replace the ChatGPT model, or install hooks.
+
+## Reviewing Codex work on a host
+
+Use `agentos codex-evidence report` on the worker’s host and selected user home. Follow the returned ID with `show ID` to inspect the private source. For Codex outside managed launch paths, retain the local result and use `record --input FILE` to identify it as a declaration. Compare scoped results and unknowns as described in `resources/docs/CODEX_WORK_REPORTS.md`.
 
 ## Plan the next verifiable result
 

@@ -32,7 +32,7 @@ def read_command(path):
     return parse(data)
 
 
-def main(argv=None):
+def main(argv=None, *, home=None):
     parser = argparse.ArgumentParser(prog='agentos sessions', description='Coordinate browser Chat, explicitly selected browser Work, and terminal Codex workers. The bare CLI command lists local Codex history.')
     commands = parser.add_subparsers(dest='action', required=True)
     for cmd in COMMANDS[:-1]:
@@ -101,7 +101,7 @@ def main(argv=None):
                     result = deliver(mailbox, response['ticket'], response['result'])
             elif args.action.startswith('codex-'):
                 from .codex_team import submit
-                result = submit(store, args.action, read_command(args.input))
+                result = submit(store, args.action, read_command(args.input), home=home)
             elif args.action == 'packet':
                 require((args.kind == 'chief') == (args.chief is not None), 'packet_subject_mismatch')
                 if args.kind == 'chief':

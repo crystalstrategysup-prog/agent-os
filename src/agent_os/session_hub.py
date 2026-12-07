@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -267,7 +268,8 @@ def _codex_descendant_session(
 
 
 class CodexRunner:
-    def __init__(self, config: dict[str, Any]) -> None:
+    def __init__(self, config: dict[str, Any], *, home: Path | None = None) -> None:
+        self.home = home
         self.config = config
         self.executable = str(config.get("codex", {}).get("executable", "codex"))
         self.timeout = int(config.get("codex", {}).get("turn_timeout_seconds", 1800))
@@ -299,7 +301,10 @@ class CodexRunner:
             session_id,
             "-",
         ]
-        return self._run(command, prompt)
+        from . import codex_evidence
+        from .config import AgentOSPaths
+        return codex_evidence.dispatch_result(AgentOSPaths.discover(self.home).home, "exec_resume", session_id, None,
+                                              prompt, lambda: self._run(command, prompt))
 
     def create_session(
         self, prompt: str, workspace: str | Path | None = None, *,
@@ -323,18 +328,26 @@ class CodexRunner:
             raise LaunchError("request_does_not_match_dispatch")
         if not request.get("transfer"):
             check_retained_codex_context(request["context"])
-        binary = shutil.which(self.executable)
-        if binary is None:
-            raise LaunchError("codex_binary_unavailable", status="UNAVAILABLE")
-        journal = LaunchJournal(AgentOSPaths.discover().home, request["launch_id"])
-        rpc = StdioRpc(Path(binary).resolve(), selected, self._environment(),
-                       request["executor"].get("approved_version", ""))
-        try:
-            receipt = launch(request, CodexLaunchProvider(rpc, work_timeout=min(self.timeout, 1800)), fresh_codex_task=True,
+        journal = LaunchJournal(AgentOSPaths.discover(self.home).home, request["launch_id"])
+        # Initialize the transport after the one-shot reservation and evidence BEGIN.
+        with ExitStack() as resources:
+            class DeferredCodexProvider:
+                def describe(adapter, bound_request, attempt):
+                    binary = shutil.which(self.executable)
+                    if not binary:
+                        raise LaunchError("codex_binary_unavailable", status="UNAVAILABLE")
+                    rpc = StdioRpc(Path(binary).resolve(), selected, self._environment(),
+                                   request["executor"].get("approved_version", ""))
+                    resources.callback(rpc.close)
+                    adapter.provider = CodexLaunchProvider(rpc, work_timeout=min(self.timeout, 1800))
+                    return adapter.provider.describe(bound_request, attempt)
+
+                def __getattr__(adapter, name):
+                    return getattr(adapter.provider, name)
+
+            receipt = launch(request, DeferredCodexProvider(), fresh_codex_task=True,
                              target_guard=target_guard,
                              dispatch_claim=lambda: claim(prompt, workspace=selected), journal=journal)
-        finally:
-            rpc.close()
         work = receipt.get("work", {})
         # Runtime completion is distinct from semantic result acceptance.
         return DispatchResult("turn_completed_unaccepted" if work.get("status") == "completed" else "turn_failed_or_unknown",
@@ -360,7 +373,7 @@ class CodexRunner:
         screen_binary, codex_binary = shutil.which("screen"), shutil.which(self.executable)
         if os.name == "nt" or not screen_binary or not codex_binary:
             raise LaunchError("screen_or_codex_binary_unavailable", status="UNAVAILABLE")
-        receipt = create_screen(AgentOSPaths.discover().home, name, request,
+        receipt = create_screen(AgentOSPaths.discover(self.home).home, name, request,
                                 screen_binary=Path(screen_binary).resolve(), codex_binary=Path(codex_binary).resolve(),
                                 environment=self._environment(), target_guard=target_guard,
                                 dispatch_claim=lambda: claim(prompt, workspace=selected),
@@ -385,7 +398,7 @@ class CodexRunner:
         screen_binary, codex_binary = shutil.which("screen"), shutil.which(self.executable)
         if os.name == "nt" or not screen_binary or not codex_binary:
             raise LaunchError("screen_or_codex_binary_unavailable", status="UNAVAILABLE")
-        receipt = adopt_screen(AgentOSPaths.discover().home, name, launch_request, adoption,
+        receipt = adopt_screen(AgentOSPaths.discover(self.home).home, name, launch_request, adoption,
             screen_binary=Path(screen_binary).resolve(), codex_binary=Path(codex_binary).resolve(),
             environment=self._environment(), adoption_guard=adoption_guard, target_guard=target_guard,
             dispatch_claim=lambda: claim(prompt, workspace=selected, destination_session=adoption["session_id"]),
@@ -401,7 +414,7 @@ class CodexRunner:
         from .dispatch_gate import claim
         from .screen_launch import continue_managed
 
-        managed = continue_managed(AgentOSPaths.discover().home, screen.socket, prompt,
+        managed = continue_managed(AgentOSPaths.discover(self.home).home, screen.socket, prompt,
                                   screen_binary=Path(shutil.which("screen") or "screen"),
                                   environment=self._environment(), target_guard=target_guard,
                                   continuation_id=continuation_id,
@@ -425,36 +438,39 @@ class CodexRunner:
         )
         if record is None:
             raise RuntimeError("screen_codex_session_file_missing")
-        from .dispatch_gate import claim
-
         claim(
             prompt,
             workspace=Path(record.workspace) if record.workspace else None,
             destination_session=screen.codex_session_id,
         )
         path = Path(record.source_file)
-        offset = path.stat().st_size
-        subprocess.run(
-            ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", prompt],
-            timeout=5,
-            check=True,
-        )
-        subprocess.run(
-            ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", "\n"],
-            timeout=5,
-            check=True,
-        )
-        proof = _wait_for_screen_proof(path, offset, prompt, 6.0)
-        if proof == "queued_or_unsent":
+        from . import codex_evidence
+
+        def send():
+            offset = path.stat().st_size
             subprocess.run(
-                ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", "\r"],
+                ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", prompt],
                 timeout=5,
                 check=True,
             )
-            proof = _wait_for_screen_proof(path, offset, prompt, 8.0)
-        return DispatchResult(
-            proof, screen.codex_session_id, "", 0 if proof == "accepted" else 3
-        )
+            subprocess.run(
+                ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", "\n"],
+                timeout=5,
+                check=True,
+            )
+            proof = _wait_for_screen_proof(path, offset, prompt, 6.0)
+            if proof == "queued_or_unsent":
+                subprocess.run(
+                    ["screen", "-S", screen.socket, "-p", "0", "-X", "stuff", "\r"],
+                    timeout=5,
+                    check=True,
+                )
+                proof = _wait_for_screen_proof(path, offset, prompt, 8.0)
+            return DispatchResult(
+                proof, screen.codex_session_id, "", 0 if proof == "accepted" else 3
+            )
+        return codex_evidence.dispatch_result(AgentOSPaths.discover(self.home).home, "screen_delivery", screen.codex_session_id,
+                                              path, prompt, send)
 
     def _run(self, command: list[str], prompt: str) -> DispatchResult:
         if not 1 <= len(prompt.strip()) <= 20_000:

@@ -1518,14 +1518,54 @@
       ],
       "contract": "docs/ATLAS.md",
       "authority_granted": false
+    },
+    {
+      "name": "codex-evidence report",
+      "effect": "read_only",
+      "arguments": [
+        "--limit",
+        "--before"
+      ],
+      "write_surfaces": [],
+      "contract": "Read a bounded page of private, locally indexed attempts with field provenance, coverage, and a continuation cursor. See docs/CODEX_WORK_REPORTS.md."
+    },
+    {
+      "name": "codex-evidence export",
+      "effect": "read_only",
+      "arguments": [
+        "--limit",
+        "--before"
+      ],
+      "write_surfaces": [],
+      "contract": "Read the portable page without the private local source locator. See docs/CODEX_WORK_REPORTS.md."
+    },
+    {
+      "name": "codex-evidence show",
+      "effect": "read_only",
+      "arguments": [
+        "ID"
+      ],
+      "write_surfaces": [],
+      "contract": "Resolve an indexed record and its source in the selected user overlay. See docs/CODEX_WORK_REPORTS.md."
+    },
+    {
+      "name": "codex-evidence record",
+      "effect": "private_source_backed_declaration",
+      "arguments": [
+        "--input"
+      ],
+      "write_surfaces": [
+        "USER/state/codex-evidence/"
+      ],
+      "contract": "Record an explicitly declared unmanaged attempt against its existing local source, preserving its provenance and distinct acceptance status. See docs/CODEX_WORK_REPORTS.md."
     }
   ],
-  "distribution_version": "0.8.0rc2082",
+  "distribution_version": "0.8.0rc2083",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2082",
+  "release": "0.8.0rc2083",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",
