@@ -20,6 +20,11 @@ condition. Keep path mappings private and link resource IDs, inputs, restore and
 UNKNOWN-operation dependencies under `resources/docs/WORKSPACE_HYGIENE.md`.
 An ACK or same pathname does not prove a safe replacement or authorize deletion.
 
+Carry the original outcome and criteria, current work identity, accepted inputs,
+next action, evidence and the still-open parent check in the existing handoff.
+Preserve the scoped development level and any selected Microscope question/depth.
+A retained worker packet keeps the original planning instructions and source.
+
 A native worker must return its result/evidence/remainder/next owner to the
 delegator through the currently authorized supported route and preserve its
 final. A prepared report is not a send; an uncertain send needs read-only
