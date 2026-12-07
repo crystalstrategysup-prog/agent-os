@@ -445,7 +445,8 @@ def create_screen(home: Path, name: str, request: dict, *, screen_binary: Path, 
     provider = LazyScreen()
     journal = LaunchJournal(home, request["launch_id"])
     try:
-        receipt = launch(request, provider, target_guard=target_guard, dispatch_claim=dispatch_claim, journal=journal)
+        receipt = launch(request, provider, target_guard=target_guard, dispatch_claim=dispatch_claim, journal=journal,
+                         fresh_codex_task=True)
     except LaunchError as exc:
         if provider.inner is not None:
             exc.receipt["screen"] = provider.inner.status()

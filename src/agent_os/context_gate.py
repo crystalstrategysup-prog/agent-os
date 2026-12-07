@@ -10,8 +10,16 @@ import argparse
 import json
 from pathlib import Path
 
-from . import profile_adapter
-from .safeio import GateError, _parse_json, digest, identifier, read_json_input, sha, within
+from . import planning, profile_adapter
+from .safeio import (
+    GateError,
+    _parse_json,
+    digest,
+    identifier,
+    read_json_input,
+    sha,
+    within,
+)
 
 PURPOSES = {
     "question", "search", "audit", "discovery", "project-change",
@@ -42,10 +50,12 @@ def _goal(value, required):
         return None
     fields = {"original", "scope", "acceptance", "known_answers", "authority_ref", "source_ref"}
     if (not isinstance(value, dict) or fields - set(value)
-            or set(value) - fields - {"development", "diagnostic"}):
+            or set(value) - fields - {"development", "diagnostic", "microscope", "next_action"}):
         raise GateError("context_goal_contract_required")
     for key in ["original", "scope", "authority_ref", "source_ref"]:
         _text(value[key], key)
+    if "next_action" in value:
+        _text(value["next_action"], "next_action")
     acceptance = value["acceptance"]
     if not isinstance(acceptance, list) or not 1 <= len(acceptance) <= 32:
         raise GateError("context_semantic_acceptance_required")
@@ -63,6 +73,12 @@ def _goal(value, required):
 def checked_development_fields(value: dict) -> dict:
     """Return portable selections suitable for the recipient's context goal."""
     fields = {}
+    if "microscope" in value:
+        from .microscope_module import normalize_investigation
+
+        investigation = normalize_investigation(value["microscope"])
+        _text(investigation["question"], "microscope_question")
+        fields["microscope"] = investigation
     if "diagnostic" in value:
         from .project_diagnostics import normalize_selection
 
@@ -117,11 +133,13 @@ def _task_development(source: dict) -> dict:
     if type(task.get("revision")) is not int or task["revision"] != source["revision"]:
         raise GateError("context_development_revision_mismatch")
     answers = task.get("answers")
-    if not isinstance(answers, dict) or ("development" not in answers and "diagnostics" not in task):
+    if not isinstance(answers, dict) or ("development" not in answers and "diagnostics" not in task and "microscope" not in answers):
         raise GateError("context_development_task_choice_missing")
     # A native diagnostic explicitly captures even the previously implicit
     # default. Other legacy tasks retain the existing choice-required contract.
     fields = {"development": effective(answers)}
+    if "microscope" in answers:
+        fields["microscope"] = answers["microscope"]
     diagnostic = context_selection(task)
     if diagnostic is not None:
         fields["diagnostic"] = diagnostic
@@ -158,6 +176,10 @@ def build(home: Path, request: dict) -> dict:
         if "development" in goal and goal["development"] != selected:
             raise GateError("context_development_selection_mismatch")
         goal = {**goal, "development": selected}
+        if "microscope" in goal and goal["microscope"] != task_source.get("microscope"):
+            raise GateError("context_microscope_selection_mismatch")
+        if "microscope" in task_source:
+            goal = {**goal, "microscope": task_source["microscope"]}
         diagnostic = task_source.get("diagnostic")
         if "diagnostic" in goal and goal["diagnostic"] != diagnostic:
             raise GateError("context_diagnostic_selection_mismatch")
@@ -174,20 +196,30 @@ def build(home: Path, request: dict) -> dict:
         # These legacy answer fields are hints, not a typed scoped choice.
         # Refuse the observed silent reset without guessing level or scope.
         raise GateError("context_development_source_or_selection_required")
-    if purpose in READS and not keys and not index_keys and diagnostic is None:
-        return {"schema": "agentos.context-capsule/v1", "status": "FAST_PATH",
+    investigation = goal.get("microscope") if goal else None
+    actual_plan = planning.describe(outcome=goal["original"], action=goal.get("next_action"),
+                                    criteria=goal["acceptance"]) if goal else planning.describe()
+    if purpose in READS and not keys and not index_keys and diagnostic is None and investigation is None:
+        fast = {"schema": "agentos.context-capsule/v1", "status": "FAST_PATH",
                 "purpose": purpose, "home_read": False, "intake_required": False,
-                "authority_granted": False, "behavior_compliance": "NOT_PROVEN"}
+                "planning": actual_plan, "authority_granted": False, "behavior_compliance": "NOT_PROVEN"}
+        if len(json.dumps(fast, ensure_ascii=False).encode()) > LIMIT:
+            raise GateError("context_size_limit")
+        return fast
 
     foundation_guidance = None
-    if purpose in {"project-change", "continuation"} or diagnostic is not None:
-        from .engineering_guidance import DIAGNOSTIC_METHOD, load
+    if purpose in {"project-change", "continuation"} or diagnostic is not None or investigation is not None:
+        from .engineering_guidance import DIAGNOSTIC_METHOD, MICROSCOPE_METHOD, load
 
         def current_guidance():
+            options = {"development": goal["development"]} if "development" in goal else {}
+            if investigation is not None:
+                options["investigation"] = investigation
             if diagnostic is not None:
-                return load(DIAGNOSTIC_METHOD, development=goal["development"])
-            return (load(development=goal["development"])
-                    if "development" in goal else load())
+                return load(DIAGNOSTIC_METHOD, **options)
+            if purpose in READS and investigation is not None:
+                return load(MICROSCOPE_METHOD, **options)
+            return load(**options)
 
         foundation_guidance = current_guidance()
 
@@ -262,10 +294,15 @@ def build(home: Path, request: dict) -> dict:
             raise GateError("context_development_source_changed_during_read") from exc
         if current_source != task_source:
             raise GateError("context_development_source_changed_during_read")
+    if goal:
+        # The capsule already contains the actual goal. Point to it so a long
+        # acceptance list is counted once against the existing output bound.
+        actual_plan.update(outcome="/goal/original", criteria="/goal/acceptance",
+                           next_action="/goal/next_action" if "next_action" in goal else None)
     body = {
         "schema": "agentos.context-capsule/v1", "status": "MATERIALIZED",
         "session_id": session, "turn_id": turn, "purpose": purpose,
-        "request_sha256": digest(request),
+        "request_sha256": digest(request), "planning": actual_plan,
         "profile_selection": {"status": selected["status"],
                               "selection_checked": depends_on_profiles,
                               "selection_digest": selected.get("selection_digest"),
@@ -290,7 +327,8 @@ def build(home: Path, request: dict) -> dict:
         body["microscope_binding"] = {
             "schema": "agentos.microscope-binding/v1",
             "instrument": "/foundation_guidance/microscope",
-            "question": "/goal/original",
+            "question": "/goal/microscope/question" if investigation is not None else "/goal/original",
+            "depth": "/goal/microscope/depth" if investigation is not None else None,
             "scope": "/goal/scope",
             "acceptance": "/goal/acceptance",
             "source_ref": "/goal/source_ref",
@@ -305,9 +343,10 @@ def build(home: Path, request: dict) -> dict:
             "claims_verified": False,
             "authority_granted": False,
         }
-    if len(json.dumps(body, ensure_ascii=False).encode()) > LIMIT:
+    capsule = {**body, "capsule_sha256": digest(body)}
+    if len(json.dumps(capsule, ensure_ascii=False).encode()) > LIMIT:
         raise GateError("context_size_limit")
-    return {**body, "capsule_sha256": digest(body)}
+    return capsule
 
 
 def verify(home: Path, request: dict, receipt: dict) -> dict:

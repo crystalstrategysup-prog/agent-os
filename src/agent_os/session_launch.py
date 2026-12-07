@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 from typing import Callable, Protocol
 
-from .safeio import GateError, atomic_json, digest, lock, read_json, within
+from .safeio import GateError, atomic_json, digest, lock, read_json, sha, within
 
 
 class LaunchError(GateError):
@@ -172,9 +172,90 @@ class LaunchJournal:
             atomic_json(self.path, receipt)
 
 
+def _method_bytes(value: object, limit: int, code: str) -> bytes:
+    """Check the supplied text against its own bounds and digest, without opening a path."""
+    if not isinstance(value, dict) or not isinstance(value.get("content"), str):
+        raise LaunchError(code)
+    try:
+        raw = value["content"].encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise LaunchError(code) from exc
+    if (not value["content"].strip() or len(raw) > limit or type(value.get("content_bytes")) is not int
+            or value["content_bytes"] != len(raw) or value.get("content_sha256") != sha(raw)):
+        raise LaunchError(code)
+    return raw
+
+
+def _check_planning_method(method: object) -> None:
+    from .planning import METHOD
+    from .work_module import MAX_METHOD_BYTES
+
+    code = "retained_codex_planning_source_invalid"
+    _method_bytes(method, MAX_METHOD_BYTES, code)
+    if method.get("source") != "docs/PROCESS.md#" + METHOD:
+        raise LaunchError(code)
+
+
+def _check_retained_guidance(guidance: object) -> None:
+    from .engineering_guidance import MAX_CONTENT_BYTES
+
+    code = "retained_codex_foundation_guidance_invalid"
+    raw = _method_bytes(guidance, MAX_CONTENT_BYTES, code)
+    if (guidance.get("schema") != "agentos.engineering-guidance/v1" or guidance.get("status") != "MATERIALIZED"
+            or not re.fullmatch(r"docs/PROCESS[.]md#[a-z0-9-]+", str(guidance.get("source", "")))
+            or not re.fullmatch(r"[0-9a-f]{64}", str(guidance.get("document_sha256", "")))):
+        raise LaunchError(code)
+    # Early v1 receipts contain a single full method without a sections array.
+    if "sections" in guidance:
+        sections = guidance["sections"]
+        if not isinstance(sections, list) or not 1 <= len(sections) <= 2:
+            raise LaunchError(code)
+        pos = 0
+        for index, row in enumerate(sections):
+            if index:
+                if raw[pos:pos + 2] != b"\n\n":
+                    raise LaunchError(code)
+                pos += 2
+            if (not isinstance(row, dict) or type(row.get("content_bytes")) is not int
+                    or not 0 < row["content_bytes"] <= len(raw) - pos
+                    or not re.fullmatch(r"docs/PROCESS[.]md#[a-z0-9-]+", str(row.get("source", "")))):
+                raise LaunchError(code)
+            end = pos + row["content_bytes"]
+            if sha(raw[pos:end]) != row.get("content_sha256"):
+                raise LaunchError(code)
+            pos = end
+        if pos != len(raw) or sections[-1]["source"] != guidance["source"]:
+            raise LaunchError(code)
+    plan = guidance.get("planning")
+    if isinstance(plan, dict) and {"content", "content_bytes", "content_sha256"} & plan.keys():
+        _check_planning_method(plan)
+
+
+def check_retained_codex_context(context: dict) -> bool:
+    """Return whether the caller supplied a self-consistent retained method."""
+    from . import work_module
+
+    work = context.get("work")
+    frozen = False
+    if isinstance(work, dict) and "external_journal" in work:
+        try:
+            work_module.checked_snapshot(work)
+        except (GateError, UnicodeError) as exc:
+            raise LaunchError("retained_codex_work_snapshot_invalid") from exc
+        frozen = True
+    if "foundation_guidance" in context:
+        _check_retained_guidance(context["foundation_guidance"])
+        frozen = True
+    if "project_planning_method" in context:
+        _check_planning_method(context["project_planning_method"])
+        frozen = True
+    return frozen
+
+
 def launch(request: dict, provider: LaunchProvider, *,
            target_guard: Callable[[dict, str], dict] | None = None,
            dispatch_claim: Callable[[], None], journal: LaunchJournal | None = None,
+           fresh_codex_task: bool = False,
            clock: Callable[[], float] = time.time) -> dict:
     """Admit, create, probe and dispatch once; never change settings or retry.
 
@@ -185,6 +266,18 @@ def launch(request: dict, provider: LaunchProvider, *,
     """
     validate_request(request)
     request = copy.deepcopy(request)
+    context = request["context"]
+    # Produce an instruction carrier without changing the authorized request or
+    # its target-gate digest. A transfer or frozen source keeps its own revision.
+    if fresh_codex_task and not request.get("transfer") and not check_retained_codex_context(context):
+        from .engineering_guidance import load
+        from .planning import METHOD
+
+        context = {**context, "project_planning_method": load(METHOD)["planning"]}
+    contract = {key: request.get(key) for key in ("scope", "acceptance", "authority", "target_gates", "transfer")}
+    contract["context"] = context
+    envelope = request["original_goal"] + "\n\nRetained task contract (no additional authority):\n" + json.dumps(
+        contract, ensure_ascii=False, sort_keys=True)
     attempt = str(uuid.uuid4())
     if journal:
         journal.reserve(request, attempt)
@@ -250,11 +343,9 @@ def launch(request: dict, provider: LaunchProvider, *,
         phase("RUNNABLE")
         _targets(request, guard, "before_dispatch", attempt, clock)
         dispatch_claim()
+        if fresh_codex_task or "assignment" in context:
+            receipt["outbound_envelope_sha256"] = sha(envelope.encode("utf-8"))
         phase("DISPATCHING")
-        # Transfer context remains data under the original explicit task scope.
-        envelope = request["original_goal"] + "\n\nRetained task contract (no additional authority):\n" + json.dumps(
-            {key: request.get(key) for key in ("scope", "acceptance", "context", "authority", "target_gates", "transfer")},
-            ensure_ascii=False, sort_keys=True)
         work = provider.dispatch(copy.deepcopy(request), startup, envelope)
         receipt["work"] = work
         phase("DISPATCH_OBSERVED")

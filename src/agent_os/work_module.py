@@ -6,14 +6,14 @@ state, grant authority or establish that an agent understood those instructions.
 from __future__ import annotations
 
 import argparse
-from copy import deepcopy
 import io
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import stat
 import zipfile
+from copy import deepcopy
+from pathlib import Path, PurePosixPath
 
 from . import __version__
 from .safeio import GateError, create_only_bytes, digest, sha
@@ -139,12 +139,12 @@ def identity() -> dict:
             "agent_read_observed": False, "behavior_compliance": "NOT_PROVEN", "writes": []}
 
 
-def snapshot(method_text: str) -> dict:
+def snapshot(method_text: str, *, planning_text: str | None = None) -> dict:
     """Freeze identity and the policy actually supplied in this new packet."""
     manifest, _files = verified()
     raw = method_text.encode("utf-8")
     _require(0 < len(raw) <= MAX_METHOD_BYTES, "work_method_bound")
-    return {"identity": manifest, "availability": "SHIPPED",
+    result = {"identity": manifest, "availability": "SHIPPED",
             "skill_content_materialized": False, "agent_read_observed": False,
             "external_journal": {"id": METHOD, "source": "docs/PROCESS.md#" + METHOD,
                                  "content": method_text, "content_bytes": len(raw),
@@ -152,11 +152,27 @@ def snapshot(method_text: str) -> dict:
                                  "default_selection": "NONE"},
             "behavior_compliance": "NOT_PROVEN"}
 
+    if planning_text is not None:
+        raw = planning_text.encode("utf-8")
+        _require(0 < len(raw) <= MAX_METHOD_BYTES, "work_planning_bound")
+        result["planning"] = {"source": "docs/PROCESS.md#project-planning", "content": planning_text,
+                              "content_bytes": len(raw), "content_sha256": sha(raw)}
+    return result
+
 
 def checked_snapshot(value: dict) -> dict:
-    _require(isinstance(value, dict) and set(value) == {
+    _require(isinstance(value, dict) and set(value) - {"planning"} == {
         "identity", "availability", "skill_content_materialized", "agent_read_observed",
         "external_journal", "behavior_compliance"}, "work_snapshot_invalid")
+    if "planning" in value:
+        plan = value["planning"]
+        _require(isinstance(plan, dict) and set(plan) == {"source", "content", "content_bytes", "content_sha256"}
+                 and plan["source"] == "docs/PROCESS.md#project-planning" and isinstance(plan["content"], str),
+                 "work_planning_invalid")
+        raw = plan["content"].encode("utf-8")
+        _require(0 < len(raw) <= MAX_METHOD_BYTES and type(plan["content_bytes"]) is int
+                 and plan["content_bytes"] == len(raw) and plan["content_sha256"] == sha(raw),
+                 "work_planning_digest")
     checked_manifest(value["identity"])
     _require(value["availability"] == "SHIPPED" and value["skill_content_materialized"] is False
              and value["agent_read_observed"] is False and value["behavior_compliance"] == "NOT_PROVEN",

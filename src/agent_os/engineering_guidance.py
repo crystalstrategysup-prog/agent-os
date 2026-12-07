@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import __version__
+from . import __version__, planning
 from .development_level import default, normalize
 from .safeio import GateError, sha
 
@@ -19,7 +19,7 @@ DIAGNOSTIC_METHOD = "project-diagnostics"
 HYGIENE_METHOD = "workspace-hygiene"
 MICROSCOPE_METHOD = "crystal-microscope"
 EXTERNAL_JOURNAL_METHOD = "external-journal"
-METHODS = (DEFAULT_METHOD, "causal-debugging", COMMON_METHOD, DIAGNOSTIC_METHOD,
+METHODS = (DEFAULT_METHOD, planning.METHOD, "causal-debugging", COMMON_METHOD, DIAGNOSTIC_METHOD,
            HYGIENE_METHOD, MICROSCOPE_METHOD, "chatgpt-orchestration", EXTERNAL_JOURNAL_METHOD)
 START = "<!-- agentos:project-development:start -->"
 END = "<!-- agentos:project-development:end -->"
@@ -45,7 +45,7 @@ def _section(text: str, method: str) -> tuple[str, tuple[int, int]]:
     return content, (first, last + len(end))
 
 
-def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> dict:
+def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, investigation: dict | None = None) -> dict:
     """Read shared laws and the selected bounded method without side effects."""
     if method not in METHODS:
         raise GateError("engineering_guidance_unknown_method")
@@ -101,7 +101,8 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> di
     # skill-installation prerequisite. Reference the already read PROCESS bytes;
     # an unselected method is not loaded or claimed to have been applied.
     try:
-        microscope = describe_context(development=selected)
+        microscope = (describe_context(development=selected) if investigation is None else
+                      describe_context(development=selected, investigation=investigation))
     except _IntegrityError as exc:
         # The native module emits fixed, public-safe integrity reason codes.
         raise GateError("engineering_microscope_unavailable:" + str(exc)) from exc
@@ -121,6 +122,15 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> di
                    "--development-scope", selected["scope"]],
     }
     result["microscope"] = microscope
+    result["planning"] = planning.describe()
+    if method in (DEFAULT_METHOD, DIAGNOSTIC_METHOD, "chatgpt-orchestration", planning.METHOD, EXTERNAL_JOURNAL_METHOD):
+        plan_text, _bounds = _section(text, planning.METHOD)
+        # Keep the established selected-method bytes/digest and their bound.
+        # The capsule binds this additional, separately bounded policy as well.
+        plan_bytes = plan_text.encode("utf-8")
+        result["planning"].update(source="docs/PROCESS.md#" + planning.METHOD,
+                                  content=plan_text, content_bytes=len(plan_bytes),
+                                  content_sha256=sha(plan_bytes))
     # Normal development entry and orchestration deliver the actual optional
     # policy, separately from the selected method's existing content/hash.
     # This is instruction materialization only: no journal lookup or creation.
@@ -128,7 +138,7 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None) -> di
 
     if method in (DEFAULT_METHOD, "chatgpt-orchestration", EXTERNAL_JOURNAL_METHOD):
         external_text, _bounds = _section(text, EXTERNAL_JOURNAL_METHOD)
-        result["work"] = work_module.snapshot(external_text)
+        result["work"] = work_module.snapshot(external_text, planning_text=result["planning"]["content"])
     else:
         result["work"] = work_module.identity()
     if method == DIAGNOSTIC_METHOD:
