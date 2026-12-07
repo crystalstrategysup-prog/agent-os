@@ -13,6 +13,35 @@ plan/parent input, record the owner's explicit Work request as
 in that object only for an existing explicit owner selection of that speed.
 A new child needs an instruction covering its own scope.
 
+### Terminal Codex task and return
+
+For a new `sessions codex-start` or `codex-continue` job, supply the scoped
+prompt, exact write paths and observable acceptance criteria. Writing requires
+an explicit criterion or a retained criterion for the same work and basis. A
+read-only question can use its objective as a proposed check; the carrier
+labels this fallback. When assigning existing Atlas work, project the selected
+row into the optional job field `plan_node`. Use its `work_id`, `basis_sha256`,
+`inputs` (relevant input references), `outcome` (the expected output) and
+`receiver`. The caller supplies these values from the owning matrix. Passing
+the references confers no access and performs no evidence verification.
+
+The work turn carries the run objective, job, attempt, scope, criteria, the
+selected node when supplied, and the run's frozen planning method where
+available. Return the resulting artifact or observation, the check at its
+consumer, its outcome and the remaining work with its next action. Result
+receipt and semantic acceptance are recorded separately. On continuation the
+same work retains its development level unless explicitly changed. A changed
+basis requires fresh criteria for a writing job. A different work ID defaults
+to the run level. Explicit write scopes and permissions remain per assignment.
+
+Fresh standalone and managed Screen Codex sessions receive the planning method
+with their initial work turn. The launch receipt records the outbound envelope
+digest separately from the authorization request digest. Existing transfers and
+retained sources keep their original method. Historical Codex orchestration
+events keep their original interpretation on replay. Read the actual provider
+thread/turn and its results before claiming delivery or useful work. This
+contract changes no model, effort, speed, sandbox or approval setting.
+
 ## Chief activation
 
 New source delivery carries `chief_source.work.identity` (shipped Work version,
