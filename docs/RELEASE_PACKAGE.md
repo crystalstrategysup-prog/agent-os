@@ -1,7 +1,7 @@
 # Public release packaging
 
 Resolve the current source/package version from `pyproject.toml` and
-`src/agent_os/__init__.py`, then select `.release/VERSION.json` and the matching
+`src/agent_os/__init__.py`, then select `.release/<version>.json` and the matching
 manifest. RC-labelled sections below are historical records, not current
 installation or publication claims.
 
@@ -30,11 +30,10 @@ The0.7.0rc2 coordination candidate is a separate version/content identity from f
 Run the canonical repository's validation and build locally, then deliver the
 reviewed commit and annotated tag through the existing authenticated Git route.
 Do not create or invoke GitHub Actions. Verify the tag/version and public source,
-then build using the versioned `.release/VERSION.json` tool versions and
+then build using the versioned `.release/<version>.json` tool versions and
 SOURCE_DATE_EPOCH. The wheel SHA must equal the reviewed pin before any Release
 is created. Use version-specific release notes and retain independent asset
-readback; the release publisher's historical default notes do not describe a
-new version.
+readback; pass the reviewed UTF-8 body with `--notes-file FILE` and verify the published release text against that file. The publisher refuses a conflicting body before uploading assets.
 
 `tools/release_package.py --output NEW_DIRECTORY` produces the exact wheel,
 commit-bound source ZIP, public MANIFEST.json and SHA256SUMS. Before building the

@@ -2,7 +2,7 @@
 
 Resolve the selected source/package version from `pyproject.toml` and
 `src/agent_os/__init__.py`; use the matching `CHANGELOG.md` entry for its changes
-and `.release/VERSION.json` for its build pin. Package, CLI, MCP and selected
+and `.release/<version>.json` for its build pin. Package, CLI, MCP and selected
 release metadata must agree. This policy does not duplicate a moving "current"
 RC number or treat a historical feature summary as the newest release.
 Source publication, installed runtime and observed agent behavior require
