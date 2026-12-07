@@ -10,7 +10,7 @@
         },
         {
           "path": "skills/agentos-project-entry/SKILL.md",
-          "sha256": "018474a735ae2d03ce3df9a2d77306d343c5d496d485afdae76044cb5d561d52"
+          "sha256": "7992f79f2b8165345def6e6bc4269623808ebdc07c89059d67d145e965cafb09"
         }
       ]
     },
@@ -158,7 +158,7 @@
         },
         {
           "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE.md",
-          "sha256": "c3bf0e64703bccae9e04a250857ca3208430f4e93a25707949c74bc13c08997a"
+          "sha256": "badd8f2b341d568f9ae0f4f0d9955f626206c63688dd1c8c9aaefff073c149f0"
         },
         {
           "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md",
