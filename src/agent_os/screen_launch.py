@@ -496,7 +496,14 @@ def continue_managed(home: Path, socket: str, prompt: str, *, screen_binary: Pat
                    "request_sha256": digest(request), "prompt_sha256": digest(prompt),
                    "session_id": startup["session_id"], "original_startup": startup,
                    "work_accepted": False, "status": "PREFLIGHT"}
+        from . import codex_evidence
         atomic_json(journal, receipt)
+        try:
+            observation = codex_evidence.begin(home, "screen_continuation", [journal.stem, attempt],
+                journal, {**request, "original_goal": prompt}, context=request.get("context"),
+                checkpoint=digest(receipt), prior_attempt=initial.get("attempt_id"))
+        except codex_evidence.STORE_ERRORS as exc:
+            raise LaunchError("codex_evidence_begin_unavailable", status="BLOCKED", receipt=receipt) from exc
         try:
             observed = provider.describe_existing(request, startup, attempt)
             _observation(request, observed, attempt, startup=False, clock=time.time)
@@ -526,8 +533,18 @@ def continue_managed(home: Path, socket: str, prompt: str, *, screen_binary: Pat
             receipt.update(status=exc.status if isinstance(exc, LaunchError) else "BLOCKED" if isinstance(exc, GateError) else "UNKNOWN",
                            error=exc.code if isinstance(exc, LaunchError) else str(exc))
             atomic_json(journal, receipt)
+            try:
+                codex_evidence.finish_launch(home, observation, receipt)
+            except codex_evidence.STORE_ERRORS:
+                receipt["codex_evidence"] = codex_evidence.warning(observation)
+                if isinstance(exc, LaunchError):
+                    exc.receipt = receipt
             raise
         atomic_json(journal, receipt)
+        try:
+            codex_evidence.finish_launch(home, observation, receipt)
+        except codex_evidence.STORE_ERRORS:
+            receipt["codex_evidence"] = codex_evidence.warning(observation)
         return receipt
 
 
