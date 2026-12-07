@@ -94,7 +94,24 @@ def execute_lane(store, actor, lane, batch, config, executable):
                    'autonomous_ordinary_work': op['required_capabilities'] != ['filesystem_read'], 'executor': executor}
         from .chief_profile import work_delivery
 
-        request['context'].update(work_delivery(store._read()[0]))
+        state = store._read()[0]
+        request['context'].update(work_delivery(state))
+        if 'planning_version' in op:
+            # Never infer accepted prerequisites or a checked artifact from a prompt.
+            node = op.get('plan_node')
+            request['context']['assignment'] = {
+                'run_id': store.run_id, 'job_id': lane['id'], 'attempt_id': op['attempt_id'],
+                'original_objective': state['objective'], 'plan_node': node,
+                'criteria_source': op['criteria_source'], 'inputs_verified': False,
+                'method_source': ('work.planning' if 'planning' in request['context'].get('work', {})
+                                  else 'NOT_RETAINED'),
+                'return_instruction': (
+                    'Work within the stated scope. Use the selected outcome and inputs, check the changed '
+                    'boundary with its actual consumer, and return the artifact or observation, the check '
+                    'and its result, remaining work and next action. For a simple task one step suffices. '
+                    'If criteria came from the goal, identify a check that could fail. A returned result '
+                    'still needs review.'),
+            }
         validate_request(request)
         runner = CodexRunner(config)
         environment = runner._environment()
@@ -157,7 +174,7 @@ def submit(store, action, command, *, executor=execute_lane):
     if original:
         # Replay the recorded destination even when the project has since moved.
         replay = dict(data)
-        for key in ('execution_target', 'workspace'):
+        for key in ('execution_target', 'workspace', 'planning_version'):
             if key in original['data']:
                 replay.setdefault(key, original['data'][key])
         result = store.apply({**command, 'data': replay, 'kind': kind, 'chief_id': actor})
@@ -221,7 +238,7 @@ def submit(store, action, command, *, executor=execute_lane):
     if missing:
         return {'status': 'resolve_execution_target', 'execution_target': target, 'missing': missing,
                 'expected_revision': revision, 'dispatched': False}
-    data = {**data, 'workspace': target['workspace'], 'execution_target': target}
+    data = {'planning_version': 1, **data, 'workspace': target['workspace'], 'execution_target': target}
     paths = AgentOSPaths.discover()
     config = load_config(paths) if paths.config.exists() else {'codex': {'allowed_workspaces': [str(Path.cwd())]}}
     machine = socket.gethostname().casefold()

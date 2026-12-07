@@ -4,7 +4,18 @@ from ..codex_launch import PROVIDER
 from ..safeio import digest, identifier
 from .execution import reserves_scope
 from .project_work import execution_target, target_path
-from .validation import enum, fields, hex_digest, instant, number, overlap, require, scope, string
+from .validation import (
+    enum,
+    fields,
+    hex_digest,
+    instant,
+    number,
+    overlap,
+    require,
+    scope,
+    string,
+    strings,
+)
 
 TERMINAL = {'completed', 'failed', 'interrupted', 'unavailable'}
 EVENTS = {'codex_start', 'codex_continue', 'codex_thread', 'codex_turn', 'codex_dispatch', 'codex_outcome', 'codex_stop'}
@@ -28,6 +39,14 @@ def latest(lane):
     return lane['attempts'][-1]
 
 
+def plan_node(value):
+    """Bounded handoff from an owning plan; references remain caller declarations."""
+    fields(value, ('work_id', 'basis_sha256', 'inputs', 'outcome', 'receiver'))
+    return {'work_id': identifier(value['work_id']), 'basis_sha256': hex_digest(value['basis_sha256']),
+            'inputs': strings(value['inputs'], string), 'outcome': string(value['outcome']),
+            'receiver': string(value['receiver'])}
+
+
 def check_writers(state, writes, own=None):
     for lane in state.get('codex_sessions', {}).values():
         if lane is not own and lane['attempts'] and latest(lane)['status'] not in TERMINAL:
@@ -35,7 +54,10 @@ def check_writers(state, writes, own=None):
 
 
 def reserve(state, kind, data, event):
-    fields(data, ('workspace', 'jobs'), ('settings', 'executor', 'target_gates', 'timeout_seconds', 'owner_hosts', 'project_id', 'execution_target', 'origin_readbacks'))
+    fields(data, ('workspace', 'jobs'), ('settings', 'executor', 'target_gates', 'timeout_seconds', 'owner_hosts', 'project_id', 'execution_target', 'origin_readbacks', 'planning_version'))
+    planned = 'planning_version' in data
+    if planned:
+        number(data['planning_version'], 1, 1)
     require(state['rotation']['phase'] == 'active' and instant(event['at']) < instant(state['rotation']['deadline']),
             'chief_drain_required')
     workspace = target_path(data['workspace'])
@@ -54,7 +76,8 @@ def reserve(state, kind, data, event):
     require(isinstance(jobs, list) and 1 <= len(jobs) <= 256, 'codex_batch_size')
     lanes = state.setdefault('codex_sessions', {})
     for job in jobs:
-        fields(job, ('id', 'prompt'), ('write_scope', 'acceptance', 'development_level', 'role', 'settings', 'capabilities'))
+        fields(job, ('id', 'prompt'), ('write_scope', 'acceptance', 'development_level', 'role', 'settings', 'capabilities',
+                                      *(('plan_node',) if planned else ())))
         key = identifier(job['id'])
         prompt = string(job['prompt'], 20000)
         role = enum(job.get('role', 'leaf'), ('leaf', 'manager'))
@@ -93,7 +116,18 @@ def reserve(state, kind, data, event):
         for order in state.get('supervisor_orders', {}).values():
             if not order['resolved']:
                 require(not overlap(writes, order['write_scope']), 'supervisor_order_scope_held')
+        prior = latest(lane) if planned and kind == 'codex_continue' else {}
+        previous_node = prior.get('plan_node')
+        node = plan_node(job['plan_node']) if 'plan_node' in job else previous_node
+        same_work = bool(prior) and (not node or (previous_node and node['work_id'] == previous_node['work_id']))
+        same_basis = same_work and node == previous_node and (node is not None or prompt == prior['prompt'])
+        level = prior['development_level'] if same_work else state['development_level']
         acceptance = job.get('acceptance', [prompt])
+        provenance = 'explicit' if 'acceptance' in job else 'goal_fallback'
+        if 'acceptance' not in job and same_basis and prior.get('criteria_source') in ('explicit', 'retained'):
+            acceptance, provenance = prior['acceptance'], 'retained'
+        if planned and writes:
+            require(provenance != 'goal_fallback', 'codex_write_acceptance_required')
         require(isinstance(acceptance, list) and 0 < len(acceptance) <= 32, 'codex_acceptance')
         for criterion in acceptance:
             string(criterion, 20000)
@@ -105,8 +139,12 @@ def reserve(state, kind, data, event):
         lane['attempts'].append({'attempt_id': event['event_id'], 'at': event['at'], 'status': 'reserved',
                                  'requested': selection(job['settings']) if 'settings' in job else settings,
                                  'role': role, 'write_scope': writes, 'prompt': prompt, 'acceptance': acceptance,
-                                 'development_level': number(job.get('development_level', state['development_level']), 1, 5),
+                                 'development_level': number(job.get('development_level', level), 1, 5),
                                  'required_capabilities': required, 'turn_id': None, 'stop': None})
+        if planned:
+            latest(lane).update(planning_version=1, criteria_source=provenance)
+            if node:
+                latest(lane)['plan_node'] = node
         if target:
             latest(lane)['execution_target'] = target
             latest(lane)['transport_request_id'] = 'codex-' + digest([state['run_id'], event['event_id'], key, target])[:40]
