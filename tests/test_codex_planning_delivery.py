@@ -204,7 +204,9 @@ def test_team_actual_carrier_keeps_frozen_source_and_leaf_contract(tmp_path, mon
              "codex_sessions": {"job": lane}}
     if source_kind == "no_chief":
         del state["chief"]
-    store = SimpleNamespace(run_id="run", root=tmp_path, _read=lambda: (deepcopy(state), []))
+    monkeypatch.setenv("AGENTOS_USER_HOME", str(tmp_path / "overlay"))
+    op.update(at="2026-01-01T00:00:00Z", status="completed", observed_at="2026-01-01T00:00:05Z")
+    store = SimpleNamespace(run_id="run", root=tmp_path, file=tmp_path / "run.json", _read=lambda: (deepcopy(state), [{"event_id": "fixture-init"}]))
     provider = Provider()
     real_launch = session_launch.launch
     monkeypatch.setattr(codex_team, "launch", lambda req, adapter, **kw: real_launch(req, adapter, clock=lambda: 100, **kw))

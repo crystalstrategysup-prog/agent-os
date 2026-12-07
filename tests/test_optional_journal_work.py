@@ -220,7 +220,9 @@ def test_codex_actual_prompt_uses_frozen_method_without_current_package_or_provi
           "requested": {}, "stop": None}
     lane = {"id": "synthetic-leaf", "workspace": str(tmp_path), "thread_id": None, "attempts": [op]}
     state = {"chief": {"source": source}, "codex_sessions": {lane["id"]: lane}}
-    store = SimpleNamespace(run_id="synthetic", root=tmp_path, _read=lambda: (deepcopy(state), []))
+    monkeypatch.setenv("AGENTOS_USER_HOME", str(tmp_path / "overlay"))
+    op.update(at="2026-01-01T00:00:00Z", status="completed", observed_at="2026-01-01T00:00:05Z")
+    store = SimpleNamespace(run_id="synthetic", root=tmp_path, file=tmp_path / "synthetic.json", _read=lambda: (deepcopy(state), [{"event_id": "fixture-init"}]))
     provider = Provider()
     receipts = []
     monkeypatch.setattr(codex_team, "StdioRpc", lambda *_args, **_kw: SimpleNamespace(close=lambda: None))
