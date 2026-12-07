@@ -7,8 +7,10 @@ import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
+from .. import codex_evidence
 from ..codex_launch import PROVIDER, StdioRpc
 from ..codex_team_provider import TeamProvider
 from ..config import AgentOSPaths, load_config
@@ -37,7 +39,7 @@ def write_event(store, actor, kind, data):
                 time.sleep(.025 * (retry + 1))
 
 
-def execute_lane(store, actor, lane, batch, config, executable):
+def execute_lane(store, actor, lane, batch, config, executable, *, evidence_home=None):
     op = latest(lane)
     oid = {'id': lane['id'], 'attempt_id': op['attempt_id']}
 
@@ -62,6 +64,26 @@ def execute_lane(store, actor, lane, batch, config, executable):
     def claim():
         require(current()['attempt_id'] == op['attempt_id'], 'codex_attempt_mismatch')
         publish('codex_dispatch', {})
+
+    home = codex_evidence.user_home(evidence_home)
+    state, events = store._read()
+    origin = digest(events[0])
+    from .chief_profile import work_delivery
+    context = {**work_delivery(state), "write_scope": op["write_scope"],
+               "assignment": {"original_objective": state.get("objective"), "run_id": store.run_id, "job_id": lane["id"], "plan_node": op.get("plan_node"),
+                              "criteria_source": op.get("criteria_source")}}
+    try:
+        observation = codex_evidence.begin(
+            home, "codex_team", [origin, store.run_id, lane["id"], op["attempt_id"]], store.file,
+            {"original_goal": op["prompt"], "acceptance": op["acceptance"]},
+            context=context, started=op["at"], requested=op["requested"],
+            target=op.get("execution_target", {}).get("host_id"), checkpoint=digest(op),
+            prior_attempt=lane["attempts"][-2]["attempt_id"] if len(lane["attempts"]) > 1 else None)
+    except codex_evidence.STORE_ERRORS:
+        # The run reservation already exists. Record the refusal before provider I/O.
+        outcome = {"status": "unavailable", "reason": "codex_evidence_begin_unavailable"}
+        publish("codex_outcome", outcome)
+        return {"id": lane["id"], **outcome}
 
     rpc = provider = None
     outcome = {'status': 'unavailable', 'reason': 'codex_binary_unavailable'}
@@ -92,9 +114,6 @@ def execute_lane(store, actor, lane, batch, config, executable):
                    'acceptance': op['acceptance'], 'required_capabilities': op['required_capabilities'],
                    'target_gates': batch.get('target_gates', []),
                    'autonomous_ordinary_work': op['required_capabilities'] != ['filesystem_read'], 'executor': executor}
-        from .chief_profile import work_delivery
-
-        state = store._read()[0]
         request['context'].update(work_delivery(state))
         if 'planning_version' in op:
             # Never infer accepted prerequisites or a checked artifact from a prompt.
@@ -158,10 +177,21 @@ def execute_lane(store, actor, lane, batch, config, executable):
         if rpc:
             rpc.close()
     publish('codex_outcome', outcome)
+    try:
+        saved = next(row for row in store._read()[0]["codex_sessions"][lane["id"]]["attempts"]
+                     if row["attempt_id"] == op["attempt_id"])
+        codex_evidence.finish(home, observation, status=saved["status"], checkpoint=digest(saved),
+                              ended=saved["observed_at"], configured=saved.get("configured"), observed=saved.get("observed"),
+                              result=saved.get("result_sha256"), error=saved.get("reason") if saved["status"] != "completed" else None,
+                              effect=True if saved.get("turn_id") else codex_evidence.UNKNOWN,
+                              elapsed_basis="run_reservation_to_outcome", codex_version=getattr(rpc, "version", None),
+                              stage="turn" if saved.get("turn_id") else "startup" if saved.get("configured") else "preflight")
+    except codex_evidence.STORE_ERRORS:
+        outcome["codex_evidence"] = codex_evidence.warning(observation)
     return {'id': lane['id'], **outcome}
 
 
-def submit(store, action, command, *, executor=execute_lane):
+def submit(store, action, command, *, executor=None, home=None):
     fields(command, ('event_id', 'expected_revision', 'data'), ('chief_id',))
     kind = action.replace('-', '_')
     before, events = store._read()
@@ -239,7 +269,9 @@ def submit(store, action, command, *, executor=execute_lane):
         return {'status': 'resolve_execution_target', 'execution_target': target, 'missing': missing,
                 'expected_revision': revision, 'dispatched': False}
     data = {'planning_version': 1, **data, 'workspace': target['workspace'], 'execution_target': target}
-    paths = AgentOSPaths.discover()
+    paths = AgentOSPaths.discover(home)
+    if executor is None:
+        executor = partial(execute_lane, evidence_home=paths.home)
     config = load_config(paths) if paths.config.exists() else {'codex': {'allowed_workspaces': [str(Path.cwd())]}}
     machine = socket.gethostname().casefold()
     configured = config.get('codex', {}).get('host_id')
