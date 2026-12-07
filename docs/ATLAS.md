@@ -111,6 +111,7 @@ reused until a relevant change, expiry or unresolved gap requires another check.
 | Command | Inputs | Local effects |
 |---|---|---|
 | `list` | selected registry | none |
+| `plan PROJECT [--work ID]` | exactly registered owning native project or retained upstream binding | read-only outcome tree and assessed next leaves, with existing source writer, accepted dependencies, criterion evidence and unresolved gaps |
 | `start PROJECT --work ID` | exact binding and work ID | refresh projection, then return packet |
 | `refresh PROJECT`, `finish PROJECT` | exact binding | import changed owning sources; no new release when unchanged; may repair the verified current-view copy |
 | `work PROJECT --operation ID --work ID --phase PHASE --executor ID --note TEXT --next-action TEXT` | writer profile; `--status` for progress/complete; repeatable `--evidence REL` and `--document-edit DEST PREPARED` | pin current inputs, retain the operation record, commit its delta and refresh once |
@@ -174,6 +175,12 @@ their affected catalogs from actual results before one `finish`; opening the
 page does not discover new project files, author missing contracts or infer
 dependencies from names. Existing IDs, source versions and full matrix history
 remain stable across presentation upgrades.
+
+## Read the plan for the next demonstrable result
+
+Use `agentos atlas plan PROJECT`, optionally with `--work ID` for a branch. The usual explicit `--registry PATH` also works. The registry entry names an existing `.atlas/` binding. A native `atlas.project/v1` binding is read through the Atlas validator. An upstream binding uses its verified retained release and checks the selected operating matrix against the recorded pin. The read cannot refresh an old projection. An absent, changed or unqualified source has no eligible work. External adapter rows with missing native criteria or dependency qualification retain their source claims and give their owning writer a specific gap.
+
+The `agentos.atlas-planning/v1` response retains the source objective, writer and basis. Each row has its original `parent_id`, explicit dependencies, declared outcome, criterion scope, decision and evidence receipts. A scoped view includes prerequisite references and accepted evidence across the selected boundary. An external prerequisite of a parent stage also holds its descendants until accepted. When a container explicitly depends on one of its own descendants, that edge is a completion condition for the container and leaves the descendant available to supply the result. A `PLANNED` leaf may be assessed `ELIGIBLE_LEAF` for assignment, subject to the existing executor and authority checks. A parent's `CHECK_PARENT_OUTCOME` asks for a separate integration check. Cancelling a child leaves its promised coverage to be reconciled with the original criteria. The projection neither creates a session assignment nor accepts a goal. Session roadmap admission still limits a whole run to 128 items. An oversized projection returns `NARROW_SELECTION_REQUIRED` with `output_complete=false` and a scoped readback path.
 
 ## Bounded command output
 
@@ -293,7 +300,7 @@ see operating-modes.md for explicit declarations, UNKNOWN and authority limits.
 For a project change, pass the saved `--development-level` and
 `--development-scope` together. The embedded workflow guidance then carries
 that pair regardless of the selected MINIMAL/FULL profile. An omitted pair
-uses the stateless workflow default of 3 with scope `task`.
+uses the stateless workflow default of 1 with scope `task`.
 No project registry or intake is read for the READ_ONLY path.
 
 ## DN-01.4 finite native document growth
