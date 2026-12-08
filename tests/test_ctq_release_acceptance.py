@@ -29,7 +29,7 @@ class SessionCLI:
         self.root = Path(root)
         self.run = run
 
-    def call(self, cmd, *args, payload=None, reject=False, cold=False):
+    def call(self, cmd, *args, payload=None, reject=False, cold=False, raw=False):
         arguments = ['sessions', cmd, '--root', str(self.root), '--run', self.run, *args]
         stdin = '' if payload is None else json.dumps(payload)
         if payload is not None:
@@ -50,7 +50,7 @@ class SessionCLI:
             assert code == 2, (cmd, code, out, err)
             return json.loads(err)['error']
         assert code == 0, (cmd, code, err)
-        return json.loads(out)
+        return out if raw else json.loads(out)
 
     def command(self, kind, event_id, data):
         return {'event_id': event_id, 'expected_revision': self.call('status')['revision'],
@@ -153,7 +153,17 @@ class CTQDefaultProtocol(unittest.TestCase):
         self.assertEqual({t['roadmap_item'] for t in state['tasks'].values()}, {'a', 'b'})
         report = cli.call('summary')
         self.assertEqual((report['in_progress'], report['awaiting_review'], report['blocked']), (1, 1, 2))
-        self.assertEqual(next(r['status'] for r in report['rows'] if r['item_id'] == 'overlap'), 'blocked')
+        held = next(r for r in report['rows'] if r['item_id'] == 'overlap')
+        self.assertEqual(held['status'], 'blocked')
+        self.assertIn(held['blocker'], ('sessions_handle_parent_result_before_dispatch', 'write_scope_reserved'))
+        cli.event('result_handled', 'review-a', task_id='attempt-a', result_sha256=inbox['unread'][0]['result_sha256'],
+                  reviewer='evidence_acceptance', next_owner='main', next_action='Inspect the submitted exact artifact',
+                  checks=['Verified the original released result and its digest'], blocked_items=[])
+        checked = next(r for r in cli.call('summary')['rows'] if r['item_id'] == 'overlap')
+        self.assertEqual((checked['status'], checked['blocker']), ('blocked', 'write_scope_reserved'))
+        html = cli.call('summary', '--format', 'html', raw=True)
+        self.assertIn('write_scope_reserved', html)
+        self.assertNotIn('sessions_invalid_time', html)
         history = [r['event_id'] for r in cli.call('history')]
         required = ['claim-attempt-b', 'send-attempt-b', 'delivered-attempt-b', 'ack-attempt-b',
                     'go-attempt-b', 'read-go-attempt-b', 'started-attempt-b']

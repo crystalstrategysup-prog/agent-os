@@ -278,3 +278,19 @@ class CourierAcceptance(unittest.TestCase):
                   outcome='message_observed', url=self.base + 'worker', text=self.packet['text'],
                   message_ref='original-turn', evidence='Read originally delivered message while project paused')
         self.assertFalse(cli.call('courier')['pending'])
+
+    def test_owner_views_preserve_a_genuinely_ready_item_and_its_reason(self):
+        cli = self.cli
+        cli.event('configure', 'worker-configured', parent_id='worker', mode='work', surface_ref='tab-worker',
+                  url=self.base + 'worker', observed={'model': 'GPT-6.2 Sol', 'effort': 'Medium', 'speed': 'Standard'},
+                  capabilities={}, evidence='Read the configured independent worker')
+        cli.event('roadmap', 'ready-plan', items=[{'item_id': 'fresh', 'objective': 'Compare the independent price',
+                  'criteria': ['Price matches'], 'dependencies': [], 'requirements': {}, 'write_scope': ['independent']}])
+        cli.event('ctq_configure', 'queue', queue_id='catalog', parent_id='worker')
+        cli.event('ctq_enqueue', 'ready', queue_id='catalog', items=['fresh'])
+        observed = cli.call('ctq')['queues']['catalog']['items'][0]
+        self.assertEqual((observed['status'], observed['reason']), ('READY', None))
+        self.assertEqual(cli.call('project-packet', '--project', 'catalog')['ctq']['queues']['catalog']['items'][0], observed)
+        summary = next(row for row in cli.call('summary')['rows'] if row['item_id'] == 'fresh')
+        self.assertEqual((summary['status'], summary['blocker']), ('ready', None))
+        self.assertIn('<td>ready</td>', cli.call('summary', '--format', 'html', raw=True))
