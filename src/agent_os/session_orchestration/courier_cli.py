@@ -100,7 +100,7 @@ def summary(state, events, now):
     weighted = bool(rows) and fully_estimated and total > 0
     return {'project_id': state.get('project_work', {}).get('project_id'), 'run_id': state['run_id'],
             'revision': state['revision'], 'checked_at': timestamp(now), 'elapsed_seconds': max(0, int(elapsed)),
-            'stage': 'continuous_task_queue', 'outcome': road['goal_status'],
+            'stage': 'continuous_task_queue' if queues else 'session_orchestration', 'outcome': road['goal_status'],
             'in_progress': sum(r['status'] in ('running', 'claimed', 'acknowledged', 'dispatched','ack','go_delivered') for r in rows),
             'awaiting_review': sum(r['status'] in ('result', 'result_ready', 'in_review') for r in rows),
             'blocked': sum(r['status'] in ('blocked', 'waiting_dependencies','missing_source') for r in rows),

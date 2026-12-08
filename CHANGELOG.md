@@ -1,3 +1,8 @@
+# 0.8.0rc2085 — Report the active session mode
+
+- The owner summary now identifies ordinary RunStore sessions separately from continuous task queues in JSON, text and HTML. A configured personal queue activates the CTQ label even when it has no items.
+- This read-only change preserves existing journals and requires no migration. External project journals remain under their existing writer; this report does not observe their mode.
+
 # 0.8.0rc2083 — Codex work reports, proportional planning and per-question investigation
 
 ## 0.8.0rc2084 — Continuous Task Queue candidate

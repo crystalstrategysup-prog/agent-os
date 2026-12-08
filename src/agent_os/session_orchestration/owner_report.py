@@ -3,13 +3,19 @@
 from html import escape
 
 
+STAGE_LABELS = {
+    'session_orchestration': 'Session orchestration',
+    'continuous_task_queue': 'CTQ',
+}
+
+
 def _show(value):
     return 'unknown' if value is None else str(value)
 
 
 def text_report(report):
     cover = report['coverage']
-    lines = [f"{report['project_id']} · {report['run_id']} · {report['checked_at']}",
+    lines = [f"{report['project_id']} · {report['run_id']} · {report['checked_at']} · Stage · {STAGE_LABELS[report['stage']]}",
              f"Accepted {cover['accepted']} of {cover['total']} · In progress {report['in_progress']} · Awaiting review {report['awaiting_review']} · Blocked {report['blocked']}",
              f"Weighted progress {_show(report['percent'])}% · Estimated seconds remaining: {_show(report['forecast_remaining_seconds'])}"]
     for idx, row in enumerate(report['rows'], 1):
@@ -37,7 +43,7 @@ h2{{font-size:1.25rem}}small,time{{color:#475363}}section,details{{background:wh
 dl{{display:flex;flex-wrap:wrap;gap:2rem}}dt{{color:#475363}}dd{{margin:0;font-weight:650;font-size:1.45rem}}table{{border-collapse:collapse;width:100%;text-align:left}}
 th,td{{padding:.55rem;border-bottom:1px solid #d6dad6}}.scroll{{overflow:auto}}summary{{cursor:pointer;font-weight:650}}progress{{width:100%;accent-color:#19735b}}
 </style><main><header><small>AgentOS · {esc(report['run_id'])}</small><h1>{esc(report['project_id'])}</h1>
-<time>{esc(report['checked_at'])}</time><p>Stage · CTQ · Result · {esc(report['outcome'])}</p></header><section><h2>Progress</h2><dl>
+<time>{esc(report['checked_at'])}</time><p>Stage · {STAGE_LABELS[report['stage']]} · Result · {esc(report['outcome'])}</p></header><section><h2>Progress</h2><dl>
 <div><dt>Accepted</dt><dd>{cover['accepted']} / {cover['total']}</dd></div><div><dt>In progress</dt><dd>{report['in_progress']}</dd></div>
 <div><dt>Awaiting review</dt><dd>{report['awaiting_review']}</dd></div><div><dt>Blocked</dt><dd>{report['blocked']}</dd></div><div><dt>Estimated seconds remaining</dt><dd>{esc(report['forecast_remaining_seconds'])}</dd></div>
 </dl><progress value="{cover['accepted']}" max="{max(1,cover['total'])}" aria-label="Accepted work items"></progress></section>
