@@ -62,7 +62,7 @@ def _view(state):
 
 def summary(state, events, now):
     road = roadmap_view(state, now)
-    queues = ctq.view(state, now)['queues']
+    queues = ctq.view(state, timestamp(now))['queues']
     memberships = {r['item_id']: r for q in queues.values() for r in q['items']}
     estimates = state.get('courier', {}).get('estimates', {})
     rows, total, accepted, original, fully_estimated = [], 0, 0, 0, True
@@ -133,7 +133,7 @@ def project_packet(args):
             'project_id': args.project, 'run_id': store.run_id, 'journal': store.file.name,
             'objective': state['objective'], 'source': binding, 'target': state['project_work'].get('execution_target'),
             'generation_request': args.generation, 'chief_id': state['chief_id'], 'courier': view,
-            'tasks': state['tasks'], 'ctq': ctq.view(state, store.clock()), 'result_cursor': results.rows(state, events)['cursor'],
+            'tasks': state['tasks'], 'ctq': ctq.view(state, timestamp(store.clock())), 'result_cursor': results.rows(state, events)['cursor'],
             'checkpoint': {'revision': state['revision'], 'event_id': events[-1]['event_id'],
                            'at': events[-1]['at'], 'rotation': state['rotation']},
             'next_action': view['blocker'] or (store.next().get('actions') or [None])[0]}
