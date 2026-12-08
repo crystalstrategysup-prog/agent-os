@@ -1,0 +1,11 @@
+{
+  "build_versions": {
+    "build": "1.6.1",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "sdist_sha256": "757c8cae323eeb32d178fc35730b4fda243dcd4283718e579e4fe4bca84299de",
+  "source_date_epoch": 1796688000,
+  "version": "0.8.0rc2085",
+  "wheel_sha256": "d5fcaf00136d8f893dc92d3cd57cd8b330a08a16ee7314f356a78e548360ce73"
+}

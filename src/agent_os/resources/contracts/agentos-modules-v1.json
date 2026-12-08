@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2084",
+      "version": "0.8.0rc2085",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
