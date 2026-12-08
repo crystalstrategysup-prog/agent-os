@@ -170,7 +170,9 @@ def configure(state, data, at):
         parent['supervision_policy'] = supervision.checked_settings(data['supervision_policy'], state, parent['parent_id'])
 
 
-def assign(state, data, event):
+def assign(state, data, event, *, ctq_claim=False):
+    if data.get('roadmap_item') in state.get('ctq', {}).get('items', {}):
+        require(ctq_claim, 'ctq_claim_required')
     strict = execution.strict(state)
     extra = ('requirements', 'share_chief_objective', 'roadmap_item') if strict else ()
     if strict:
@@ -241,6 +243,8 @@ def assign(state, data, event):
                 task['open_reviews'] = previous[-1]['open_reviews'][:]
     if chief.enabled(state) or chief_profile.enabled(state):
         task['execution_mode'] = parent['mode']
+    if parent['mode'] == 'chat':
+        task['delegation'] = {'native_children': False, 'method': 'Perform the assigned work in this chat.'}
     state['tasks'][key] = task
 
 
@@ -294,7 +298,19 @@ def assignment(state, key):
             'binding': 'Original identity and permanent parent_url. Submit one aggregate report on the shared journal.',
             'report_fields': ['parent_url', 'source_version', 'result_version', 'artifacts', 'criteria_done',
                               'criteria_open', 'next_eligible', 'operations']}
-    packet.update(chief_profile.work_delivery(state))
+    if state['parents'][task['parent_id']]['mode'] == 'chat':
+        packet['delegation'] = task['delegation']
+        packet['role_guidance'] = 'Perform the assignment yourself. Publish the result and evidence in the journal.'
+        packet['receipt_protocol'] = ('Return the assigned identity with ACK. Wait for its GO, report your own first '
+                                      'observed activity and release your writers before publishing the result. '
+                                      'Retain the original attempt ID for uncertain effects. Do not hire subagents.')
+    work = state.get('chief', {}).get('source', {}).get('work')
+    if 'ctq_queue' in task and work:
+        packet['work_reference'] = {'run_id': state['run_id'], 'task_id': key, 'sha256': digest(work),
+                                    'reader': 'sessions ctq --work-for-task TASK',
+                                    'instruction': 'Read the pinned method from the project journal on first use or digest change.'}
+    else:
+        packet.update(chief_profile.work_delivery(state))
     return {**packet, 'packet_sha256': digest(packet)}
 
 
@@ -312,6 +328,10 @@ def lane_ready(parent, required_capabilities=()):
 
 
 def ready(state, task, at, *, after_release=False):
+    require(not state.get('ctq', {}).get('paused'), 'ctq_project_paused')
+    if 'ctq_queue' in task:
+        from .ctq import ensure_available
+        ensure_available(state['ctq']['queues'][task['ctq_queue']])
     if state.get('supervisor_orders'):
         from .supervisor_orders import guard
         guard(state, 'dispatch', {'task_id': task['task_id']})
@@ -350,15 +370,25 @@ def task_receipt(state, data):
     return task
 
 
+def check_unread_before_dispatch(state, task):
+    if 'result_cursor_version' in state:
+        for previous in state['tasks'].values():
+            if previous['parent_id'] != task['parent_id'] or 'result' not in previous['receipts'] or 'result_handling' in previous:
+                continue
+            receipt = previous['receipts']['result']
+            independent = (task.get('ctq_queue') is not None and task['ctq_queue'] == previous.get('ctq_queue')
+                           and receipt['writers_released'] and receipt.get('report', {}).get('next_eligible') is True
+                           and not any(results.open_operations(previous))
+                           and not overlap(previous['write_scope'], task['write_scope']))
+            require(independent, 'handle_parent_result_before_dispatch')
+
+
 def dispatch(state, data, event):
     strict = execution.strict(state)
     fields(data, ('task_id', 'observation') if strict else ('task_id',))
     task = lookup(state['tasks'], data['task_id'])
     require(task['phase'] == 'planned', 'dispatch_already_started')
-    if 'result_cursor_version' in state:
-        require(all('result' not in previous['receipts'] or 'result_handling' in previous
-                    for previous in state['tasks'].values() if previous['parent_id'] == task['parent_id']),
-                'handle_parent_result_before_dispatch')
+    check_unread_before_dispatch(state, task)
     if strict:
         earliest = task['receipts'].get('readback', {}).get('at', task['assigned_at'])
         execution.observe_for_send(state, task, data['observation'], event['at'], earliest)
@@ -445,12 +475,12 @@ def receipt(state, kind, data, at):
         string(data['summary'], 4000)
         if execution.strict(state) and kind == 'return' and (task['phase'] == 'result' or 'reason' in data):
             evidence_text(data.get('reason'), 4000)
-    if kind == 'result' and 'execution_mode' in task:
+    if kind == 'result' and 'execution_mode' in task and task['execution_mode'] != 'chat':
         require(any(c['task_id'] == task['task_id'] and c.get('result') for c in state['children'].values()),
                 'parent_native_result_required')
     if kind == 'result' and ('report' in data or 'result_cursor_version' in state):
         results.check_report(state, task, data.get('report'))
-        if 'execution_mode' in task:
+        if 'execution_mode' in task and task['execution_mode'] != 'chat':
             require(all(c.get('result') for c in state['children'].values()
                         if c['task_id'] == task['task_id'] and c['role'] == 'worker' and c['provider_id']),
                     'parent_native_result_required')

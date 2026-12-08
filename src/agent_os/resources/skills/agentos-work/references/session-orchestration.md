@@ -43,7 +43,7 @@ the actual path and supported capabilities. Preserve
 those settings on their owning host. Record each job, native thread or attempt
 and verified result in the Chief's project journal. Use the requested terminal count, including 2, 3, 5 or 10. Resume the original terminal identity. For terminal
 Codex use the newest Sol in the selected catalog and Standard speed. Scope a
-rare Astra exception to a justified need. Work also defaults to Standard.
+Astra assignments to confirmed Chat/Pro native controls. Work also defaults to Standard.
 Select Fast or Ultrafast only when the owner explicitly requests that speed for
 the assignment. Check inherited settings on an existing surface before launch.
 Record a scoped explicit acceleration once in `owner_instruction.speed` using

@@ -1,5 +1,11 @@
 # Local ChatGPT session coordination contract
 
+For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
+surface. Ordinary Chat executes its own work on the assigned effort and the
+penultimate visible model. Terminal launch, resume, recovery and Work cannot
+select Astra. Earlier release-specific policies below describe their original
+journals. See [CTQ courier](CTQ_COURIER.md) for current delivery evidence.
+
 `agentos sessions` retains local Codex discovery. Its subcommands coordinate one expressly selected project run from a private POSIX directory. The chief translates the owner's ordinary-language objective into scoped assignments, uses supported browser and native controls, and records their readbacks. The directory contains private task nonces, return addresses and evidence references. Keep it outside public source and product output. The browser operating procedure is in [CHATGPT_ORCHESTRATION.md](CHATGPT_ORCHESTRATION.md).
 
 For new assignments, route «сессия» and «сессия чат» to browser Chat. Browser

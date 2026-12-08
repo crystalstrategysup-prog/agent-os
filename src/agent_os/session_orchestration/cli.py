@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ..handoff_store import parse
 from ..safeio import GateError
-from . import project_work, role_faq
+from . import courier_cli, ctq_cli, project_work, role_faq
 from .store import MAX_COMMAND, RunStore
 from .validation import fields, require
 
@@ -71,9 +71,13 @@ def main(argv=None, *, home=None):
             p.add_argument('--parent', help='Filter action view for one exact parent; no automatic external send')
     from ..session_archive import register_archive_cli
     register_archive_cli(commands)
+    courier_cli.register(commands)
+    ctq_cli.register(commands)
     args = parser.parse_args(argv)
     try:
-        if args.action == 'resolve-surface':
+        if args.action == 'project-packet':
+            result = courier_cli.project_packet(args)
+        elif args.action == 'resolve-surface':
             from .surface_policy import resolve_surface
             result = {'mode': resolve_surface(args.label)}
         elif args.action == 'project-work':
@@ -85,7 +89,11 @@ def main(argv=None, *, home=None):
             result = dispatch_archive(args)
         else:
             store = RunStore(args.root, args.run)
-            if args.action in ('owner-hosts-next', 'owner-hosts-bind', 'owner-hosts-return'):
+            if args.action in courier_cli.ACTIONS:
+                result = courier_cli.handle(args, store)
+            elif args.action in ('ctq', 'ctq-claim'):
+                result = ctq_cli.handle(args, store)
+            elif args.action in ('owner-hosts-next', 'owner-hosts-bind', 'owner-hosts-return'):
                 from .owner_hosts_bridge import bind_client_command, claim_next, deliver
                 store._read()  # Verify the run and its private journal root.
                 mailbox = store.root / (store.run_id + '.owner-hosts')
@@ -128,7 +136,7 @@ def main(argv=None, *, home=None):
                 result = store.create(command) if args.action == 'init' else store.apply(command)
             else:
                 result = getattr(store, args.action)()
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=2))
         if args.action in ('codex-start', 'codex-continue') and result.get('status', 'completed') != 'completed':
             return 3
         return 0

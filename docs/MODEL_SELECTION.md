@@ -1,5 +1,11 @@
 # Model selection and minimum sufficient reasoning
 
+For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
+surface. Ordinary Chat executes its own work on the assigned effort and the
+penultimate visible model. Terminal launch, resume, recovery and Work cannot
+select Astra. Earlier release-specific policies below describe their original
+journals. See [CTQ courier](CTQ_COURIER.md) for current delivery evidence.
+
 Contract: agentos.model-selection/v1. Stable source `0.7.1`; not installed or
 published by this preparation, with no current runtime/model/settings changes. The policy is routed by
 COORDINATOR_KNOWLEDGE_INDEX.json. This document contains generic rules, no private

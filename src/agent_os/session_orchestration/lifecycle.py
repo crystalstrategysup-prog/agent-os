@@ -1,7 +1,7 @@
 """Whole-team planning, age decisions and explicit writer-preserving rotation."""
 
 from ..safeio import digest, identifier
-from . import codex_lanes, chief, chief_helpers, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
+from . import codex_lanes, courier, ctq, chief, chief_helpers, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import child_result, control_child, plan_child, read_child
 from .execution import go, go_readback, started, strict
 from .model import (
@@ -105,6 +105,16 @@ def recovery_digest(state, subject):
     # handoff with their original outcome/dependency and blocker semantics.
     if 'codex_sessions' in state and subject == state['chief_id']:
         payload.append(state['codex_sessions'])
+    if 'ctq' in state:
+        if subject == state['chief_id']:
+            payload.append(state['ctq'])
+        else:
+            for key, queue in state['ctq']['queues'].items():
+                if queue['parent_id'] == subject:
+                    payload.extend([queue, {item: row for item, row in state['ctq']['items'].items()
+                                            if row['queue_id'] == key}])
+    if 'courier' in state and subject == state['chief_id']:
+        payload.append(state['courier'])
     if 'roadmap' in state and subject == state['chief_id']:
         payload.append(state['roadmap'])
     if chief.enabled(state) and subject == state['chief_id']:
@@ -169,7 +179,13 @@ def rotate(state, kind, data, event):
             require(all(c['status'] == 'released' for c in chief.helpers(state, subject)), 'chief_helpers_unreleased')
             chief.prepare_generation(state, successor, predecessor=subject, checkpoint=timer['checkpoint']['sha256'])
         if subject != state['chief_id']:
-            require(not any(t['parent_id'] == subject and t['phase'] not in TERMINAL for t in state['tasks'].values()), 'parent_assignments_unreleased')
+            for task in state['tasks'].values():
+                if task['parent_id'] != subject or task['phase'] in TERMINAL:
+                    continue
+                released_review = ('ctq_queue' in task and task['phase'] == 'result'
+                                   and task['receipts']['result']['writers_released']
+                                   and not results.pending_availability(task) and not any(results.open_operations(task)))
+                require(released_review, 'parent_assignments_unreleased')
         timer['offer'] = {'offer_id': event['event_id'], 'successor_id': successor, 'nonce': event['token'],
                           'checkpoint_sha256': timer['checkpoint']['sha256'], 'evidence': evidence}
         if chief_profile.enabled(state) and subject == state['chief_id']:
@@ -202,6 +218,10 @@ def rotate(state, kind, data, event):
                                           **({'agreement': old['agreement']} if old['agreement'] else {})}, at)
             configure(state, {'parent_id': successor, 'mode': old['mode'], 'url': data.get('url'), 'surface_ref': data.get('surface_ref'),
                               'observed': data.get('observed', {}), 'evidence': evidence}, at)
+            for lane in state.get('ctq', {}).get('queues', {}).values():
+                if lane['parent_id'] == subject:
+                    lane['parent_id'] = successor
+                    lane.pop('session_observation', None)
             if 'supervision_policy' in old:
                 incoming['supervision_policy'] = dict(old['supervision_policy'])
 
@@ -272,6 +292,10 @@ def reduce_event(state, run, event):
         chief_profile.HANDLERS[kind](state, data, event)
     elif chief_profile.enabled(state) and kind in chief_helpers.HANDLERS:
         chief_helpers.HANDLERS[kind](state, data, event)
+    elif kind in ctq.EVENTS:
+        ctq.apply(state, kind, data, event)
+    elif kind in courier.EVENTS:
+        courier.apply(state, kind, data, event)
     elif kind in codex_lanes.EVENTS:
         codex_lanes.apply(state, kind, data, event)
     elif kind in supervisor_orders.EVENTS:
@@ -404,6 +428,8 @@ def reduce_event(state, run, event):
         state['archives'][key] = {**data, 'at': at}
     else:
         require(False, 'unknown_event_kind')
+    if 'ctq' in state:
+        ctq.observe_task(state, event)
     state['revision'] = event['revision']
     if chief_profile.enabled(state) and before is not None:
         chief_profile.remember_decision(state, event, before)

@@ -1,5 +1,11 @@
 # Main Chat Chief: first message, own helpers and rotation
 
+For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
+surface. Ordinary Chat executes its own work on the assigned effort and the
+penultimate visible model. Terminal launch, resume, recovery and Work cannot
+select Astra. Earlier release-specific policies below describe their original
+journals. See [CTQ courier](CTQ_COURIER.md) for current delivery evidence.
+
 Role FAQ: `agentos sessions faq --role chief` (direct helpers use `--role helper`).
 
 The Main Chat Chief requires three **own direct native** assistants:

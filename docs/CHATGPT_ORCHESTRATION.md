@@ -1,5 +1,11 @@
 # ChatGPT development orchestration
 
+For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
+surface. Ordinary Chat executes its own work on the assigned effort and the
+penultimate visible model. Terminal launch, resume, recovery and Work cannot
+select Astra. Earlier release-specific policies below describe their original
+journals. See [CTQ courier](CTQ_COURIER.md) for current delivery evidence.
+
 This is the operator method for a chief ChatGPT session coordinating Chat and
 Work sessions through the tools actually available in that account. The typed
 state machine is [CHATGPT_SESSIONS_CONTRACT](CHATGPT_SESSIONS_CONTRACT.md);

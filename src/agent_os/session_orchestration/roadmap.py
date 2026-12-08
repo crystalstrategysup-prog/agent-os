@@ -273,6 +273,9 @@ def _schedule(state: Row, now: datetime, items: dict[str, Row], rows: dict[str, 
     eligible = {}
     qualifications = []
     for key, row in rows.items():
+        # A personal queue selects its own next item and keeps its logical owner during handoff.
+        if key in state.get('ctq', {}).get('items', {}):
+            continue
         if row['status'] not in {'ready', 'planned', 'waiting_dependencies'} or row['missing_source']:
             continue
         lanes = _eligible(state, items[key], now)
@@ -346,6 +349,9 @@ def roadmap_view(state: Row, at: datetime | str) -> Row:
     followup = []
     latest = _tasks(state)
     rows = {key: _summarize(state, item, latest, followup) for key, item in items.items()}
+    for key, entry in state.get('ctq', {}).get('items', {}).items():
+        if 'disposition' in entry:
+            rows[key]['status'] = entry['disposition'].lower()
     now = instant(at) if isinstance(at, str) else at
     rotation = state['rotation']
     actions = []

@@ -1,5 +1,12 @@
 # 0.8.0rc2083 — Codex work reports, proportional planning and per-question investigation
 
+## 0.8.0rc2084 — Continuous Task Queue candidate
+
+- Persist per-role queue order, limits, backlog and independent reader position in the existing sessions journal. Use the existing assignment, GO, release and review lifecycle after a claim.
+- Deliver a project-folder recovery packet, addressed courier evidence, mode-qualified relay, a bounded foreground watcher, and a journal-derived text/JSON/HTML report.
+- Preserve older event replay. Export a frozen original-compatible prefix beside a complete newer history for an isolated binary rollback rehearsal.
+- Evaluate live browser and host effects separately from deterministic journal and CLI evidence.
+
 ## Finding and comparing Codex work
 
 - Run `agentos --home USER codex-evidence report` to list locally recorded attempts,
