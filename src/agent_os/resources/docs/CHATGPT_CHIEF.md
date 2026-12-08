@@ -11,8 +11,7 @@ do not satisfy this roster. Report missing controls without reducing the profile
 «Сессия» / «сессия чат» selects browser Chat. Use Work only on explicit
 Work/«Работа» request. «Сессия Codex» / «сессия кодекса» selects terminal
 Codex CLI. Work and CLI default to Standard speed. Fast/Ultrafast requires
-the owner's explicit choice of that speed. Use latest available Sol for CLI,
-Astra rarely for a justified need. See the session FAQ for counts and roles.
+the owner's explicit choice of that speed. Use Sol on hosts. Native Astra requires confirmed Chat/Pro. Ordinary Chat works directly.
 
 Chief and Chat/Work parents plan, assign, monitor and accept. Only their native
 workers and Codex CLI on the bound project host develop the product. Apply

@@ -104,3 +104,12 @@ The stage is accepted by connected synthetic journeys on the normal CLI, existin
 Use the accepted planning stage as the source baseline. A bounded report follows a managed Codex attempt through launch, observation and lookup. Source-backed declarations cover explicitly recorded work outside those launch routes. Keep observation, declaration, acceptance and unknown effects distinguishable in the ordinary private report and portable export.
 
 Independent source and installed-reader checks precede a deterministic wheel and annotated public release. Verify each selected managed core independently against its existing writer, release pointer and user overlay. Check the documented report entry in a fresh process. A release archive, transferred file or matching version alone does not establish active-session adoption. Retain the predecessor and any reader required for live versioned journals. Store target-specific release and coverage receipts in the private owner report location.
+
+## Continuous Task Queue candidate 0.8.0rc2084
+
+Extend the rc2083 sessions reducer, roadmap assignment and result handling at
+development level 1. Connect queue claim, journal delivery, worker result,
+independent review, owner summary and restart before qualifying browser effects.
+One writer integrates the source and wheel. Verify the scoped contracts in
+CONTINUOUS_TASK_QUEUE.md and CTQ_COURIER.md. Keep live binding transfer, model
+readback and a real five-conversation generation distinct from fixture receipts.

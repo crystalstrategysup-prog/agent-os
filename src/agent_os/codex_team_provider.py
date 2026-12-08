@@ -13,6 +13,8 @@ def select_model(rpc, policy):
     """Resolve only the named family and advertised accelerated tier on this connection."""
     cursor, seen, matches = None, set(), []
     family = policy['family']
+    if family == 'astra':
+        raise LaunchError('astra_host_launch_forbidden')
     for _ in range(MAX_MODEL_PAGES):
         response = rpc.call('model/list', {'cursor': cursor, 'limit': MODEL_PAGE_SIZE, 'includeHidden': False})
         rows = response.get('data')

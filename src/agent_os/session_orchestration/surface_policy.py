@@ -15,6 +15,8 @@ def resolve_surface(label=None):
     if label in ('chat_pro', 'chat', 'чат', 'browser chat', 'chat session', 'chat sessions') or re.fullmatch(
             session + r'(?: (?:чат|чата|chat))?', label):
         return 'chat_pro'
+    if label in ('chat_standard', 'chat without pro', 'chat non-pro', 'чат без про'):
+        return 'chat'
     if label in ('work', 'работа', 'browser work', 'work session', 'work sessions') or re.fullmatch(
             session + r' (?:work|работа|работы)', label):
         return 'work'
@@ -51,6 +53,11 @@ def _speed(requested, instruction, default):
 
 
 def parent(state, mode, requested, agreement=None, owner_instruction=None, *, existing=False):
+    if mode == 'chat':
+        fields(requested, ('model', 'effort'), ('speed',))
+        string(requested['model'], 120)
+        enum(requested['effort'], ('low', 'medium', 'high', 'xhigh', 'max', 'ultra'))
+        return {**requested, 'speed': requested.get('speed', 'UNKNOWN')}
     if 'surface_policy_version' not in state:
         return parent_profile(mode, requested, agreement)
     fields(requested, optional=SETTINGS)
@@ -80,3 +87,10 @@ def child(state, parent, settings):
     instruction = _instruction(settings.get('owner_instruction'))
     result['speed'] = _speed(settings, instruction, 'standard' if mode == 'work' else result['speed'])
     return result
+
+
+def delegation(mode):
+    from .chief import CHAT_POLICY, WORK_POLICY
+    if mode == 'chat':
+        return {'native_children': False, 'implementation': 'Complete the assigned work directly in this Chat.'}
+    return CHAT_POLICY if mode == 'chat_pro' else WORK_POLICY

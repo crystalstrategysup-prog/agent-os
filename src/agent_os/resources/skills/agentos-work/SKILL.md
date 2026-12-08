@@ -3,7 +3,15 @@ name: agentos-work
 description: "Use for substantive Chat/Work tasks to delegate execution from the main agent, coordinate subagents, accept results and apply quiet mode with internal checks. Use for project development, new features, patches and continuation to load the owner's current AgentOS method and scoped development level. Also use for Crystal Microscope system maps, code/runtime/resource investigation and human-readable research provenance; workspace hygiene, temporary run resources, capacity planning, ENOSPC/EDQUOT and safe cleanup planning; temporary level-0 project diagnostics, inventory/dossier refresh and goal alignment; quantitative research, calculations and result validation; causal debugging; orchestrating browser Chat, Work and terminal Codex CLI sessions, native subagents, session handoff and durable development archives; installed Crystal AgentOS and Atlas runtime checks, host tasks, restoring project bindings, uncertain-operation reconciliation and checkpoints through existing authorized tools."
 ---
 
-# AgentOS Work — release 0.8.0rc2083
+# AgentOS Work — release 0.8.0rc2084
+
+For a Continuous Task Queue project, open the exact private project folder with
+`agentos sessions project-packet --root FOLDER --project ID`. Read the
+journal-proven next action and pending deliveries. Consult the shipped
+`docs/CONTINUOUS_TASK_QUEUE.md` and `docs/CTQ_COURIER.md`. A native Astra
+assignment requires observed Chat/Pro. Ordinary Chat works directly using the
+assigned effort and the penultimate visible model. Host launch, restart and
+recovery cannot select Astra.
 
 ## Release identity and method source
 
@@ -109,7 +117,7 @@ is valid. Verify the configured launcher and permissions. Retain the original jo
 Chief's journal. Carry the requested count (such as 2, 3, 5 or 10) to the
 terminal route. Start independent assignments promptly and resume saved
 sessions by their original identities. For terminal Codex use the latest
-available Sol at Standard speed. Reserve Astra for rare justified work.
+available Sol at Standard speed. Native Astra requires observed Chat with Pro.
 Use Fast or Ultrafast only on the owner's explicit instruction for that speed
 and scope. Requests for fast startup or maximum parallelism select no speed tier.
 Keep reasoning effort and the saved project development level independent.
@@ -216,8 +224,7 @@ dependencies. Use the operational events in
 Use Standard speed for new Work assignments. Apply Fast or Ultrafast only
 when the owner explicitly selects that exact speed for the assignment. Check
 the visible selection before new dispatch, including when a tab inherited its
-settings. A justified
-exceptional Astra Work parent uses Standard speed and retains Sol workers.
+settings. Work uses its supported Sol family.
 Observe model, reasoning and speed separately. A missing child-speed control
 stays UNKNOWN; the parent's speed is not proof. Keep requested, configured and
 runtime-observed values distinct. A Pro UI label does not prove a hidden model.

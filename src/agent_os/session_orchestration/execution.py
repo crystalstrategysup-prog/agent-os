@@ -16,6 +16,8 @@ def strict(state):
 
 
 def reserves_scope(state, task):
+    if task.get('ctq_queue') and task['phase'] == 'planned':
+        return True
     phases = model.RESERVED
     if strict(state):
         return task['phase'] in phases or task['phase'] in {'go_unknown', 'go_delivered'}

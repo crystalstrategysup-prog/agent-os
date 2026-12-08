@@ -1558,14 +1558,66 @@
         "USER/state/codex-evidence/"
       ],
       "contract": "Record an explicitly declared unmanaged attempt against its existing local source, preserving its provenance and distinct acceptance status. See docs/CODEX_WORK_REPORTS.md."
+    },
+    {
+      "name": "sessions ctq",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Read role queues, reserve levels, independent cursors, pending review, or a bounded event window."
+    },
+    {
+      "name": "sessions ctq-claim",
+      "effect": "journal_append",
+      "write_surfaces": [
+        "selected private run journal"
+      ],
+      "contract": "Reserve one eligible roadmap item as an ordinary task using revision-checked append."
+    },
+    {
+      "name": "sessions courier",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Inspect addressed deliveries, the pending queue, original uncertain operations and tab bindings."
+    },
+    {
+      "name": "sessions courier-watch",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Scan the journal in an active foreground process and return immediately for pending work."
+    },
+    {
+      "name": "sessions project-packet",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Resolve one project folder and run to its recovery state, evidence and next action."
+    },
+    {
+      "name": "sessions summary",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Render the journal projection as JSON, text or standalone HTML."
+    },
+    {
+      "name": "sessions relay-result",
+      "effect": "read_only",
+      "write_surfaces": [],
+      "contract": "Return published evidence and a mode-qualified relay without exposing ordinary-chat URLs."
+    },
+    {
+      "name": "sessions rollback-export",
+      "effect": "explicit_export",
+      "write_surfaces": [
+        "new private recovery directory"
+      ],
+      "contract": "Export a frozen legacy prefix and the entire newer journal to an exclusive private directory."
     }
   ],
-  "distribution_version": "0.8.0rc2083",
+  "distribution_version": "0.8.0rc2084",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2083",
+  "release": "0.8.0rc2084",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",

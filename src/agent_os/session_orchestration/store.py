@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, codex_lanes, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
+from . import bootstrap_reference, codex_lanes, courier, ctq, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -188,6 +188,13 @@ def queue(state, now, events=(), *, original_bindings=False):
                                    'dispatch_observation', state['parents'][task['parent_id']])
             action.update(url=observation.get('url'), surface_ref=observation.get('surface_ref'))
     actions[:0] = arrivals
+    if 'ctq' in state:
+        personal = ctq.view(state, timestamp(now))
+        view['ctq'] = personal
+        for key, lane in personal['queues'].items():
+            if lane['claim_available']:
+                actions.append({'action': 'claim_next_ctq_item', 'parent_id': lane['parent_id'],
+                                'queue_id': key, 'item_id': lane['worker_cursor']['next_item']})
     return view
 
 
@@ -265,6 +272,10 @@ class RunStore:
             require(key not in seen and (state is None or reassignment.writer(state, event['kind'], event['data'],
                     event['chief_id'], participant=participant)), 'journal_identity')
             seen.add(key)
+            if event['kind'] == 'ctq_cursor':
+                data = event['data']
+                ctq.verify_cursor(events, data.get('revision'), data.get('event_id'))
+                require(data['revision'] < revision, 'ctq_cursor_revision')
             state = reduce_event(state, self.run_id, event)
         return state, events
 
@@ -285,6 +296,35 @@ class RunStore:
         if chief_profile.enabled(state):
             result['chief_adoption'] = chief_profile.view(state)
         return result
+
+    def ctq(self, queue_id=None):
+        state, events = self._read()
+        view = ctq.view(state, timestamp(self.clock()), queue_id)
+        view['result_cursor'] = results.rows(state, events)['cursor']
+        return view
+
+    def ctq_work(self, task_id):
+        state, _events = self._read()
+        task = state['tasks'].get(identifier(task_id))
+        require(task and 'ctq_queue' in task, 'ctq_task_required')
+        material = chief_profile.work_delivery(state)
+        require('work' in material, 'ctq_work_method_unavailable')
+        return {'run_id': self.run_id, 'task_id': task_id, 'sha256': digest(material['work']), **material}
+
+    def ctq_events(self, after_revision=None, after_event=None, limit=20):
+        state, events = self._read()
+        if after_revision is None:
+            require(after_event is None, 'ctq_cursor_revision')
+            cursor = state.get('ctq', {}).get('courier_cursor', {'revision': 0, 'event_id': None})
+            after_revision, after_event = cursor['revision'], cursor['event_id']
+        ctq.verify_cursor(events, after_revision, after_event)
+        size = number(limit, 1, 100)
+        page = events[after_revision:after_revision + size]
+        last = page[-1] if page else {'revision': after_revision, 'event_id': after_event}
+        return {'schema': 'agentos.ctq-events/v1', 'run_id': self.run_id, 'revision': state['revision'],
+                'events': [{key: event[key] for key in ('revision', 'event_id', 'at', 'kind', 'data')} for event in page],
+                'next_cursor': {key: last[key] for key in ('revision', 'event_id')},
+                'has_more': last['revision'] < state['revision']}
 
     def history(self):
         _state, events = self._read()
@@ -593,6 +633,9 @@ class RunStore:
                               'event_id': event_id, 'committed': False, 'external_attempt_once': False}
                     if kind == 'init':
                         result['supervision'] = supervision.describe(state)
+                    if kind == 'ctq_claim':
+                        task = state['tasks'][data['task_id']]
+                        result.update(queue_id=task['ctq_queue'], item_id=task['roadmap_item'], task_id=task['task_id'])
                     return result
             if parent_submission:
                 owner = (state.get('owner_reassignment') or {}).get('supervising_chief', state['chief_id'])
@@ -600,6 +643,9 @@ class RunStore:
                     revision = len(events)
             require(len(events) == revision, 'revision_conflict')
             require(len(events) < MAX_EVENTS, 'journal_bound')
+            if kind == 'ctq_cursor':
+                ctq.verify_cursor(events, data.get('revision'), data.get('event_id'))
+            courier.check_new(state, events, kind, data)
             require(not state or reassignment.writer(state, kind, data, owner, participant=parent_submission),
                     'chief_owner_mismatch')
             if kind in ('codex_start', 'codex_continue'):
@@ -672,7 +718,7 @@ class RunStore:
                 feedback.publish(self.root, self.run_id, event_id, data)
             durable(self.file, raw)
             result = {'run_id': self.run_id, 'revision': state['revision'], 'event_id': event_id,
-                      'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent'}}
+                      'committed': True, 'external_attempt_once': kind in stall.EFFECTS or kind in supervisor_orders.EFFECTS or kind in {'dispatch', 'go', 'child_plan', 'child_control', 'chief_bootstrap', 'chief_helper_plan', 'chief_bootstrap_send', 'chief_helper_intent', 'courier_send', 'courier_tab_intent'}}
             if kind in {'init', 'parent', 'configure', 'chief_observe', 'chief_capabilities', 'supervision_set'}:
                 result['supervision'] = supervision.describe(state, data.get('parent_id'))
                 if kind == 'init':
@@ -720,6 +766,9 @@ class RunStore:
                     result['native_role_guidance'] = 'sessions faq --role native; report protective fallback to your manager.'
                 if 'confirmed_inheritance' in native_child:
                     result['confirmed_inheritance'] = native_child['confirmed_inheritance']
+            if kind == 'ctq_claim':
+                task = state['tasks'][data['task_id']]
+                result.update(queue_id=task['ctq_queue'], item_id=task['roadmap_item'], task_id=task['task_id'])
             if kind == 'finish':
                 result['completion'] = state['completion']
             if kind == 'plan':

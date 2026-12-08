@@ -11,7 +11,7 @@ from ..work_coordination import overlaps
 UNKNOWN = 'UNKNOWN'
 SETTINGS = ('model', 'effort', 'speed')
 CAPABILITIES = ('parent_speed', 'linux', 'cloud_browser', 'native_children', 'child_model', 'child_effort', 'child_speed')
-MODES = ('chat_pro', 'work')
+MODES = ('chat_pro', 'chat', 'work')
 ROLES = ('worker', 'supervisor')
 
 
@@ -111,7 +111,7 @@ def conversation(value):
     except ValueError as exc:
         raise GateError('sessions_invalid_conversation') from exc
     require(parts.scheme == 'https' and parts.netloc == 'chatgpt.com'
-            and re.fullmatch(r'/c/[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}', parts.path)
+            and re.fullmatch(r'/(?:g/[A-Za-z0-9_-]+/)?c/[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}', parts.path)
             and value == 'https://chatgpt.com' + parts.path, 'invalid_conversation')
     return value
 
