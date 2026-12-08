@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import gzip
 import importlib.metadata
 import json
 import os
@@ -9,6 +10,7 @@ import re
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import zipfile
@@ -177,6 +179,31 @@ def build_wheel(source, output, epoch):
     )
 
 
+
+def build_sdist(source, output, epoch):
+    """Normalize setuptools' tar member times and the gzip timestamp."""
+    with tempfile.TemporaryDirectory(prefix="agentos-pep517-sdist-") as name:
+        raw = Path(name)
+        run([sys.executable, "-m", "build", "--sdist", "--no-isolation", "--outdir", name], source,
+            env={**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC"})
+        archives = list(raw.glob("*.tar.gz"))
+        if len(archives) != 1:
+            raise ValueError("EXPECTED_ONE_SDIST")
+        target = output / archives[0].name
+        with tarfile.open(archives[0], "r:gz") as old, target.open("xb") as compressed:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=compressed, mtime=epoch) as gz:
+                with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as stable:
+                    for item in sorted(old.getmembers(), key=lambda member: member.name):
+                        if not (item.isdir() or item.isfile()) or ".." in Path(item.name).parts or Path(item.name).is_absolute():
+                            raise ValueError("UNSAFE_SDIST_MEMBER")
+                        item.mtime = epoch
+                        item.uid = item.gid = 0
+                        item.uname = item.gname = ""
+                        item.mode = 0o755 if item.isdir() or item.mode & 0o111 else 0o644
+                        item.pax_headers = {}
+                        stable.addfile(item, old.extractfile(item) if item.isfile() else None)
+    return target
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
@@ -213,9 +240,15 @@ def main():
         run([sys.executable, str(clean / "tools/verify_public.py")], clean)
         verify_release_references(clean)
         build_wheel(clean, out, pin["source_date_epoch"])
+        sdist = build_sdist(clean, out, pin["source_date_epoch"]) if "sdist_sha256" in pin else None
     wheel = out / ("crystal_agent_os-" + version + "-py3-none-any.whl")
     if not digest(wheel) == pin["wheel_sha256"]:
         raise RuntimeError("wheel differs from reviewed release pin")
+    artifacts = [wheel, source]
+    if sdist:
+        if digest(sdist) != pin["sdist_sha256"]:
+            raise RuntimeError("sdist differs from reviewed release pin")
+        artifacts.append(sdist)
     manifest = {
         "schema": "agentos.public-release/v1",
         "version": version,
@@ -224,7 +257,7 @@ def main():
         "build_versions": pin["build_versions"],
         "artifacts": {
             p.name: {"sha256": digest(p), "size": p.stat().st_size}
-            for p in (wheel, source)
+            for p in artifacts
         },
         "verification_scope": "hash-pinned public source/wheel; installation and session adoption require separate receipts",
     }
@@ -232,7 +265,7 @@ def main():
     public_manifest.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     (out / "SHA256SUMS").write_text(
         "".join(
-            digest(p) + "  " + p.name + "\n" for p in (wheel, source, public_manifest)
+            digest(p) + "  " + p.name + "\n" for p in (*artifacts, public_manifest)
         )
     )
     print(

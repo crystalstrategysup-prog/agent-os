@@ -38,6 +38,12 @@ def chat_address(url):
 
 def check_new(state, events, kind, data):
     """Gate fresh intents only. Original effects and legacy events remain reconcilable."""
+    if state and state.get('ctq', {}).get('paused'):
+        new_work = kind in ('courier_send', 'courier_request_work', 'codex_start', 'codex_continue',
+                            'codex_dispatch', 'child_plan', 'chief_helper_plan', 'chief_bootstrap_send')
+        if kind in ('child_control', 'chief_helper_intent'):
+            new_work = data.get('action') in ('spawn_agent', 'followup_task', 'send_message')
+        require(not new_work, 'ctq_project_paused')
     if kind in ('parent', 'plan') and state:
         lanes = [data] if kind == 'parent' else data.get('lanes', [])
         for lane in lanes:

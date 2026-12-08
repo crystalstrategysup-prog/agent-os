@@ -1,11 +1,5 @@
 # Main Chat Chief: first message, own helpers and rotation
 
-For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
-surface. Ordinary Chat executes its own work on the assigned effort and the
-penultimate visible model. Terminal launch, resume, recovery and Work cannot
-select Astra. Earlier release-specific policies below describe their original
-journals. See [CTQ courier](CTQ_COURIER.md) for current delivery evidence.
-
 Role FAQ: `agentos sessions faq --role chief` (direct helpers use `--role helper`).
 
 The Main Chat Chief requires three **own direct native** assistants:
@@ -17,8 +11,7 @@ do not satisfy this roster. Report missing controls without reducing the profile
 «Сессия» / «сессия чат» selects browser Chat. Use Work only on explicit
 Work/«Работа» request. «Сессия Codex» / «сессия кодекса» selects terminal
 Codex CLI. Work and CLI default to Standard speed. Fast/Ultrafast requires
-the owner's explicit choice of that speed. Use latest available Sol for CLI,
-Astra rarely for a justified need. See the session FAQ for counts and roles.
+the owner's explicit choice of that speed. Use Sol on hosts. Native Astra requires confirmed Chat/Pro. Ordinary Chat works directly.
 
 Chief and Chat/Work parents plan, assign, monitor and accept. Only their native
 workers and Codex CLI on the bound project host develop the product. Apply

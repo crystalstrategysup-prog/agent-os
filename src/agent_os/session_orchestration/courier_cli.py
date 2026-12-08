@@ -43,16 +43,17 @@ def _view(state):
     tabs = ctx.get('tabs', {})
     unknown = [op for op in pending if op['status'] in ('unknown', 'timeout')]
     confirmed = len(ctx.get('probe', [])) == len(courier.PROBE_STEPS)
+    paused = bool(ctx.get('paused') or state.get('ctq', {}).get('paused'))
     return {
         'run_id': state['run_id'], 'revision': state['revision'], 'journal_confirmed': confirmed,
         'blocker': None if confirmed else {'owner': state['chief_id'], 'reason': 'journal_probe_incomplete',
                                            'next_step': courier.PROBE_STEPS[len(ctx.get('probe', []))]},
-        'paused': ctx.get('paused', False), 'tabs': tabs,
+        'paused': paused, 'courier_paused': ctx.get('paused', False), 'project_paused': bool(state.get('ctq', {}).get('paused')), 'tabs': tabs,
         'expected_order': [tab['role'] for tab in sorted(tabs.values(), key=lambda t: (t['number'] == 0,t['number']))
                            if tab['status'] != 'released'],
         'pending': pending, 'reconcile': [op['operation_id'] for op in unknown],
         'ready': [op['operation_id'] for op in pending if op['status'] in ('queued', 'not_sent')
-                  and tabs[op['role']]['status'] == 'bound' and tabs[op['role']]['url'] == op['url'] and not ctx.get('paused')],
+                  and tabs[op['role']]['status'] == 'bound' and tabs[op['role']]['url'] == op['url'] and not paused],
         'tab_operations': ctx.get('tab_operations', {}),
         'last_observed_pass': (ctx.get('passes') or [None])[-1],
         'last_journal_probe_step': (ctx.get('probe') or [None])[-1],
