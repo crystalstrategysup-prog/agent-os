@@ -43,10 +43,13 @@ def enabled(state):
     return state.get('protocol_version') == 4
 
 
-def profile():
-    return {'profile_id': 'main-chat-chief/v1', 'mode': 'chat_pro', 'count': 3,
-            'roles': {role: {'purpose': PURPOSES[role], **CONTROLS} for role in ROLES},
-            'lineage': 'own_direct_native', 'product_writer': 'chief'}
+def profile(*, legacy=False):
+    base = {'mode': 'chat_pro', 'count': 3, 'lineage': 'own_direct_native',
+            'roles': {role: {'purpose': PURPOSES[role], **CONTROLS} for role in ROLES}}
+    if legacy:
+        return {**base, 'profile_id': 'main-chat-chief/v1', 'product_writer': 'chief'}
+    return {**base, 'profile_id': 'main-chat-chief/v2', 'decision_owner': 'chief',
+            'product_executor': 'scoped_delegated_worker'}
 
 
 def default_source():
@@ -112,7 +115,7 @@ def work_delivery(state):
 
 
 def initialize(state, data, token, at):
-    require(data.get('chief_profile') == profile(), 'chief_profile_required')
+    require(data.get('chief_profile') in (profile(), profile(legacy=True)), 'chief_profile_required')
     source = checked_source(data.get('chief_source'))
     state['chief'] = {'profile': deepcopy(data['chief_profile']), 'profile_sha256': digest(data['chief_profile']),
                       'source': source, 'source_sha256': digest(source), 'generation': 1, 'generations': {},
@@ -135,6 +138,11 @@ def new_generation(state, chief_id, generation, nonce, at, instructions, turnove
                 'Give each useful bounded work immediately with explicit inputs and fork_turns:none. '
                 'Return actual handles and role reports, use each in a concrete Chief decision, and retain '
                 'explicit limitations. Hired parents and their children do not count. Never repeat an UNKNOWN effect.'}
+    if team['profile']['profile_id'] == 'main-chat-chief/v2':
+        body['required_action'] += (
+            ' You own coordination and acceptance decisions. Assign implementation and integration to a '
+            'worker with the required scope, and verification to an independent reviewer. Check the first '
+            'observed action. Apply the result to the roadmap and dispatch the next authorized ready item.')
     if 'work' in team['source']:
         body['required_action'] += (
             ' Read source.work.external_journal.content and select NONE by default at development entry; '

@@ -83,6 +83,16 @@ authorized executor or retain an owned blocker. The supervisor continues with
 other eligible coordination work. These source rules
 create neither a provider capability nor new authority.
 
+### Run the Chief decision cycle
+
+The default protocol-4 bootstrap uses `main-chat-chief/v2`. The Chief owns coordination and acceptance decisions. A delegated worker holds the scoped implementation assignment. Existing runs retain their original profile, source and journal. Clients can still select the exact v1 profile explicitly.
+
+1. Read the current goal, roadmap, saved result cursor and outstanding operations. Reuse the confirmed owner and handle for the next independent, authorized task. Give the worker its source, write scope, return destination and acceptance criterion.
+2. Check the first relevant action in the assigned scope. Keep message delivery, acknowledgement, observed activity and the returned artifact distinct. Verify an uncertain effect under its original operation ID before any retry.
+3. Have a separate reviewer check the exact returned revision. Apply the result to the existing roadmap, update the specification when a requirement changes, and dispatch the next eligible item. Disjoint work can proceed while review is open. Record an unavailable input with the person who can supply it and the condition for resuming that branch.
+
+The foreground wait can return early to an active caller. Continuing after that caller exits requires a supported, available dispatcher for that run. The bootstrap installs no hooks and reports no live model identity, provider permissions or completed work.
+
 ### Quiet mode and internal supervision
 
 Quiet mode is the default for every Chief and Chat/Work main agent. Perform
