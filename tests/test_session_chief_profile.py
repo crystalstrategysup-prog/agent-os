@@ -138,6 +138,12 @@ class MainChief(unittest.TestCase):
         state = self.store.status()
         p = self.store.packet(kind='chief-bootstrap')
         self.assertEqual(state['protocol_version'], 4)
+        self.assertEqual(p['profile']['profile_id'], 'main-chat-chief/v2')
+        self.assertEqual(p['profile']['decision_owner'], 'chief')
+        self.assertEqual(p['profile']['product_executor'], 'scoped_delegated_worker')
+        self.assertNotIn('product_writer', p['profile'])
+        self.assertIn('Assign implementation and integration to a worker with the required scope',
+                      p['required_action'])
         self.assertEqual(p['profile']['count'], 3)
         self.assertEqual(set(p['profile']['roles']), set(ROLES))
         for role in ROLES:
@@ -156,7 +162,10 @@ class MainChief(unittest.TestCase):
 
     def test_v4_missing_or_weakened_profile_is_refused(self):
         event = self.store.history()[0]
-        for profile in (None, {}, {**event['data']['chief_profile'], 'count': 2}):
+        current = event['data']['chief_profile']
+        for profile in (None, {}, {**current, 'count': 2}, {**current, 'product_writer': 'chief'},
+                        {**current, 'product_executor': 'chief'},
+                        {**current, 'profile_id': 'main-chat-chief/v1'}):
             bad = deepcopy(event)
             if profile is None:
                 del bad['data']['chief_profile']
@@ -164,6 +173,15 @@ class MainChief(unittest.TestCase):
                 bad['data']['chief_profile'] = profile
             with self.subTest(profile=profile), self.assertRaisesRegex(GateError, 'chief_profile_required'):
                 reduce_event(None, 'chief-fixture', bad)
+
+    def test_caller_can_still_pin_the_exact_historical_profile(self):
+        pinned = RunStore(self.root, 'pinned-chief', clock=lambda: self.now)
+        pinned.create({**self.init, 'chief_profile': chief.profile(legacy=True)})
+        packet = pinned.packet(kind='chief-bootstrap')
+        self.assertEqual(packet['profile']['profile_id'], 'main-chat-chief/v1')
+        self.assertEqual(packet['profile_sha256'],
+                         'dbe1ebf568a8b8292c84428af528b0bf235f7a3b1a8d6498f2a334e40c1036f4')
+        self.assertNotIn('You own coordination and acceptance decisions.', packet['required_action'])
 
     def test_first_send_is_exact_once_and_unbound_absence_cannot_attach_a_url(self):
         sent = self.sent()

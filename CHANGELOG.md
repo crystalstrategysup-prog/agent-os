@@ -1,3 +1,11 @@
+# 0.8.0rc2086 — Chief decisions and delegated product execution
+
+- The default protocol-4 Chief bootstrap now uses `main-chat-chief/v2`. It names the Chief as decision owner and a scoped delegated worker as product executor. The earlier v1 field `product_writer: chief` could suggest that the Chief should implement changes even though the pinned method assigns that work to a worker.
+- The Chief assigns implementation and integration to the worker responsible for that scope, identifies a separate reviewer, checks the first observed action and continues the next authorized roadmap item. The operating cycle uses the existing journal and roadmap. [Chief decision cycle](docs/WORK_COORDINATION.md#run-the-chief-decision-cycle)
+- Existing v1 histories retain their original profile, packet and first-message hashes across replay, continuation and Chief handoff. A caller can still pin the exact v1 profile. Mixed or unknown profiles fail validation. No configuration migration is required.
+- The profile describes responsibilities. Existing writer reservations, independent review, model observation and transport evidence keep their own controls. The release adds no scheduler or native hook. A foreground wait serves an active caller. Verifying continued work in a particular live project requires checking its own first delegated action.
+- For rollback, keep the original journal and verified release artifacts. An earlier reader can reopen runs that retained v1. A run created with v2 needs a reader that supports v2, including after a rollback of the selected executable. Continue it with the compatible build and preserve outstanding operation IDs.
+
 # 0.8.0rc2085 — Report the active session mode
 
 - The owner summary now identifies ordinary RunStore sessions separately from continuous task queues in JSON, text and HTML. A configured personal queue activates the CTQ label even when it has no items.
