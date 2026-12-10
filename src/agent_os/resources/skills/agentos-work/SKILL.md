@@ -345,9 +345,23 @@ authority and does not waive safety boundaries.
 
 ## Own workspace resources through their lifetime
 
-At every development level, including diagnostic 0, apply **Workspace hygiene**
+For substantive results and close/error/cancel/handoff, apply the actual
+`foundation_guidance.workspace_hygiene.content`, the project-report context's
+`workspace_hygiene.content`, or the assigned packet's
+retained `work.workspace_hygiene.content`. Forward that same retained method to
+workers; a new installation does not update a continuing run. The portable
+[owning hygiene contract](references/WORKSPACE_HYGIENE.md) is an exact generated
+delivery of `docs/WORKSPACE_HYGIENE.md`, included in this bundle's identity.
+Use its current-topic and raw-output policy without creating a new report or
+knowledge file for an ordinary question or unchanged result. No cleanup API,
+background job or hosted-conversation deletion follows from loading this text.
+
+At every development level, including diagnostic 0, use the applicable supplied
+method first. For new work with no supplied method, load **Workspace hygiene**
 from `agentos workflow guidance --method workspace-hygiene` or the marked current
-PROCESS section. Use `docs/WORKSPACE_HYGIENE.md` for the canonical contract and
+PROCESS section. A continuing packet retains its original method; missing
+historical guidance remains explicit instead of triggering an implicit upgrade.
+Use the matching `docs/WORKSPACE_HYGIENE.md` contract or its portable delivery for
 its implemented versus pending capabilities. Reuse the existing work journal:
 one record per owned run root, with class, owner, real volume, remaining peak,
 reproduction inputs, recovery dependencies and release condition.

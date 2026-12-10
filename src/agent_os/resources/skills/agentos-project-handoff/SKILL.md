@@ -5,6 +5,13 @@ description: "Handoff a project without forcing the next agent to reconstruct in
 
 # agentos-project-handoff
 
+Carry the applicable `workspace_hygiene` method with its source and exact bytes
+from the existing foundation guidance or retained Work packet. Apply that body
+to the current topic, ordinary raw outputs and this handoff's disposition under
+`resources/docs/WORKSPACE_HYGIENE.md`; do not substitute a new installed policy
+for a historical packet. Missing historical guidance remains explicit. Keep the
+one current topic and existing record instead of creating another report copy.
+
 Read or restore the actual **Optional external journal** body from
 `agentos workflow guidance --method external-journal` or marked PROCESS;
 source/hash alone is not pickup. Carry the existing NONE/external choice and

@@ -12,12 +12,19 @@ from pathlib import Path
 
 MAX_FILES = 1000
 MAX_BYTES = 32 * 1024 * 1024
-SKILL_DELIVERY_MIRRORS = (
-    ("docs/CRYSTAL_MICROSCOPE.md",
-     "src/agent_os/resources/skills/crystal-microscope/references/CRYSTAL_MICROSCOPE.md"),
-    ("docs/CRYSTAL_MICROSCOPE_OBSERVABILITY.md",
-     "src/agent_os/resources/skills/crystal-microscope/references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md"),
+SKILL_DELIVERY_GROUPS = (
+    ("src/agent_os/resources/skills/crystal-microscope", (
+        ("docs/CRYSTAL_MICROSCOPE.md",
+         "src/agent_os/resources/skills/crystal-microscope/references/CRYSTAL_MICROSCOPE.md"),
+        ("docs/CRYSTAL_MICROSCOPE_OBSERVABILITY.md",
+         "src/agent_os/resources/skills/crystal-microscope/references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md"),
+    )),
+    ("src/agent_os/resources/skills/agentos-work", (
+        ("docs/WORKSPACE_HYGIENE.md",
+         "src/agent_os/resources/skills/agentos-work/references/WORKSPACE_HYGIENE.md"),
+    )),
 )
+SKILL_DELIVERY_MIRRORS = tuple(pair for _root, pairs in SKILL_DELIVERY_GROUPS for pair in pairs)
 
 
 def _directory(root: Path, relative: str, *, required: bool = False) -> Path:
@@ -56,20 +63,21 @@ def _inventory(directory: Path) -> dict[str, bytes]:
 
 
 def _declared_deliveries(root: Path, source: dict[str, bytes]) -> list[tuple[str, str, bytes, bytes | None]]:
-    """Read only the two declared pairs; never discover arbitrary skill files."""
-    skill_root = root / "src/agent_os/resources/skills/crystal-microscope"
-    active = any(Path(name).name in source for name, _target in SKILL_DELIVERY_MIRRORS)
-    if not active and not skill_root.exists() and not skill_root.is_symlink():
-        return []
+    """Read exact pairs in each present skill group, without discovering others."""
     result = []
-    for source_name, target_name in SKILL_DELIVERY_MIRRORS:
-        if Path(source_name).name not in source:
-            raise ValueError("DECLARED_DELIVERY_SOURCE_REQUIRED")
-        _directory(root, str(Path(source_name).parent), required=True)
-        _directory(root, str(Path(target_name).parent))
-        path = root / target_name
-        before = _read(path, MAX_BYTES) if path.exists() or path.is_symlink() else None
-        result.append((source_name, target_name, source[Path(source_name).name], before))
+    for relative_root, pairs in SKILL_DELIVERY_GROUPS:
+        skill_root = root / relative_root
+        active = any(Path(name).name in source for name, _target in pairs)
+        if not active and not skill_root.exists() and not skill_root.is_symlink():
+            continue
+        for source_name, target_name in pairs:
+            if Path(source_name).name not in source:
+                raise ValueError("DECLARED_DELIVERY_SOURCE_REQUIRED")
+            _directory(root, str(Path(source_name).parent), required=True)
+            _directory(root, str(Path(target_name).parent))
+            path = root / target_name
+            before = _read(path, MAX_BYTES) if path.exists() or path.is_symlink() else None
+            result.append((source_name, target_name, source[Path(source_name).name], before))
     return result
 
 

@@ -91,7 +91,8 @@ def test_current_work_and_historical_guidance_survive_without_installation_reloa
     work = engineering_guidance.load()["work"]
     assert work["planning"]["content"]
     guidance = engineering_guidance.load("project-planning")
-    legacy = {k: v for k, v in guidance.items() if k not in ("sections", "planning", "work", "microscope")}
+    legacy = {k: v for k, v in guidance.items()
+              if k not in ("sections", "planning", "work", "microscope", "workspace_hygiene")}
     legacy["content"] = "Retained earlier planning guidance"
     raw = legacy["content"].encode()
     legacy.update(content_sha256=sha(raw), content_bytes=len(raw))
@@ -195,6 +196,7 @@ def test_team_actual_carrier_keeps_frozen_source_and_leaf_contract(tmp_path, mon
     source = chief_profile.default_source()
     if source_kind == "journal_only":
         source["work"].pop("planning")
+        source["work"].pop("workspace_hygiene")
     op = {"attempt_id": "test-attempt", "prompt": "Check the checkout total", "role": "leaf",
           "development_level": 2, "required_capabilities": ["filesystem_read"], "requested": {},
           "write_scope": [], "acceptance": ["Checkout reads the expected total"], "stop": None,

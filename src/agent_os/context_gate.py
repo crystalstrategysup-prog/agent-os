@@ -223,6 +223,14 @@ def build(home: Path, request: dict) -> dict:
 
         foundation_guidance = current_guidance()
 
+    report_hygiene = None
+    if purpose == "project-report" and foundation_guidance is None:
+        from .engineering_guidance import workspace_hygiene as read_workspace_hygiene
+
+        # Reporting may have no goal and is not a project-change admission.
+        # Supply only its applicable method, with no invented level/instrument.
+        report_hygiene = read_workspace_hygiene()
+
     depends_on_profiles = bool(keys or index_keys)
     selected = (profile_adapter.context(home) if depends_on_profiles
                 else {"status": "NOT_REQUESTED", "entries": []})
@@ -287,6 +295,8 @@ def build(home: Path, request: dict) -> dict:
         raise GateError("context_dependency_changed_during_read")
     if foundation_guidance is not None and current_guidance() != foundation_guidance:
         raise GateError("context_foundation_guidance_changed_during_read")
+    if report_hygiene is not None and read_workspace_hygiene() != report_hygiene:
+        raise GateError("context_workspace_hygiene_changed_during_read")
     if task_source is not None:
         try:
             current_source = _task_development(request["development_source"])
@@ -315,6 +325,8 @@ def build(home: Path, request: dict) -> dict:
     if foundation_guidance is not None:
         body["foundation_guidance"] = foundation_guidance
         body["development"] = foundation_guidance["development"]
+    if report_hygiene is not None:
+        body["workspace_hygiene"] = report_hygiene
     if task_source is not None:
         body["development_source"] = task_source
         body["development"] = task_source["development"]

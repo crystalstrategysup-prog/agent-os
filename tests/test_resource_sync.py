@@ -89,8 +89,9 @@ def test_missing_target_is_created_only_on_apply(tmp_path):
     declared_sources(tmp_path, mirrored=False)
     target = tmp_path / "src/agent_os/resources/docs"
     checked = sync.synchronize(tmp_path)
-    assert checked["changed"] == ["CRYSTAL_MICROSCOPE.md", "CRYSTAL_MICROSCOPE_OBSERVABILITY.md", "ONE.md"]
-    assert len(checked["skill_deliveries"]["changed"]) == 2
+    assert checked["changed"] == ["CRYSTAL_MICROSCOPE.md", "CRYSTAL_MICROSCOPE_OBSERVABILITY.md",
+                                  "ONE.md", "WORKSPACE_HYGIENE.md"]
+    assert len(checked["skill_deliveries"]["changed"]) == 3
     assert not target.exists()
     assert not (tmp_path / "src/agent_os/resources/skills").exists()
     assert sync.synchronize(tmp_path, apply=True)["status"] == "SYNCED"

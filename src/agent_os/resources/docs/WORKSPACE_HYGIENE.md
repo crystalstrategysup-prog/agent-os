@@ -21,6 +21,7 @@ remain in force.
 | Capability | Current status | Consequence |
 |---|---|---|
 | Canonical work method and routed client instructions | Delivered guidance | The agent records and performs the applicable obligations; loading the text is not proof of application. |
+| Current knowledge and finite ordinary raw-output retention | Agent obligations in this contract | Update the owning current topic and use the applicable owner-native lifecycle. This text adds no automatic acceptance gate, deletion API or scheduled cleanup. |
 | `agentos project resource plan --input PATH\|-` | Read-only observation and planning | Consume a bounded explicit private descriptor and emit metadata-only observations and a plan. No task registration, reservation, lease release, deletion or stage acceptance occurs. |
 | Existing qualified cleanup owned by a run | Existing operation, within its own scope | The owner may finish an already authorized routine without asking for each derived temporary file. The new plan is not its permission or executor. |
 | Native resource registry, cross-project reservations and close integration | Proposed successor | No such registry or capacity reservation is established by this release. Existing inventory/task-metadata budgets remain reader/metadata bounds. |
@@ -90,6 +91,143 @@ and `native_hooks:DISABLED`. Save a useful observation in the existing work
 journal when relevant. The command itself writes no registry, journal or run
 state and adds no daemon or scheduled cleanup.
 
+## Current knowledge and finite raw outputs
+
+Apply this result lifecycle to substantive work that produces useful lasting
+knowledge, code or a maintained procedure. An ordinary answer, read-only lookup,
+unchanged check or internal step does not require a new knowledge page, report
+or project registration. Reuse the owning project's documentation and records.
+
+### One current topic
+
+Identify the owning topic and its stable document or provider-object identity.
+Update that topic through its normal source writer and navigation. For a genuinely
+new topic, add one maintained entry in that same project. Do not create a central
+knowledge store, a dated result page per run or another catalogue of reports.
+If the result has not changed, preserve the current entry without another copy.
+
+Keep the facts needed for the next executor: implemented behavior; code and
+entry points; verified API/CLI with necessary arguments; the important problem
+and effective correction; a real example with its observed outcome; applicable
+version/revision, limits and authoritative source. Remove superseded instructions
+from the current topic. Distinguish supported versions where their behavior
+differs instead of silently applying a correction to every version.
+
+Verify the useful result against its source and declared acceptance criteria,
+then read it back through the normal consumer route. A final message, exit zero
+or a plausible summary does not establish project acceptance. Preserve unique
+code, unreproducible inputs, required evidence and recovery material under their
+actual owner; a narrative summary cannot replace them. Link the accepted result
+and exact ordinary raw inputs in the existing task/run record.
+
+Context compaction changes the context sent to a model. Memory extraction or
+consolidation can aid recall, but generated memory is not the sole authority for
+required project knowledge. Neither operation proves that persistent rollouts
+were deleted or that their unique information was accepted. Compression, local
+Trash and indefinite archival do not complete a physical cleanup request.
+
+### Ordinary raw-output retention
+
+For ordinary task-owned raw reports and the qualified raw session outputs below,
+whose useful result has been accepted and read back, the shared fallback retention
+is **7 × 24 hours after both task closure and result acceptance**. Use the recorded
+UTC events:
+
+`eligible_after = max(closed_at, accepted_at) + 604800 seconds`
+
+These names describe policy facts, not new fields registered by the observation
+command. Use the existing owning task/producer evidence. Both events and the
+accepted input identity/revision must be established; a missing event remains
+UNKNOWN. File age, mtime, filename, process exit or an old status label is not a
+substitute. Reopening the task, changed input or a newly discovered dependency
+invalidates the previous candidate decision and requires the owner to reconcile.
+
+This fallback applies only where no more specific owner, project, provider or
+host retention rule governs the resource. An existing 14-day producer remains
+14-day until its owner adopts a change. Legal/incident holds, required evidence,
+product reports, personal/unclassified conversation history, backups and recovery
+windows retain their own policy and supported lifecycle. Ordinary reproducible scratch and staging
+may follow their earlier class-specific release condition; the seven-day rule
+does not force copies of all temporary files to be retained.
+
+ACTIVE, HOLD, unresolved operations, unknown ownership/writers and unique
+unaccepted inputs are excluded. A held or active descendant protects a containing
+tree from recursive removal. Required parent/child session relationships must be
+resolved by their owner; incomplete pinned or ancestry metadata is not clearance.
+Existing unclassified historical files are not automatically enrolled.
+
+Use the existing record to give retained material a reason, responsible actor
+and finite next review. A release event may resolve the dependency sooner; a
+long-lived event hold still needs an owner review date in that record. The
+observation request keeps its existing schema and does not gain retention fields
+from this text. An overdue review calls for a fresh decision, never automatic
+deletion. Resolve an obsolete status through its owner instead of retaining
+unclassified output forever or guessing that it is closed.
+
+Expiry only makes the exact ordinary inputs eligible for the applicable
+owner-native qualification. Revalidate identity, current dependency/hold state,
+writer control and authority before an effect. If that native route is absent,
+retain the exact owned gap and next action; do not replace it with a generic
+filesystem delete or claim a background cleanup ran.
+
+### Native release of closed task session outputs
+
+Explicitly task-owned CLOSED+ACCEPTED raw dialogues, rollouts or session outputs
+can be disposable task inputs, including Codex sessions where the installed
+client supports native deletion. Bind the exact session and task scope, retain
+the accepted current topic and every unique or required input, then establish
+the applicable producer retention and the dependency, pin, ancestry, hold and
+writer checks above. When no more specific owner, project, provider or host
+retention rule applies, these explicitly task-owned CLOSED+ACCEPTED disposable
+raw session outputs use the same seven-day fallback above; this does not enroll
+personal, legacy-unclassified or required history or grant deletion authority.
+A session containing several tasks is not disposable as a
+whole while any part remains active, held, unique or unclassified. Do not enroll
+hosted personal conversations or unrelated legacy history merely by age or path.
+
+Use the owning manager's supported native lifecycle on the exact selected IDs;
+do not unlink rollout files behind its database or delete a shared history store.
+Confirm the operation's actual deletion scope and effect. Archiving, compression,
+local Trash or removing a list entry does not complete a request to delete the
+raw material if the producer still retains it.
+
+Native deletion may have no supported import/restore and may remove the ability
+to resume that raw session. State that actual irreversible effect in the existing
+operation record; the applicable authority must cover it. Reuse an existing
+applicable authorization rather than requesting the same decision again. For
+these qualified disposable inputs, absence of an import API does not require a
+perpetual raw copy or a fictional recoverable export. The scoped exception in
+[data retention](DATA.md#migration-and-retention) applies only after accepted
+knowledge and required inputs have their verified owners/destinations.
+
+Backups, required evidence, PREPARED/UNKNOWN witnesses and recovery-dependent
+history do not become disposable through this classification. Their existing
+export, restoration and reconciliation conditions remain. Retain the native
+operation ID and actual result; reconcile an uncertain response before retry.
+An absent or unsupported native delete remains an owned capability gap, not
+permission for a generic filesystem substitute. This route adds no cleanup
+engine, automatic enrollment or new host authority.
+
+### Client and storage capabilities
+
+The policy is shared by Codex, ChatGPT and other clients; their actual authority
+and APIs differ. Keep one current topic in checked-in project documentation or
+the project's established authoritative provider document. Do not move all users'
+knowledge into a new service merely to apply this method.
+
+| Surface | Available route | Boundary |
+|---|---|---|
+| Local workspace or connected host | Explicit owned paths and the target's qualified native producer | Shell access or a read-only plan is not universal deletion authority; live SQLite, shared caches, Git worktrees and container state keep their managers. |
+| Closed task-owned raw session output | The installed manager's supported native deletion after the qualification above | Applicable authority covers actual irreversible loss of raw history/resume; a required backup, evidence or mixed/shared session is not made disposable. |
+| Hosted ChatGPT conversation or memory | The concrete supported native controls available in that client | A hosted conversation is not an arbitrary filesystem. Updating memory, compacting context or deleting an export does not delete the conversation. |
+| ChatGPT Library or another provider store | Supported operations on exact owned provider objects, with receiver readback | Deleting a scratch copy does not delete the durable provider object. Do not invent a deletion endpoint or background job when the capability is unavailable. |
+| Repository or maintained provider document | Its existing writer, source review and stable document identity | Updating the current topic does not authorize deleting required history, receipts or unique source inputs. |
+
+State what was actually updated, transferred or removed on each surface. An
+unsupported provider operation remains an explicit limitation with an owner;
+installation of this guidance does not prove a running client loaded or applied
+it and does not enable native hooks or automatic deletion.
+
 ## Before creation and heavy work
 
 Choose the actual host, private root and filesystem before creating a resource.
@@ -130,10 +268,18 @@ margin and 100 outstanding for another run leaves 80; a request for 90 waits.
 This arithmetic describes a decision model, not a native reservation made by
 the read-only observer.
 
+Keep the maintained knowledge/index budget separate from raw outputs, binaries,
+active sessions, databases and required recovery state. Set limits through the
+existing owner/project/host policy; there is no universal total-home size promise.
+At a limit, bound or stop new optional writes and route an owner review. A budget
+does not authorize deleting ACTIVE, HOLD or UNKNOWN data. Reuse the current
+scheduler or completion route when one exists instead of adding another daemon.
+
 ## Classes and release conditions
 
 | Class | Retain until | Qualified disposition |
 |---|---|---|
+| Ordinary task-owned raw report or qualified session output | Closed and accepted result, verified current topic/readback, applicable retention and no protected dependencies | Use [ordinary raw-output retention](#ordinary-raw-output-retention) and, for sessions, [native release](#native-release-of-closed-task-session-outputs); expiry itself performs no deletion. |
 | Scratch, intermediate calculation, unpacked/download staging | Inputs and reproduction route are available; required output is accepted or delivered and read back | Release the owned stopped resource. A private incomplete download may be recreated if its source and identity are known. |
 | Build output | Source, toolchain and lock/input references can reproduce it; consumers have finished | Release the private output root after retaining the required result. |
 | Dependency or computation cache | Its ownership and references are known | A private cache follows its owner's scope. A shared cache belongs to its cache manager and waits for all references. |
@@ -149,6 +295,13 @@ dataset requires a successful restoration check of the replacement. A hash alone
 does not establish usability. Keep active backup/restore dependencies and the
 recorded rollback window open until their actual conditions close.
 
+Product data, current executable runtime, ordinary task output, durable database
+backups and release/rollback archives are separate classes. Their owners set
+backup counts and verify capacity for incoming/staging copies and outstanding
+commitments. Preserve the stable previous usable version until the new saved
+replacement passes its restoration check. Moving a build archive does not remove
+the current executable runtime or reclaim that runtime's allocated blocks.
+
 Keep the original operation ID, intent, result, local database, keys and external
 witnesses needed to reconcile PREPARED/UNKNOWN effects. A durable accepted transfer
 can assume that responsibility only after readback verifies the mapping. These
@@ -163,13 +316,20 @@ to the exact host/boot, process start identity, parent run, locks and data root
 where applicable. An expired lease or absent PID file triggers reconciliation;
 neither is proof that the resource is unused.
 
-At a substantive checkpoint, close or handoff, record one disposition for each
+At a substantive checkpoint, normal/error/cancellation close or handoff, record one disposition for each
 registered resource of this run: released with evidence, transferred with
 receiver acceptance/readback, or retained with reason, responsible actor and
 next review date or release event. An overdue review calls for a fresh decision,
 not deletion. Uncertain resource state remains held or is explicitly transferred
 for reconciliation. Unrelated historical material outside this run does not
 block the current stage.
+
+For a failed task, releasable owned scratch follows its class-specific condition;
+diagnostic/recovery inputs retain an owner and next review or accepted handoff.
+Do not invent result acceptance to start a retention timer. A failed publication
+preserves the previous accepted result and the inputs required to complete or
+recover the new one. At a successful substantive close, finish the current-topic
+update/readback before retiring its ordinary raw inputs.
 
 These are current agent obligations in the existing work record. This release
 does not add an automatic native close gate or alter accepted task/check history.
@@ -201,6 +361,35 @@ The useful owner view is a compact list of resource ID, class, run/owner,
 estimated size, release/HOLD reason and next action. A long list of filenames
 without ownership or release conditions is not a cleanup plan. Observation can
 make the next action clear while leaving a genuinely unknown condition explicit.
+
+## Placement changes and old-path compatibility
+
+Moving required state and releasing completed raw output are separate operations.
+Use supported installed configuration and preserve required logical paths and
+provider identities. Before a cutover, enumerate all actual consumers: database
+and WAL/SHM references, launchers/services, environment/configuration, scheduled
+starters, IDE/app-server and memory workers, and open files. Unreadable writer
+or dependency evidence remains UNKNOWN. A symlink changes realpath semantics;
+a bind mount has its own mount and boot-order requirements even on the same
+device. Neither is an automatic compatibility or ownership proof.
+
+Admit the destination's real volume and capacity, including consistent-copy,
+incoming/staging, rollback and concurrent-write requirements. Quiesce and fence
+all writers in the affected scope; use the data owner's supported consistent
+copy/backup method for live state. Verify identity/content, permissions,
+dependencies and the receiver, then perform one controlled cutover. Read back
+through the native consumer, exercise required resume/restore and a new write,
+and confirm that no forgotten writer continues at the old physical location.
+A hash alone is insufficient. Producer scope must be qualified for the exact
+new root/volume before a relocation changes it.
+
+Keep the source protected until receiver acceptance. Rollback must account for
+writes made after cutover rather than silently switching back and losing them.
+Release the accepted old copy through its owner. Keep sealed receipts unchanged;
+record necessary old-path compatibility in the existing owning mapping, not a
+replacement history. Report the actual source and destination volume effects
+separately. Use scoped temporary roots; this method introduces no automatic
+age-based reaping of a shared temporary directory.
 
 ## ENOSPC, EDQUOT and partial writes
 

@@ -76,6 +76,16 @@ follow the user's content and project requirements; this document invents no
 legal period. Deletion needs separate scope and authority, verified export
 metadata, and a recovery sample. Logs may be sensitive; redaction is heuristic.
 
+The exact exception to the export/recovery-sample requirement is
+[qualified native release of explicitly task-owned CLOSED+ACCEPTED raw session outputs](WORKSPACE_HYGIENE.md#native-release-of-closed-task-session-outputs).
+Its accepted knowledge and every unique/required input already have verified
+owners/destinations, its dependencies and retention are resolved, and applicable
+authority covers the native operation's actual irreversible effect. Absence of
+a supported import/restore API alone does not require a perpetual raw copy.
+This exception does not cover backups, required evidence, PREPARED/UNKNOWN
+witnesses, recovery-dependent history, or personal/unclassified conversations.
+Their existing preservation and recovery requirements remain unchanged.
+
 ## Explicit turn behavior
 
 `turn/v1` is an explicit project anchor, not a receipt for every prompt. Unbound

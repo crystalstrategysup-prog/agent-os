@@ -1,10 +1,10 @@
 {
-  "build_id": "agentos-work-0.8.0rc2086-fa56f719c719f670",
-  "content_digest": "fa56f719c719f670a70880fc78555f55eb303454f877877c6649ab0ba25fea65",
+  "build_id": "agentos-work-0.8.0rc2086-3d008a43a715c72e",
+  "content_digest": "3d008a43a715c72efed2d9da49065bfc5d58070acbe45b9150de40b8970c468f",
   "files": {
     "SKILL.md": {
-      "bytes": 36688,
-      "sha256": "b87aeef74096ccfac07dbb88aa789858d92369ea20b15d5d9cd2516e5b8570e7"
+      "bytes": 37676,
+      "sha256": "521b9968001b317b5a47a8416422024bc0cf0d84d915d4b7d5c79a6dae3d2a30"
     },
     "agents/openai.yaml": {
       "bytes": 657,
@@ -13,6 +13,10 @@
     "assets/icon.svg": {
       "bytes": 786,
       "sha256": "72343cc4b66256ae7de8474c7cad14e711ad84a94c473732a44f96a56124c42d"
+    },
+    "references/WORKSPACE_HYGIENE.md": {
+      "bytes": 34757,
+      "sha256": "f2b3603ec7387777ece36a61d7e468a320835db308d41934e90065a11fb22be8"
     },
     "references/external-journal.md": {
       "bytes": 6889,

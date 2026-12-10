@@ -1,4 +1,11 @@
-# Guarded launch correction roadmap
+# AgentOS source roadmap
+
+Current source stage: **Shared knowledge and raw-output lifecycle**, based on
+published `v0.8.0rc2086` at `2ba831ad38216e3871efe10c6db48b8567b0fb6a`.
+The current stage below authorizes source/PR delivery only. Earlier release and
+installation steps retain their original historical scope.
+
+## Retained guarded launch correction
 
 1. Establish original goal, authority, affected architecture and measurable criteria.
 2. Review exact public/private candidate deltas; keep unresolved facts explicit.
@@ -93,7 +100,7 @@ successful standalone helper is not full orchestration acceptance. Actual
 background scheduling requires a supported scheduler and its execution receipt;
 an active chief loop alone does not establish it.
 
-## Current stage — proportional planning and independent Microscope depth
+## Retained stage — proportional planning and independent Microscope depth
 
 For a short question, identify one useful outcome, the next action and the observation that answers it. For complex work, retain the original objective, expose the first available checked leaf from the existing Atlas tree, and verify parent results at their integration boundary. Preserve saved development choices and temporary diagnostics while selecting evidence depth for an individual Microscope question. Deliver the instructions through ordinary work, context, handoff and isolated installed CLI paths. An explicit external effect retains its own existing authority and reconciliation.
 
@@ -113,3 +120,45 @@ independent review, owner summary and restart before qualifying browser effects.
 One writer integrates the source and wheel. Verify the scoped contracts in
 CONTINUOUS_TASK_QUEUE.md and CTQ_COURIER.md. Keep live binding transfer, model
 readback and a real five-conversation generation distinct from fixture receipts.
+
+## Current stage — shared knowledge and raw-output lifecycle
+
+Continue from `v0.8.0rc2086` at development level 1. Keep one current owning
+topic instead of accumulating dated result copies, and account for ordinary
+raw outputs under the shared hygiene contract. Existing retention overrides,
+required evidence, active consumers and recovery holds retain their authority.
+
+1. Extend the existing hygiene contract and its marked operational method with
+   current-topic maintenance, the scoped raw-output default, terminal/error/
+   handoff disposition and explicit client capabilities.
+2. Deliver the same method through ordinary engineering entry/context, fresh
+   Codex tasks and the Chief's frozen Work source. Keep historical continuation
+   byte-stable and refuse a corrupt supplied method before provider effects.
+3. Deliver the owning contract in the portable Work bundle through the existing
+   exact resource synchronizer. Preserve the frozen work laws/introduction and
+   all native observation-only capabilities.
+4. Check outgoing carriers, no-effect ordinary reads, context bounds, compatible
+   legacy replay, source/resource parity and an isolated package reader. Obtain
+   independent acceptance before canonical branch/PR delivery.
+
+The source change may be reverted before adoption. A run that retained the new
+optional Work method needs a reader that understands it; keep that compatible
+reader and the original run for continuation. Package release, host installation,
+active-session adoption and a qualified destructive executor are separate stages.
+
+Source verification on 2026-12-10: 184 focused checks passed for actual guidance/
+Codex/Work delivery, report context with and without a goal, corrupt and incomplete
+carriers, retained legacy behavior, resource synchronization and the unchanged
+observer. Public-source verification and whitespace checks passed. The normal
+guidance was 55,345 UTF-8 JSON bytes; the existing 65,536-byte context limit and
+16 KiB Chief first-message guard were unchanged. Frozen Solution integrity and
+WORK_ENVIRONMENT bytes matched the selected base. Independent review passed 134
+focused checks and actual CLI/current-topic scenarios. A separate installed
+consumer read the exact 9,941-byte canonical method from the candidate wheel,
+with no owner-home writes or source import. The unpublished wheel was 1,785,937
+bytes, SHA-256 `6b2e5b51fc787403560eba4ae3024896ff88553ef863418706b92b086de40d8f`.
+Independent installed-package readback passed for normal/explicit/report entry,
+legacy retained Work and the exact portable Work bundle. The full native helper
+message was 23,528 UTF-8 bytes within its separate 32 KiB fixture budget. No
+release, installation on an owner host, live-session adoption or physical cleanup
+is claimed.

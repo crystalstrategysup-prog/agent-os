@@ -138,6 +138,22 @@ identities and hashes, combined content hash, package version and effective
 `development` selection. The capsule repeats that selection beside the goal;
 its hash binds both selection and method content. This has no user-home dependency.
 The sections remain the single normative source, not another method copy.
+Normal engineering guidance also supplies the actual bounded Workspace hygiene
+method once in `foundation_guidance.workspace_hygiene`, with source, UTF-8 byte
+count and digest. Explicit `workflow guidance --method workspace-hygiene` keeps
+that method in the ordinary `content`/`sections` fields without a second copy.
+
+A `project-report` without an engineering investigation supplies only the same
+`workspace_hygiene` carrier at the capsule top level. Consume
+`workspace_hygiene.content`; no project intake, development choice or Microscope
+binding is invented, and an absent goal stays null. The current-topic/raw-output
+and close/error/handoff policy remains in [WORKSPACE_HYGIENE](WORKSPACE_HYGIENE.md).
+Materialization checks the body again for drift and includes it in the existing
+64 KiB capsule and receipt binding. Neither route performs or authorizes cleanup.
+Ordinary questions, searches and unselected audits keep their existing fast path.
+Retained Work/Codex packets forward their original method rather than reading a
+new installation; a historical carrier without it retains that explicit gap.
+
 Every engineering guidance result also contains `microscope`, the description
 of the built-in `microscope` module and its native `status`, `validate`, `render`
 and `extract` commands. It carries the same saved development selection and a

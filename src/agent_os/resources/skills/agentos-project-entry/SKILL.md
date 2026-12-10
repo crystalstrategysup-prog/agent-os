@@ -5,6 +5,14 @@ description: "Enter a new or existing project task before making product changes
 
 # agentos-project-entry
 
+For substantive task results and terminal/error/handoff disposition, consume
+`foundation_guidance.workspace_hygiene.content` from normal engineering entry,
+or the assigned Work packet's retained `workspace_hygiene.content`. It routes to
+the single `resources/docs/WORKSPACE_HYGIENE.md` contract. Reuse the existing
+current topic and task record, preserve a retained method across continuation,
+and keep physical cleanup capabilities separate. Ordinary questions need no new
+knowledge record, report, project intake or retention operation.
+
 At development entry or same-scope resume, read the actual **Optional external
 journal** body with `agentos workflow guidance --method external-journal`, or
 the marked PROCESS section when the CLI is unavailable. Reuse a current body

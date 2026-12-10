@@ -197,6 +197,15 @@ def _check_planning_method(method: object) -> None:
         raise LaunchError(code)
 
 
+def _check_hygiene_method(method: object) -> None:
+    from .engineering_guidance import HYGIENE_METHOD, MAX_SECTION_BYTES
+
+    code = "retained_codex_hygiene_source_invalid"
+    _method_bytes(method, MAX_SECTION_BYTES, code)
+    if method.get("source") != "docs/PROCESS.md#" + HYGIENE_METHOD:
+        raise LaunchError(code)
+
+
 def _check_retained_guidance(guidance: object) -> None:
     from .engineering_guidance import MAX_CONTENT_BYTES
 
@@ -230,6 +239,14 @@ def _check_retained_guidance(guidance: object) -> None:
     plan = guidance.get("planning")
     if isinstance(plan, dict) and {"content", "content_bytes", "content_sha256"} & plan.keys():
         _check_planning_method(plan)
+    if "workspace_hygiene" in guidance:
+        _check_hygiene_method(guidance["workspace_hygiene"])
+        from .engineering_guidance import PLANNING_METHODS
+
+        if guidance["source"] in {"docs/PROCESS.md#" + method for method in PLANNING_METHODS}:
+            # New hygiene-bearing entry carriers retain their planning body.
+            # Historical selected-only causal/law/instrument carriers remain valid.
+            _check_planning_method(plan)
 
 
 def check_retained_codex_context(context: dict) -> bool:
@@ -250,6 +267,12 @@ def check_retained_codex_context(context: dict) -> bool:
     if "project_planning_method" in context:
         _check_planning_method(context["project_planning_method"])
         frozen = True
+    if "workspace_hygiene" in context:
+        _check_hygiene_method(context["workspace_hygiene"])
+        # A new hygiene-only carrier cannot suppress the established planning
+        # admission or justify silently mixing in a newer installed policy.
+        if not frozen:
+            raise LaunchError("retained_codex_hygiene_context_incomplete")
     return frozen
 
 
@@ -270,11 +293,14 @@ def launch(request: dict, provider: LaunchProvider, *,
     context = request["context"]
     # Produce an instruction carrier without changing the authorized request or
     # its target-gate digest. A transfer or frozen source keeps its own revision.
-    if fresh_codex_task and not request.get("transfer") and not check_retained_codex_context(context):
+    retained = check_retained_codex_context(context) if fresh_codex_task else False
+    if fresh_codex_task and not request.get("transfer") and not retained:
         from .engineering_guidance import load
         from .planning import METHOD
 
-        context = {**context, "project_planning_method": load(METHOD)["planning"]}
+        guidance = load(METHOD)
+        context = {**context, "project_planning_method": guidance["planning"],
+                   "workspace_hygiene": guidance["workspace_hygiene"]}
     contract = {key: request.get(key) for key in ("scope", "acceptance", "authority", "target_gates", "transfer")}
     contract["context"] = context
     envelope = request["original_goal"] + "\n\nRetained task contract (no additional authority):\n" + json.dumps(

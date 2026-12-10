@@ -1,8 +1,15 @@
-# Guarded launch correction dossier
+# AgentOS source dossier
+
+Current source stage: **Shared knowledge and raw-output lifecycle**, based on
+published `v0.8.0rc2086`, commit `2ba831ad38216e3871efe10c6db48b8567b0fb6a`.
+Its scope and acceptance are recorded below; earlier sections retain their
+historical bases and do not select the current release or runtime.
+
+## Retained guarded launch correction
 
 Purpose: make qualified session creation and bounded selected-instruction loading concrete while keeping the original user result open until independently accepted. Existing installation or assistant acknowledgment cannot establish behavior.
 
-The canonical public baseline is 0.7.0. The reviewed correction adds provider-neutral launch/context gates and a persistent GNU Screen worker, preserving English public resources and a physically separate owner overlay. Review discovered startup/model/default and temporary-path edge cases; each failure remains preserved alongside any later pass.
+The historical canonical public baseline was 0.7.0. The reviewed correction adds provider-neutral launch/context gates and a persistent GNU Screen worker, preserving English public resources and a physically separate owner overlay. Review discovered startup/model/default and temporary-path edge cases; each failure remains preserved alongside any later pass.
 
 In scope: reviewed source, contracts, mirrored documents, affected tests and a separately versioned public patch. Out of scope: secrets, private profile bodies, runtime/task receipts in exports, automatic policy/auth/model changes, native hooks, retired kernel, unrelated production work and assumed live acceptance.
 
@@ -52,7 +59,7 @@ installed source, exact empty-fork native controls, three named own helpers and
 use of all returned reports. The first message and rotation carry this profile;
 post-start corrective prose cannot qualify a missing initial mandate.
 
-## Current continuation — rc2077 result cursor
+## Retained continuation — rc2077 result cursor
 
 The baseline is the published rc2076 commit
 `f2a3154b666c8d60c111dabcbbfd5e56855811e8`. Its journal already records
@@ -68,10 +75,32 @@ who can act next. The [release scenario](../CHATGPT_ORCHESTRATION_ACCEPTANCE.md#
 connects journal records to real parent and reviewer activity. Keep the
 existing level-1 roadmap and single writer through release.
 
-## Planning stage baseline
+## Retained planning stage baseline
 
 The source candidate already contains the Atlas recursive work tree, ordinary effect-free routing, scoped development levels and temporary diagnostics. The work addresses the route from a request to an executable plan and a per-question Microscope depth. Existing project matrices retain their owners. This stage uses a local source checkout, synthetic fixtures and an isolated wheel; it does not operate another project or install on an owner host.
 
-## Codex evidence scope
+## Retained rc2083 Codex evidence scope
 
 The public foundation owns the report reader, recorder, integration and documentation. A registered user's private overlay owns work evidence and the original receipts. A source checkout and a published wheel identify different stages of delivery. The current source stage adds report discovery to the previous planning stage. A host becomes a verified reader only through exact artifact, installation and ordinary report readback. Model execution and product acceptance remain separately observed.
+
+## Current stage — shared knowledge and raw-output lifecycle
+
+The selected source baseline is published `v0.8.0rc2086`, commit
+`2ba831ad38216e3871efe10c6db48b8567b0fb6a`. Continue the existing level-1 source
+workflow and single integration writer with independent acceptance. The owning
+contract is [WORKSPACE_HYGIENE](../WORKSPACE_HYGIENE.md); its operational method
+remains the marked Workspace hygiene section of PROCESS. Reuse this dossier and
+the source roadmap, without creating or copying a private project matrix.
+
+This stage connects the shared current-topic, ordinary raw-output and handoff
+policy to normal engineering context, direct Codex dispatch, retained ChatGPT
+worker packets and the portable Work skill. Historical packets keep their
+original method; missing historical guidance is not silently supplied from a
+new installation. Public source contains no private host paths or transcripts.
+
+Acceptance covers actual outgoing policy bytes, source/resource identity,
+bounded context, retained-packet compatibility, unsupported-capability honesty
+and an isolated package reader. It does not establish physical deletion,
+automatic retention enforcement, host installation or adoption by existing
+sessions. The resource observer remains read-only. The scope adds no cleanup
+daemon, registry, reservation or production migration.

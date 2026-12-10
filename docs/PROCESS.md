@@ -269,6 +269,37 @@ is within the task's authority; do not ask again for each ordinary derived file.
 A new observation plan grants no deletion or host authority and does not enable
 mass cleanup of old directories.
 
+### Keep useful results current
+
+For substantive work with a lasting useful result, update the owning project's
+one current topic at its stable path: implemented behavior, code/API/CLI,
+effective correction, observed example, version and limits. Remove superseded
+instructions and read back the accepted result. An unchanged check, ordinary
+answer or internal step needs no new knowledge page or report. Keep unique
+source inputs and required recovery evidence with their actual owner; a summary
+cannot replace them. Generated memory and context compaction do not prove
+persistent deletion. Compression or local Trash is not physical cleanup.
+
+Ordinary task-owned raw reports use the contract's seven-day fallback only after
+both closure and accepted-result readback: `max(closed_at, accepted_at) + 604800
+seconds`. More specific owner/project/provider/host policy, including an existing
+14-day producer, retains precedence. Missing events, reopened or changed inputs,
+ACTIVE/HOLD descendants and unresolved dependencies prevent that candidate
+decision. Retention expiry requests owner-native qualification, not automatic
+deletion; personal/unclassified history, product reports, backups and required
+evidence keep their own policy. Explicitly task-owned closed raw dialogues or
+rollouts may use the [qualified native release](WORKSPACE_HYGIENE.md#native-release-of-closed-task-session-outputs)
+after these checks. Authority must cover any irreversible loss of raw resume;
+do not invent restore support or retain raw copies forever merely to claim it.
+Mixed-task/shared material remains protected while any part still requires it.
+See [the exact lifecycle](WORKSPACE_HYGIENE.md#current-knowledge-and-finite-raw-outputs).
+
+Apply this through each client's actual capabilities. Hosted ChatGPT chats and
+Library objects are not arbitrary local files: deleting an export does not
+delete its provider object or conversation. Use only supported native/provider
+operations; preserve an owned limitation when no such API is available. No new
+scheduler, storage service or physical cleanup capability follows from guidance.
+
 ### Before and during the run
 
 Keep the existing task/run record of the resource's opaque ID, project/run and
@@ -338,7 +369,9 @@ Read back the original object and any retained/transferred result. Lost output
 requires the same operation ID and actual-state reconciliation, not another
 delete against the current name. Record released, accepted transfer, or retention
 with reason, responsible actor and next review date/event in the existing run
-journal. A due date requests review rather than authorizing removal. A transfer
+journal, including error/cancellation and handoff. Do not invent acceptance for
+failed work; preserve the previous accepted result and necessary recovery inputs.
+A due date requests review rather than authorizing removal. A transfer
 of HOLD retains responsibility and does not free bytes. Unrelated historical
 material does not block the current stage. These are procedural obligations;
 this release adds no native close gate or per-file report requirement.

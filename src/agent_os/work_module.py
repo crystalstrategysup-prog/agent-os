@@ -139,8 +139,10 @@ def identity() -> dict:
             "agent_read_observed": False, "behavior_compliance": "NOT_PROVEN", "writes": []}
 
 
-def snapshot(method_text: str, *, planning_text: str | None = None) -> dict:
+def snapshot(method_text: str, *, planning_text: str | None = None,
+             hygiene_text: str | None = None) -> dict:
     """Freeze identity and the policy actually supplied in this new packet."""
+    _require(hygiene_text is None or planning_text is not None, "work_hygiene_planning_required")
     manifest, _files = verified()
     raw = method_text.encode("utf-8")
     _require(0 < len(raw) <= MAX_METHOD_BYTES, "work_method_bound")
@@ -157,11 +159,18 @@ def snapshot(method_text: str, *, planning_text: str | None = None) -> dict:
         _require(0 < len(raw) <= MAX_METHOD_BYTES, "work_planning_bound")
         result["planning"] = {"source": "docs/PROCESS.md#project-planning", "content": planning_text,
                               "content_bytes": len(raw), "content_sha256": sha(raw)}
+    if hygiene_text is not None:
+        raw = hygiene_text.encode("utf-8")
+        _require(0 < len(raw) <= MAX_METHOD_BYTES, "work_hygiene_bound")
+        result["workspace_hygiene"] = {
+            "source": "docs/PROCESS.md#workspace-hygiene", "content": hygiene_text,
+            "content_bytes": len(raw), "content_sha256": sha(raw),
+        }
     return result
 
 
 def checked_snapshot(value: dict) -> dict:
-    _require(isinstance(value, dict) and set(value) - {"planning"} == {
+    _require(isinstance(value, dict) and set(value) - {"planning", "workspace_hygiene"} == {
         "identity", "availability", "skill_content_materialized", "agent_read_observed",
         "external_journal", "behavior_compliance"}, "work_snapshot_invalid")
     if "planning" in value:
@@ -173,6 +182,17 @@ def checked_snapshot(value: dict) -> dict:
         _require(0 < len(raw) <= MAX_METHOD_BYTES and type(plan["content_bytes"]) is int
                  and plan["content_bytes"] == len(raw) and plan["content_sha256"] == sha(raw),
                  "work_planning_digest")
+    if "workspace_hygiene" in value:
+        _require("planning" in value, "work_hygiene_planning_required")
+        hygiene = value["workspace_hygiene"]
+        _require(isinstance(hygiene, dict) and set(hygiene) == {
+            "source", "content", "content_bytes", "content_sha256"}
+            and hygiene["source"] == "docs/PROCESS.md#workspace-hygiene"
+            and isinstance(hygiene["content"], str), "work_hygiene_invalid")
+        raw = hygiene["content"].encode("utf-8")
+        _require(0 < len(raw) <= MAX_METHOD_BYTES and type(hygiene["content_bytes"]) is int
+                 and hygiene["content_bytes"] == len(raw)
+                 and hygiene["content_sha256"] == sha(raw), "work_hygiene_digest")
     checked_manifest(value["identity"])
     _require(value["availability"] == "SHIPPED" and value["skill_content_materialized"] is False
              and value["agent_read_observed"] is False and value["behavior_compliance"] == "NOT_PROVEN",

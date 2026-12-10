@@ -67,10 +67,11 @@ def default_source():
     require(len(process.encode()) <= engineering_guidance.MAX_DOCUMENT_BYTES, 'chief_work_method_bound')
     method_text, _bounds = engineering_guidance._section(process, work_module.METHOD)
     plan_text, _bounds = engineering_guidance._section(process, engineering_guidance.planning.METHOD)
+    hygiene_text, _bounds = engineering_guidance._section(process, engineering_guidance.HYGIENE_METHOD)
     return {'package_version': __version__, 'implementation': files,
             'implementation_sha256': digest(files), 'policy_path': policy_path,
             'policy_text': policy.decode('utf-8'), 'policy_sha256': hashlib.sha256(policy).hexdigest(),
-            'work': work_module.snapshot(method_text, planning_text=plan_text)}
+            'work': work_module.snapshot(method_text, planning_text=plan_text, hygiene_text=hygiene_text)}
 
 
 def checked_source(value):
@@ -111,6 +112,11 @@ def work_delivery(state):
         carrier['work_instruction'] += (
             ' Apply work.planning.content to the original goal and your selected work. Return the bounded '
             'change, observed integration result, evidence, remainder and next owner to the delegator.')
+    if 'workspace_hygiene' in carrier['work']:
+        carrier['work_instruction'] += (
+            ' Apply this retained work.workspace_hygiene.content to the current topic, owned raw outputs '
+            'and close/error/handoff disposition. Forward this same body; never replace it with a newer '
+            'installed method during continuation. Guidance grants no cleanup capability or authority.')
     return carrier
 
 

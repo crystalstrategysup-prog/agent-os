@@ -21,6 +21,8 @@ MICROSCOPE_METHOD = "crystal-microscope"
 EXTERNAL_JOURNAL_METHOD = "external-journal"
 METHODS = (DEFAULT_METHOD, planning.METHOD, "causal-debugging", COMMON_METHOD, DIAGNOSTIC_METHOD,
            HYGIENE_METHOD, MICROSCOPE_METHOD, "chatgpt-orchestration", EXTERNAL_JOURNAL_METHOD)
+PLANNING_METHODS = (DEFAULT_METHOD, DIAGNOSTIC_METHOD, "chatgpt-orchestration", planning.METHOD,
+                    EXTERNAL_JOURNAL_METHOD)
 START = "<!-- agentos:project-development:start -->"
 END = "<!-- agentos:project-development:end -->"
 MAX_DOCUMENT_BYTES = 128 * 1024
@@ -45,11 +47,7 @@ def _section(text: str, method: str) -> tuple[str, tuple[int, int]]:
     return content, (first, last + len(end))
 
 
-def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, investigation: dict | None = None) -> dict:
-    """Read shared laws and the selected bounded method without side effects."""
-    if method not in METHODS:
-        raise GateError("engineering_guidance_unknown_method")
-    selected = default() if development is None else normalize(development)
+def _read_process() -> tuple[bytes, str]:
     try:
         if PROCESS_PATH.is_symlink() or not PROCESS_PATH.is_file():
             raise GateError("engineering_guidance_document_required")
@@ -60,6 +58,28 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, inves
         text = raw.decode("utf-8")
     except (OSError, UnicodeError) as exc:
         raise GateError("engineering_guidance_document_unavailable") from exc
+    return raw, text
+
+
+def _hygiene_fragment(text: str) -> dict:
+    content, _bounds = _section(text, HYGIENE_METHOD)
+    raw = content.encode("utf-8")
+    return {"source": "docs/PROCESS.md#" + HYGIENE_METHOD, "content": content,
+            "content_bytes": len(raw), "content_sha256": sha(raw)}
+
+
+def workspace_hygiene() -> dict:
+    """Read the same bounded method for reports without inventing an engineering goal."""
+    _raw, text = _read_process()
+    return _hygiene_fragment(text)
+
+
+def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, investigation: dict | None = None) -> dict:
+    """Read shared laws and the selected bounded method without side effects."""
+    if method not in METHODS:
+        raise GateError("engineering_guidance_unknown_method")
+    selected = default() if development is None else normalize(development)
+    raw, text = _read_process()
     methods = (COMMON_METHOD,) if method == COMMON_METHOD else (COMMON_METHOD, method)
     fragments, sections = [], []
     previous_end = -1
@@ -123,7 +143,7 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, inves
     }
     result["microscope"] = microscope
     result["planning"] = planning.describe()
-    if method in (DEFAULT_METHOD, DIAGNOSTIC_METHOD, "chatgpt-orchestration", planning.METHOD, EXTERNAL_JOURNAL_METHOD):
+    if method in PLANNING_METHODS:
         plan_text, _bounds = _section(text, planning.METHOD)
         # Keep the established selected-method bytes/digest and their bound.
         # The capsule binds this additional, separately bounded policy as well.
@@ -131,6 +151,12 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, inves
         result["planning"].update(source="docs/PROCESS.md#" + planning.METHOD,
                                   content=plan_text, content_bytes=len(plan_bytes),
                                   content_sha256=sha(plan_bytes))
+    if method not in (COMMON_METHOD, HYGIENE_METHOD):
+        # One separately bounded carrier. Do not also copy this body into the
+        # Work snapshot below: context capsules retain their existing limit.
+        # Explicit hygiene already carries this body in content/sections, while
+        # standalone laws remain independent of any unselected method.
+        result["workspace_hygiene"] = _hygiene_fragment(text)
     # Normal development entry and orchestration deliver the actual optional
     # policy, separately from the selected method's existing content/hash.
     # This is instruction materialization only: no journal lookup or creation.

@@ -200,7 +200,10 @@ def test_hired_parent_and_direct_native_helper_receive_same_retained_method(tmp_
     assert parent["work"] == helper_payload["work"] == expected
     assert "same retained method" in parent["work_instruction"]
     assert parent["work"]["external_journal"]["default_selection"] == "NONE"
-    assert len(helper["arguments"]["message"].encode()) < 16 * 1024
+    # This native-helper fixture now includes the full retained hygiene method.
+    # Its 32 KiB source budget is separate from the unchanged 16 KiB Chief
+    # first-message transport guard and the unchanged 64 KiB context limit.
+    assert len(helper["arguments"]["message"].encode()) < 32 * 1024
     monkeypatch.setattr(work_module, "verified", no_effects)
     monkeypatch.setattr(chief_profile, "default_source", no_effects)
     assert store_at(tmp_path).packet("review-task") == parent

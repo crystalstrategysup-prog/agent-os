@@ -4,7 +4,7 @@
   "chatgpt_chief_increment": "0.8.0rc2076: protocol-4 first-message/source/profile and own report use; published v3 delegated acceptance retained.",
   "chief_activation_increment": "0.8.0rc2075 binds starter and successor delivery, three direct Chief assistants, hired-parent supervision of native work and independent acceptance of parent results to observable run events.",
   "core_version": "0.8.0rc2002+atlas.4",
-  "current_pin_successor": "119: exact packaged document pins including optional external journal; historical core_version remains provenance; no automatic live adoption.",
+  "current_pin_successor": "Shared hygiene source stage on rc2086: exact current PROCESS, WORKSPACE_HYGIENE and CONTEXT_BINDING pins; historical core_version remains provenance; no automatic live adoption.",
   "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "documents": [
     {
@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "9156d3051b31ec0e9b020688594f8606398b5af0daa9dc0a516a26d018c69ff5",
+      "sha256": "3269bf7cbd9ac839b9d00c32df090c30ccac67e52744154ff412e3cb02b205c8",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -70,7 +70,7 @@
     {
       "id": "context_binding",
       "path": "CONTEXT_BINDING.md",
-      "sha256": "059f359cae0c43acb3a5b1a91d9e61920bf3c7fe9b09497b878e167813f67c75",
+      "sha256": "d23828f181a868af1bebfb1b6c9e608f69b275768c407a85b70f29f8da3259f0",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -82,7 +82,7 @@
     {
       "id": "workspace_hygiene",
       "path": "WORKSPACE_HYGIENE.md",
-      "sha256": "b175e97909dfe455c631ef36c9c5cedf879e7594db8a5dfb31621d9adb2dde5f",
+      "sha256": "f2b3603ec7387777ece36a61d7e468a320835db308d41934e90065a11fb22be8",
       "status": "SOURCE_CONTRACT"
     },
     {

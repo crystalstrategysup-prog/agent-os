@@ -5,6 +5,15 @@ description: "Verify results and evidence, close documented work, or record an h
 
 # agentos-verification-closeout
 
+Apply the actual `workspace_hygiene.content` from the project-report context,
+current foundation guidance or the run's retained Work packet at normal close, error, cancellation and
+handoff. Its owning contract is `resources/docs/WORKSPACE_HYGIENE.md`. Verify the
+current topic's useful result and record the raw-output disposition in the same
+task record; a final message is not result acceptance. Reuse an applicable
+supplied body instead of reloading or copying a second version. If no retained
+body exists for new work, use `agentos workflow guidance --method workspace-hygiene`.
+This is an agent obligation, not a new automatic close gate or deletion API.
+
 Read or reuse the actual **Optional external journal** method from
 `agentos workflow guidance --method external-journal` or marked PROCESS; apply
 `resources/docs/EXTERNAL_JOURNAL.md` when external mode was selected. NONE has
