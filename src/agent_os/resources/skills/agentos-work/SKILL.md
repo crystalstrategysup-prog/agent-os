@@ -3,7 +3,14 @@ name: agentos-work
 description: "Use for substantive Chat/Work tasks to delegate execution from the main agent, coordinate subagents, accept results and apply quiet mode with internal checks. Use for project development, new features, patches and continuation to load the owner's current AgentOS method and scoped development level. Also use for Crystal Microscope system maps, code/runtime/resource investigation and human-readable research provenance; workspace hygiene, temporary run resources, capacity planning, ENOSPC/EDQUOT and safe cleanup planning; temporary level-0 project diagnostics, inventory/dossier refresh and goal alignment; quantitative research, calculations and result validation; causal debugging; orchestrating browser Chat, Work and terminal Codex CLI sessions, native subagents, session handoff and durable development archives; installed Crystal AgentOS and Atlas runtime checks, host tasks, restoring project bindings, uncertain-operation reconciliation and checkpoints through existing authorized tools."
 ---
 
-# AgentOS Work — release 0.8.0rc2084
+# AgentOS Work
+
+For substantive development in one main Chat/Pro session with supported native
+workers and a writable Linux workspace, use the [single-chat development
+workflow](references/single-chat-development.md) by default. Keep an existing
+project binding, working method and writer. The Chief manages the queue and
+assigns the next ready item to an available native worker. New parent chats
+are unnecessary for this workflow. Honor an explicitly selected execution route.
 
 For a Continuous Task Queue project, open the exact private project folder with
 `agentos sessions project-packet --root FOLDER --project ID`. Read the

@@ -85,6 +85,13 @@ create neither a provider capability nor new authority.
 
 ### Run the Chief decision cycle
 
+For a new development stream in a single main Chat/Pro session with usable
+native workers and Linux storage, use the AgentOS Work guide
+`references/single-chat-development.md`. It provides a local layout and a
+worked handoff for the active Chief. An existing project binding, owner-selected
+route or frozen session protocol takes precedence. The portable guide ships in
+the standard `agentos work bundle --output work.zip`.
+
 The default protocol-4 bootstrap uses `main-chat-chief/v2`. The Chief owns coordination and acceptance decisions. A delegated worker holds the scoped implementation assignment. Existing runs retain their original profile, source and journal. Clients can still select the exact v1 profile explicitly.
 
 1. Read the current goal, roadmap, saved result cursor and outstanding operations. Reuse the confirmed owner and handle for the next independent, authorized task. Give the worker its source, write scope, return destination and acceptance criterion.

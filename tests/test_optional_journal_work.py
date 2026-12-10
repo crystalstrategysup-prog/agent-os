@@ -3,6 +3,7 @@ from copy import deepcopy
 from datetime import UTC, datetime
 import json
 from pathlib import Path
+import re
 import shutil
 from types import SimpleNamespace
 import urllib.request
@@ -66,6 +67,32 @@ def test_portable_work_bundle_is_exact_repeatable_and_create_only(tmp_path):
     with pytest.raises(GateError, match="work_bundle_target_exists"):
         work_module.bundle(tmp_path / "one.zip")
     assert (tmp_path / "one.zip").read_bytes() == before
+
+
+def test_single_chat_route_reaches_the_verified_guide_in_the_public_bundle(tmp_path, capsys):
+    project = tmp_path / "existing-project"
+    project.mkdir()
+    (project / "queue.json").write_text('{"owner":"existing","next":"B"}\n')
+    before = filemap(project)
+    target = tmp_path / "work.zip"
+    assert cli.main(["work", "bundle", "--output", str(target)]) == 0
+    delivery = json.loads(capsys.readouterr().out)
+    with zipfile.ZipFile(target) as archive:
+        top = archive.read("agentos-work/SKILL.md").decode()
+        route = re.search(r"\[single-chat development\s+workflow\]\(([^)]+)\)", top)
+        assert route is not None
+        path = route[1]
+        body = archive.read("agentos-work/" + path)
+        pin = delivery["identity"]["files"][path]
+        assert (len(body), sha(body)) == (pin["bytes"], pin["sha256"])
+        assert body == (work_module.SKILL / path).read_bytes()
+        guide = body.decode()
+        assert "agents/<role>/tasks/<id>/" in guide
+        assert "RESULT.md" in guide and "REVIEW.md" in guide
+        assert "external journal defaults to NONE" in guide
+        assert "single-chat-development.md" in archive.read(
+            "agentos-work/references/session-orchestration.md").decode()
+    assert filemap(project) == before
 
 
 @pytest.mark.parametrize("change", ["changed", "missing", "extra", "symlink"])
