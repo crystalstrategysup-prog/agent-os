@@ -23,6 +23,10 @@ source. Use actual available controls rather than an undocumented endpoint.
 
 ## Select Chat, Work or terminal Codex
 
+For eligible development inside the current main Chat/Pro session, use
+[one Chat with native workers](single-chat-development.md). Preserve existing
+multi-parent, terminal and CTQ assignments under their original owners.
+
 «Сессия» and «сессия чат» select browser Chat. Select browser Work only for an
 explicit Work/«Работа» request. «Сессия Codex» or «сессия кодекса» selects
 terminal Codex on the device where the project lives and runs. Use the owner's

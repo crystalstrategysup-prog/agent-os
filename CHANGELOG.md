@@ -1,3 +1,10 @@
+# 0.8.0rc2087 — Single-chat development and shared working knowledge
+
+- AgentOS Work selects a single main Chat/Pro with available native workers and local Linux storage for eligible development. The portable guide explains how to assign a ready task, reuse a free handle, observe its first action, review the exact result and dispatch the next item. The current project binding, explicit execution route, source writer and original journal retain precedence.
+- The guide gives new projects a compact layout for their goal, specification, roadmap, queue, work log and worker handoffs. Existing projects keep their own file names and plan. Parallel work requires disjoint effects. Dependent writes use the accepted input and its designated writer. The method uses ordinary file tools and introduces no extra parent sessions, scheduler or dispatch service.
+- This release also includes the preceding accepted shared-knowledge and work-output lifecycle change. Work bundles carry the workspace hygiene reference, and new method packets can carry the scoped hygiene guidance. Retain useful conclusions with their owning topic and give temporary outputs a defined disposition. These rules grant no new deletion authority.
+- Source and wheel users can read the new guide in the existing AgentOS Work bundle. Updated skill bytes do not establish adoption by a running chat or an observed model setting. Historical runs retain their original sources. Preserve a compatible reader for any journal with newer retained method fields during binary rollback.
+
 # 0.8.0rc2086 — Chief decisions and delegated product execution
 
 - The default protocol-4 Chief bootstrap now uses `main-chat-chief/v2`. It names the Chief as decision owner and a scoped delegated worker as product executor. The earlier v1 field `product_writer: chief` could suggest that the Chief should implement changes even though the pinned method assigns that work to a worker.
