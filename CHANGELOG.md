@@ -1,3 +1,9 @@
+# 0.8.0rc2088 — Follow up on outstanding branch returns
+
+- AgentOS Work now gives each outstanding native or separately bound Chief branch a named receiver and decision owner. The active parent checks actual arrivals at work boundaries even while another assignment is in progress, using its existing channel, deadline and records.
+- Readers retain the source event and exact input revision or artifact, acknowledge what they actually read, and return a scoped decision with the next owner and action. The producer can then act on that decision. Delayed acceptance retains its own open condition.
+- The change ships in the existing Work bundle. It preserves runtime protocols, writer rights, historical method pins and project-specific bindings. Scheduled checks and successful bundle delivery do not establish live adoption or a background wakeup.
+
 # 0.8.0rc2087 — Single-chat development and shared working knowledge
 
 - AgentOS Work selects a single main Chat/Pro with available native workers and local Linux storage for eligible development. The portable guide explains how to assign a ready task, reuse a free handle, observe its first action, review the exact result and dispatch the next item. The current project binding, explicit execution route, source writer and original journal retain precedence.

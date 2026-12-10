@@ -95,6 +95,26 @@ def test_single_chat_route_reaches_the_verified_guide_in_the_public_bundle(tmp_p
     assert filemap(project) == before
 
 
+def test_both_branch_routes_resolve_to_the_same_pinned_return_procedure(tmp_path, capsys):
+    target = tmp_path / "work.zip"
+    assert cli.main(["work", "bundle", "--output", str(target)]) == 0
+    identity = json.loads(capsys.readouterr().out)["identity"]
+    guide_path = Path("references/session-orchestration.md")
+    with zipfile.ZipFile(target) as archive:
+        source = archive.read("agentos-work/" + guide_path.as_posix())
+        assert sha(source) == identity["files"][guide_path.as_posix()]["sha256"]
+        guide = source.decode()
+        for entry in (Path("SKILL.md"), Path("references/single-chat-development.md")):
+            carrier = archive.read("agentos-work/" + entry.as_posix()).decode()
+            match = re.search(r"\[branch return procedure\]\(([^)#]+)#([^)]*)\)", carrier)
+            assert match is not None
+            assert entry.parent / match[1] == guide_path
+            headings = re.findall(r"^## (.+)$", guide, re.MULTILINE)
+            assert [h for h in headings if h.lower().replace(" ", "-") == match[2]] == [
+                "Read and decide on branch returns"
+            ]
+
+
 @pytest.mark.parametrize("change", ["changed", "missing", "extra", "symlink"])
 def test_work_identity_refuses_unreviewed_tree_bytes(tmp_path, monkeypatch, change):
     tree = tmp_path / "work"

@@ -92,6 +92,11 @@ worked handoff for the active Chief. An existing project binding, owner-selected
 route or frozen session protocol takes precedence. The portable guide ships in
 the standard `agentos work bundle --output work.zip`.
 
+For an outstanding branch, use the portable Work procedure
+`references/session-orchestration.md#read-and-decide-on-branch-returns`. It covers
+observed reads, scoped decisions and the next responsible actor across native
+handles or a separately bound Chief, including while other work proceeds.
+
 The default protocol-4 bootstrap uses `main-chat-chief/v2`. The Chief owns coordination and acceptance decisions. A delegated worker holds the scoped implementation assignment. Existing runs retain their original profile, source and journal. Clients can still select the exact v1 profile explicitly.
 
 1. Read the current goal, roadmap, saved result cursor and outstanding operations. Reuse the confirmed owner and handle for the next independent, authorized task. Give the worker its source, write scope, return destination and acceptance criterion.
