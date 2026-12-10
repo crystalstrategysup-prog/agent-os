@@ -1,10 +1,10 @@
 {
-  "build_id": "agentos-work-0.8.0rc2087-6a10ecdcf23171a2",
-  "content_digest": "6a10ecdcf23171a227054d0c45f25777a347ad7475fdd301511240aac1114f74",
+  "build_id": "agentos-work-0.8.0rc2088-d5bcd43a9e21a023",
+  "content_digest": "d5bcd43a9e21a0233c8858bfb94978c080884fde4c1f614a6666b8f952737f42",
   "files": {
     "SKILL.md": {
-      "bytes": 38116,
-      "sha256": "e9f90b9562e0e7eebc44ec3f8d7f796bbdcd68453915f0cfa6f659f4e51a6caa"
+      "bytes": 38355,
+      "sha256": "a7e354e8eb3c44a6fc8093b60a0da16a8bf4312aa71ff0e5cf51f79e7f5fc89a"
     },
     "agents/openai.yaml": {
       "bytes": 657,
@@ -27,12 +27,12 @@
       "sha256": "4c0f4101592e3d4983aa14def61c76654368ea0fbfd128e5a5d43a7c6a9dd7a8"
     },
     "references/session-orchestration.md": {
-      "bytes": 29104,
-      "sha256": "6c45f09b69f38ad5b45adb4c2e2fc5714c569036c8be3f41870a8dd4f60d9bbe"
+      "bytes": 31535,
+      "sha256": "fddec625ac95ad0cf79647034e5e067335b01641c9d004bf97d7c53f3b071385"
     },
     "references/single-chat-development.md": {
-      "bytes": 5622,
-      "sha256": "cfd962a3482a40b255a0879a34ac15caf683d5c1d63e719fd8a1d6d0c7952880"
+      "bytes": 5767,
+      "sha256": "51084085add7a87a510e55db24b021c294b493924f80350649b570a9c480df57"
     },
     "scripts/probe_runtime.py": {
       "bytes": 8310,
@@ -41,5 +41,5 @@
   },
   "schema": "agentos.work-build/v1",
   "skill_id": "agentos-work",
-  "version": "0.8.0rc2087"
+  "version": "0.8.0rc2088"
 }

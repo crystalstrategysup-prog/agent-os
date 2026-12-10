@@ -12,6 +12,7 @@
 - [When the owner reassigns the Chief](#when-the-owner-reassigns-the-chief)
 - [Keep managers active](#keep-managers-active)
 - [Role questions and protective feedback](#role-questions-and-protective-feedback)
+- [Read and decide on branch returns](#read-and-decide-on-branch-returns)
 - [Process returns in the canonical run](#process-returns-in-the-canonical-run)
 - [Entry and execution](#entry-and-execution)
 - [Saving and returning](#saving-and-returning)
@@ -298,6 +299,15 @@ next action and attempted/required engineering levels. The Chief records its
 decision through the existing inbox. After the main work, investigate each
 retained case at the recorded level and record its actual disposition. Keep
 ordinary progress in the existing work log.
+
+## Read and decide on branch returns
+
+For every outstanding branch, name the person or role who will read its return and the person or role who can decide it. The parent Chief owns follow-up by default. Put the expected result, next action and agreed deadline or next check in the current roadmap or task. Keep that duty when switching to another line of work. Use the original native handle for a native worker, or the bound exchange or available transport for a separate Chief. Each stream keeps its existing record and writers.
+
+1. **Read at work boundaries.** Before choosing the next assignment, after a material result and before finishing the active turn, check outstanding branches for new returns. If the expected result arrives or a retained check becomes due during other work, check at the next safe boundary. A pending tool call may have to finish first. Use the existing bounded wait when there is no eligible work. Resume the check on an arrival or when it becomes due. An unchanged input retains its current decision and next check.
+2. **Record what was read.** Read the actual item on its bound channel. In the existing record capture the observed read time, source event or message ID and the exact revision, artifact locator or digest. Advance the last-read cursor only through items actually read, keeping gaps open. A scheduled check, a sent message and a transport receipt each establish a different fact. Reconcile the original attempt and its effects after an uncertain outcome.
+3. **Return a decision.** Link the reply to the exact input and last-read ID. Record what is accepted, needs repair, or awaits a named check. Give the next action, its owner and the condition for pickup. A read can be acknowledged while acceptance is pending. The producer reads the decision from its own bound channel and takes the permitted next step; retain evidence of the first actual effect. Reuse a recorded decision for the same return and revision. Handle a later revision separately.
+4. **Leave a usable handoff.** Perform ready checks or deliveries before finishing. If one is blocked, preserve the latest observed cursor, the blocker, responsible owner, next action and resumption condition. Continue independent work within scope. A future check is a plan. Waking a closed chat requires an available transport demonstrated for that target.
 
 ## Process returns in the canonical run
 

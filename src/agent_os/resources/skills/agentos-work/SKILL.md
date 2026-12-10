@@ -12,6 +12,8 @@ project binding, working method and writer. The Chief manages the queue and
 assigns the next ready item to an available native worker. New parent chats
 are unnecessary for this workflow. Honor an explicitly selected execution route.
 
+When supervising an outstanding branch, use the [branch return procedure](references/session-orchestration.md#read-and-decide-on-branch-returns) to track who reads and decides its result, including while the parent works on another task.
+
 For a Continuous Task Queue project, open the exact private project folder with
 `agentos sessions project-packet --root FOLDER --project ID`. Read the
 journal-proven next action and pending deliveries. Consult the shipped
