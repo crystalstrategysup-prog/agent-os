@@ -90,6 +90,17 @@ def test_single_chat_route_reaches_the_verified_guide_in_the_public_bundle(tmp_p
         assert "agents/<role>/tasks/<id>/" in guide
         assert "RESULT.md" in guide and "REVIEW.md" in guide
         assert "external journal defaults to NONE" in guide
+        link = re.search(r"\[reconcile the result\]\(([^)#]+)#([^)]*)\)", top)
+        assert link and link[1] == path
+        heading = "Reconcile the result"
+        assert link[2] == heading.lower().replace(" ", "-")
+        assert guide.splitlines().count("## " + heading) == 1
+        procedure = guide.split("## " + heading, 1)[1].split("\n## ", 1)[0]
+        assert "latest relevant journal event" in procedure
+        assert "local checks, test stand results, target installation and user acceptance" in procedure
+        assert "hold only the affected claim" in procedure
+        assert "next owner and next action" in procedure
+        assert "agentos project verify-closeout --root ROOT --task TASK" in procedure
         assert "single-chat-development.md" in archive.read(
             "agentos-work/references/session-orchestration.md").decode()
     assert filemap(project) == before

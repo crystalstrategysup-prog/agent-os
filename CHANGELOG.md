@@ -1,3 +1,8 @@
+# 0.8.0rc2089 — Verify the result handed to the next worker
+
+- `project verify-closeout` now detects a missing, changed or invalid result report for a closed task. Its read-only `result_state` separates local evidence, documentation and handoff from the pending or unrequested deployment. Existing reports keep their format. No configuration migration is required.
+- AgentOS Work guides the next reader to compare project documentation with the latest relevant evidence and assign unresolved discrepancies. Local checks, test stand results, installation and user acceptance remain distinct. The CLI does not automatically reconcile external journals or edit project records.
+
 # 0.8.0rc2088 — Follow up on outstanding branch returns
 
 - AgentOS Work now gives each outstanding native or separately bound Chief branch a named receiver and decision owner. The active parent checks actual arrivals at work boundaries even while another assignment is in progress, using its existing channel, deadline and records.

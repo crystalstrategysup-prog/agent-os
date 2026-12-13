@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 from .handoff import Library, checked, local_principal, timestamp
@@ -517,12 +518,25 @@ def deliver(root, task, review, assessment, *, profile, user_home=None, protecte
         raise error from exc
 
 
-def verify(binding):
+def verify(binding, *, task=None):
     library = Library(Path(binding["library_root"]))
     resolved = library.resolve(binding["handoff_id"], local_principal())
     require(resolved["row"]["manifest_ref"] == binding["manifest_ref"], "INDEX_STALE")
     require(resolved["manifest"]["entity"]["state"] == "completed", "SCOPE_INCOMPLETE")
+    captured_review = None
     for item in resolved["manifest"]["deliverables"] + resolved["manifest"]["evidence"]:
         if item["required"]:
-            library.store.get(item["ref"])
+            data = library.store.get(item["ref"])
+            if task is not None and item["asset_id"] == "evidence:review":
+                captured_review = json.loads(data)
+    if task is not None:
+        # The accepted archive and the local closeout must describe the same stage.
+        expected = {
+            "task_id": task["id"], "revision": task["revision"], "answers": task["answers"],
+            "review": task["closeout"]["review"], "assessment": task["closeout"]["assessment"],
+            "documents": task["closeout"]["documents"],
+        }
+        require(isinstance(captured_review, dict))
+        require(encoded({k: captured_review[k] for k in expected}) == encoded(expected))
+        require(captured_review["review"].get("continuation") == task["closeout"].get("continuation"))
     return {"status": "PASS", "manifest_ref": binding["manifest_ref"]}

@@ -220,6 +220,31 @@ readiness and checks. `project verify-closeout` reads current evidence for a
 CLOSED result; it does not equate local closeout with deployment. Observations
 are optional and do not bind tasks.
 
+For a registered CLOSED task, `agentos project verify-closeout --root ROOT --task TASK`
+also compares `docs/agentos/results/<task>.md` with the accepted local review.
+The command is read-only. A missing, changed or invalid report blocks verification
+with `result_document_missing`, `result_document_changed` or
+`result_document_invalid`. The recorded closeout stays in history.
+
+The additive `result_state` separates the local assessment, required documents,
+result document, handoff and recorded deployment status. It carries the review
+summary, limitations and next step. An absent next owner remains unknown.
+When `handoff` is `UNVERIFIABLE`, `summary`, `limitations`, `next_step`,
+`next_owner` and `deployment_status` are null. A `CURRENT` report alone
+cannot establish a verified handoff.
+`external_runtime_proven` is false. Verify the target and user scenario separately.
+If the report is missing or changed and the handoff is verified,
+`result_state.expected_markdown` supplies a recovery candidate. Preserve any
+edits, check the accepted review and have the authorized writer restore the
+verified historical text. Rerun verification and record later changes in the
+current project documentation. During `project close`, an existing conflicting
+report triggers `result_document_conflict` before handoff.
+
+A `CURRENT` report can coexist with `invalid_or_stale_check:<id>`. Check receipts
+bind the foundation version and executor module hash. A different verifier can
+therefore block current acceptance while the original stage stays CLOSED.
+See [Compatibility](COMPATIBILITY.md) for revalidation.
+
 The MCP entry plan states that entry is required for project changes and that
 read-only intake is unnecessary; native hooks are disabled. The exact JSON
 shape and version are in the schemas and packaged copies.

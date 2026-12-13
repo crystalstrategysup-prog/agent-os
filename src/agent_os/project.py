@@ -1340,6 +1340,30 @@ def assess(root: Path, task_id: str, *, _closed: bool = False) -> dict:
     }
 
 
+def _result_markdown(task_id: str, review: dict) -> str:
+    """Keep the established local-stage format readable across releases."""
+    return (
+        f"# Result {task_id}\n\nStatus: CLOSED (local stage).\n\n"
+        + review["summary"]
+        + "\n\n## Limitations\n\n" + review["limitations"]
+        + "\n\n## Next stage\n\n" + review["next_step"] + "\n"
+    )
+
+
+def _result_document(root: Path, relative: str, expected: bytes) -> str:
+    # docs/agentos is deliberately outside source_snapshot. Read only this task.
+    try:
+        path = within(root, relative)
+        if not path.exists():
+            return "MISSING"
+        if not path.is_file():
+            return "INVALID"
+        with path.open("rb") as stream:
+            return "CURRENT" if stream.read(len(expected) + 1) == expected else "CHANGED"
+    except (GateError, OSError):
+        return "INVALID"
+
+
 def verify_closeout(root: Path, task_id: str) -> dict:
     """Read-only current verification of a registered closeout, never a Stop hook."""
     _require_entry_recovered(root_path(root))
@@ -1353,13 +1377,53 @@ def verify_closeout(root: Path, task_id: str) -> dict:
     docs = document_check(root, task)
     if docs["documents_digest"] != task["closeout"]["documents"]["documents_digest"]:
         result["errors"].append("documentation_changed_after_close")
+    local_assessment = "BLOCKED" if result["errors"] else "PASS"
+    closeout = task["closeout"]
+    handoff = "NOT_REQUIRED"
     if task.get("handoff_required") or task["answers"].get("handoff_required"):
         try:
             from .handoff_lifecycle import verify
 
-            verify(task["closeout"]["handoff"])
-        except (ValueError, OSError, KeyError):
+            verify(closeout["handoff"], task=task)
+            handoff = "VERIFIED"
+        except (ValueError, OSError, KeyError, TypeError):
+            handoff = "UNVERIFIABLE"
             result["errors"].append("accepted_library_handoff_unverifiable")
+
+    review = closeout.get("review")
+    relative = f"docs/agentos/results/{task_id}.md"
+    try:
+        report = _result_markdown(task_id, review)
+        document = _result_document(root, relative, report.encode())
+    except (KeyError, TypeError, UnicodeError):
+        document = "INVALID"
+        review = None
+    if handoff == "UNVERIFIABLE" or not isinstance(review, dict):
+        # Never promote instructions from a mismatched local copy.
+        review = {}
+    documents_current = (
+        docs["status"] == "PASS"
+        and docs["documents_digest"] == closeout["documents"]["documents_digest"]
+    )
+    if document != "CURRENT":
+        result["errors"].append("result_document_" + document.lower())
+    result["result_state"] = {
+        "task_id": task_id,
+        "local_assessment": local_assessment,
+        "required_documents": "CURRENT" if documents_current else "STALE",
+        "result_path": relative,
+        "result_document": document,
+        "handoff": handoff,
+        "summary": review.get("summary"),
+        "limitations": review.get("limitations"),
+        "next_step": review.get("next_step"),
+        "next_owner": review.get("continuation", {}).get("next_owner"),
+        "deployment_status": review.get("deployment_status"),
+        "external_runtime_proven": False,
+    }
+    if document in {"MISSING", "CHANGED"} and handoff == "VERIFIED":
+        # Read-only recovery candidate. Preserve local edits for reconciliation.
+        result["result_state"]["expected_markdown"] = report
     result["status"] = "BLOCKED" if result["errors"] else "PASS"
     return result
 
@@ -1401,6 +1465,10 @@ def close(root: Path, task_id: str, review: dict, *, user_home: Path | None = No
             "pending_target_verification",
         }:
             raise GateError("external_deployment_requires_separate_target_receipt")
+        relative = f"docs/agentos/results/{task_id}.md"
+        report = _result_markdown(task_id, review).encode()
+        if _result_document(root, relative, report) not in {"MISSING", "CURRENT"}:
+            raise GateError("result_document_conflict")
         # Reject a known oversized postimage before any handoff publication.
         # The returned handoff receipt is checked again by write_task below;
         # failure after a handoff keeps its existing journal/receipt for review.
@@ -1427,15 +1495,7 @@ def close(root: Path, task_id: str, review: dict, *, user_home: Path | None = No
         if handoff is not None:
             task["closeout"]["handoff"] = handoff
         tm.write_task(root, task)
-        report = (
-            f"# Result {task_id}\n\nStatus: CLOSED (local stage).\n\n"
-            + review["summary"]
-        )
-        report += "\n\n## Limitations\n\n" + review["limitations"]
-        report += "\n\n## Next stage\n\n" + review["next_step"] + "\n"
-        atomic_bytes(
-            within(root, f"docs/agentos/results/{task_id}.md"), report.encode(), 0o644
-        )
+        atomic_bytes(within(root, relative), report, 0o644)
         _event(
             root,
             task,

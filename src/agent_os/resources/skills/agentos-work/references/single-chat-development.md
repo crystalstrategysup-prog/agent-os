@@ -29,3 +29,15 @@ Keep only one authoritative copy of the goal, specification and roadmap. Record 
 For outstanding work, follow the [branch return procedure](session-orchestration.md#read-and-decide-on-branch-returns) on each original handle.
 
 For example, A produces a versioned interface and B implements its consumer. Save A's assignment for its named worker. While A runs, an independent reviewer may prepare its fixture. Once A returns, record the exact artifact and check it from the reviewer's handle. After acceptance, make B ready, give its worker that specific interface version, and observe the first action. A reusable source hint belongs in the shared project knowledge; a successful intermediate test alone does not close the owner's goal.
+
+## Reconcile the result
+
+Use this step at handoff, at a material change of status and on resume, with the existing project record or external journal. Keep the same writer, scope and task. No additional registry is required.
+
+1. Compare the latest relevant journal event and its evidence with the actual claims in the roadmap and affected instructions. Match the revision, environment and user action. A newer filename alone cannot settle a disagreement.
+2. In the existing record, distinguish local checks, test stand results, target installation and user acceptance. Link each supported claim to its evidence. Preserve earlier findings as history. Have the authorized writer update only affected documents and check the published text.
+3. If evidence conflicts or an update needs another writer, hold only the affected claim. Record the discrepancy, remaining work, next owner and next action with its verification condition. Continue independent work. On return, check the original evidence before repeating any operation.
+
+For a registered CLOSED task, use `agentos project verify-closeout --root ROOT --task TASK` to check its local result document. Compare any later journal events separately. An unregistered project can use the same comparison directly.
+
+For example, a test stand displays a manually imported image. The latest scheduled run exported no image. Keep the display result, correct any claim of automatic delivery and assign the integration owner to verify the next scheduled export through the receiving client.

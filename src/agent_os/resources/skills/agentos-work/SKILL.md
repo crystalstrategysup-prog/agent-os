@@ -14,6 +14,8 @@ are unnecessary for this workflow. Honor an explicitly selected execution route.
 
 When supervising an outstanding branch, use the [branch return procedure](references/session-orchestration.md#read-and-decide-on-branch-returns) to track who reads and decides its result, including while the parent works on another task.
 
+At handoff or resume, [reconcile the result](references/single-chat-development.md#reconcile-the-result) in the existing project records. This step also applies to external journals and shared test stands without changing the execution route.
+
 For a Continuous Task Queue project, open the exact private project folder with
 `agentos sessions project-packet --root FOLDER --project ID`. Read the
 journal-proven next action and pending deliveries. Consult the shipped
