@@ -75,7 +75,7 @@ def test_close_preserves_author_text_and_pending_target(setup):
     path.write_bytes(b"Existing notes")
     packet = review(setup, task)
     packet.update(deployment_status="pending_target_verification",
-                  limitations="Ограничение\nПроверить на устройстве")
+                  limitations="Limit 25 °C\nVerify on the device")
     with pytest.raises(GateError, match="result_document_conflict"):
         p.close(root, task, packet)
     assert path.read_bytes() == b"Existing notes"
