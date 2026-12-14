@@ -19,6 +19,13 @@ create OpenAPI, ERD, or policies that the change does not need. A small document
 may satisfy several IDs; a complex project may separate product, architecture,
 data, contracts, and operations.
 
+Build documentation from the evidence-backed architecture and ×N diagrams,
+not as a substitute for understanding the system. Reuse the same canonical
+architecture and journal; do not create a second diagram/report set for each
+zoom or edit. Preserve links between overview, enlarged branches, evidence,
+measurements, decisions and accepted simplifications. A document must distinguish
+observed facts, hypotheses, proposed removals/replacements and UNKNOWN.
+
 Fill templates with facts, sources, decisions, unknowns, and an owner. Register
 current document hashes; the stage document must name the exact task. Read the
 result as the next developer: what is this, how does it work, what is complete,

@@ -14,10 +14,19 @@ findings and the next step are clear. Product changes still require their existi
 entry and authority; diagnosis completion is not readiness or acceptance.
 
 Before implementation, separate observations in code
-and configuration from the desired state. Describe context, components, data,
-interfaces, integrations, source/runtime boundaries, and owners. Choose the
+and configuration from the desired state. Start with a readable whole-system
+architecture diagram in chat, then magnify only material branches as ×N. Keep
+×N visual magnification distinct from development level and Microscope evidence
+depth. For every material component and dependency, identify its actual consumer,
+contract, guarantee, cost and evidence. Actively search for redundant components,
+unnecessary layers, duplicate work, unrelated coupling and latency-producing
+hops. If a capability is not needed, propose removal; if it is needed but poorly
+implemented, compare a simpler replacement; retain complexity only when a real
+contract, security, reliability or recovery guarantee requires it. Choose the
 smallest sufficient architecture; compare alternatives, compatibility, migration,
-and rollback. Record the decision and its cost in an ADR.
+and rollback. Record the decision and its cost in an ADR. Never infer that a
+component is unused from static references alone when dynamic/external consumers
+remain unknown.
 
 New interfaces need schemas, versioning, and error semantics. Privileged actions
 require target authority; a request to draw an architecture does not provide it.

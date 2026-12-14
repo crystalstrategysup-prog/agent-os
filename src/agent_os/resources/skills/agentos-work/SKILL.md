@@ -510,14 +510,25 @@ reference. Keep structure, observed execution and measured cost distinct; includ
 asynchronous/data/ownership/wait/state edges rather than only a function tree.
 
 The skill applies at every level. At level 1 retain the connected modular whole
-and deepen the selected material gap; do not make every edit a complete audit.
+and deepen material attention points as ×N; do not make every edit a complete
+audit. ×N is an unbounded-as-needed sequence of visual branch magnifications,
+not the evidence depth 1–5 or development level 1–5. Show the current overview,
+selected enlarged branch, current bottleneck and time-stamped speed/progress
+measures in chat. Search for excess complexity and choose evidence-backed removal,
+replacement or retention; do not equate simplification with deleting guarantees.
 It changes no saved level, launches no collector and grants no authority. Preserve
 explicit restrictions on system changes and use bounded, owned observation
-resources. For analysis, trace data vintage and information availability; provide
-readable event/news details, source and timestamps. A dot or internal ID alone
-does not explain a human-facing result. Source, measurement, causal explanation,
-installation and observed adoption remain separate. Read the full method once,
-then restore relevant portions and update the existing journal.
+resources. Do not run random commands or probes: each action needs a concrete
+question or authorized correction, expected observation, bounded effect and stop
+condition. Reuse evidence and the existing journal. Dispatch only independent
+useful work; pause work dependent on a confirmed blocker, continue independent
+work, and release agents when no useful assignment remains. Never spend agent
+limits on activity without a verifiable deliverable. For analysis, trace data
+vintage and information availability; provide readable event/news details,
+source and timestamps. A dot or internal ID alone does not explain a human-facing
+result. Source, measurement, causal explanation, installation and observed
+adoption remain separate. Read the full method once, then restore relevant
+portions and update the existing journal.
 
 ## Use the common QA stand and reconsider stalled approaches
 

@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "2bbc9c38e7391019c81733c09c24d9cafdb96705947b6330402810b751b1601b",
+      "sha256": "bdcb1da7d9a337bd2ea5f4e524c7dfaffcc88fb6236c6fe72fa2ec936290b9c4",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -136,7 +136,7 @@
     {
       "id": "crystal_microscope",
       "path": "CRYSTAL_MICROSCOPE.md",
-      "sha256": "9736cf0a1e762b503d2abdbdd73ca3f569353bb1b0b9dff512be9abe8aed0155",
+      "sha256": "58a54fda2fa3bb2761e96afa200a0df1b6c0f0de464efb19c0d2f69286651c97",
       "status": "SOURCE_CONTRACT"
     },
     {

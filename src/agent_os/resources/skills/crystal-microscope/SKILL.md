@@ -47,6 +47,18 @@ every leaf function or a full benchmark suite before the first working stand.
 6. Preserve accepted results, explain tradeoffs and the concrete remainder. Keep
    preparation, installation and observed target behavior separate. Continue the
    next authorized step when the scoped result is sufficient.
+7. Present a connected ×1 diagram in chat, then magnify relevant branches as ×N
+   without a fixed maximum. Keep ×N separate from evidence depth 1–5 and the
+   saved development level. Maintain a map of every material attention point.
+8. Track product-path speed, boundary waits and accepted delivery velocity as
+   separate time-stamped measures. Compare the same useful work and show UNKNOWN
+   when evidence is absent. Seek redundant/over-complex/slow elements; remove
+   only what is not needed, replace inefficient mechanisms when capability is
+   needed, and retain complexity justified by a real guarantee.
+9. Do not run random commands or probes. Each action needs a question or authorized
+   correction, predicted observation, bounded effect and stop condition. Reuse
+   evidence, avoid duplicate agents and pause work dependent on a blocker while
+   independent useful work may continue.
 
 Read [observability guidance](references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md) **before starting a new
 collector**. Existing artifacts, instrumentation and fault experiments have

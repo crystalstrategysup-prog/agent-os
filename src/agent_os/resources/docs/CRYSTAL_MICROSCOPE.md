@@ -89,6 +89,17 @@ current evidence, candidate, accepted result, material remaining gap and next
 step. A new microscope does not require a second plan, database of permissions,
 full report or archive for every experiment.
 
+Do not issue random commands, probes, edits, restarts, retries, collectors or
+configuration changes merely to explore or create activity. Every action must
+answer a stated question or implement an authorized correction, with a predicted
+observable, bounded target/effect, expected resource cost and stop condition.
+Read existing evidence first; prefer the least intrusive observation that can
+distinguish live hypotheses. Use the isolated Lab to reproduce target conditions
+with synthetic data where possible. Instrumentation, fault injection, replay and
+system changes remain distinct effect categories and require applicable
+authority. Reconcile uncertain operations by their original identity; never
+repeat them under a new identity just to see what happens.
+
 ## 2. Keep three connected views
 
 | View | Contains | Does not establish by itself |
@@ -141,6 +152,48 @@ Expand branches because an observation, material unknown or acceptance criterion
 requires them. Keep the current path back to the user result visible. A thousand
 nodes do not establish completeness; report coverage against a declared scenario
 and component inventory, with unexplored boundaries and their consequence.
+
+### Progressive visual magnification ×N
+
+Use **×N** for successive visual magnification of a selected branch. N has no
+fixed maximum: continue while a material question, unknown, bottleneck, acceptance
+criterion or simplification opportunity requires another useful view. ×1 is the
+connected whole; ×2, ×3, ×4 and later views are examples, not prescribed stages.
+Stop when material attention points in the declared scope have evidence-backed
+dispositions and the next decision is clear.
+
+Keep ×N separate from investigation evidence depth 1–5 and saved development
+level 1–5. Evidence depth describes the evidence required for one question; ×N
+describes successive diagram magnifications. Never overload either existing
+1–5 field to represent visual magnification.
+
+At ×1 show the user outcome, connected modules, important data/control paths,
+current states and principal bottlenecks or UNKNOWN. At each later ×N retain a
+locator to the parent view and enlarge only the selected branch, showing actual
+functions, boundaries, dependencies, transitions and measurements. Use flow
+diagrams for structure/data/control flow and sequence diagrams for order, waits,
+retries and hand-offs. Show the readable current diagram and explanation in chat;
+do not make the owner infer architecture from internal IDs or a detached report.
+Keep the overview visible so a local finding cannot hide another material branch.
+
+Survey all branches in the declared user journey/component inventory for material
+attention points; do not deepen every branch equally or claim exhaustive system
+coverage. Mark each branch checked, needs attention, blocked, not applicable or
+UNKNOWN, with reason and evidence. A diagram is a map of claims, not proof.
+
+### Track movement and speed
+
+Keep a time-stamped baseline and checkpoints in the existing journal. Track
+separately: (a) product-path latency/throughput for the same useful work, (b) time
+and waits at important module boundaries, and (c) project delivery velocity,
+such as accepted user-visible increments per elapsed interval, open critical
+blockers and blocked time. Do not combine these into one score. Comparisons retain
+the same scenario, inputs, build/environment, units, clock, sample/aggregation,
+overlap, measurement overhead and limits. Show whether a change improved,
+worsened or did not materially change the measured result. If measurement is
+absent or untrustworthy, show UNKNOWN rather than inventing a number. Make the
+current bottleneck and rate of movement toward the user result visible; do not
+substitute module counts or agent activity for progress.
 
 ## 4. Classify evidence and time correctly
 
@@ -220,6 +273,35 @@ time does not improve; name the benefit precisely. Quantify material tradeoffs.
 Separate mitigation, cause correction and a proposed optimization. Creating a
 custom library, algorithm or protocol is justified by a demonstrated contract
 gap or useful tradeoff, not by a preference for rewriting.
+
+### Find excess complexity and choose removal or replacement
+
+Look for redundant, duplicated, unused, over-generalized or unnecessarily layered
+elements, repeated transformations, avoidable checks/round-trips, unrelated
+domain coupling and latency-producing hops. Treat these as candidates, not
+automatic defects. Ask which current consumer needs each element, which explicit
+contract or guarantee it provides, what evidence shows it is used, and what
+user-visible cost or failure mode it introduces.
+
+Choose one disposition:
+- **Unneeded:** propose removing the element and dependencies made unnecessary.
+- **Needed capability, poor mechanism:** preserve the capability and compare a
+  simpler/faster replacement on the same inputs and contracts.
+- **Necessary complexity:** retain it and document the concrete guarantee or
+  constraint that justifies its cost.
+
+Compare behavior, compatibility, security/authorization, ownership, ordering,
+idempotency, cancellation, concurrency, recovery, migration and rollback as
+applicable. Never remove a required control, security boundary or recovery
+guarantee merely to improve a benchmark. Do not preserve legacy compatibility by
+default: identify actual consumers and explicit obligations. Do not infer that
+an element is unused from static references alone while dynamic/external
+consumers or operational contracts remain UNKNOWN. Recommend removal or
+replacement only when evidence and authority support it.
+
+Prefer the smallest sufficient architecture preserving the complete user
+contract. If simplification is not yet safe, record the candidate, proof needed,
+owner and reversible next step; do not silently turn it into an implementation.
 
 ## 6. Apply the same microscope to research and forecasting
 

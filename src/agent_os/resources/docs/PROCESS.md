@@ -1224,7 +1224,11 @@ collector. Reuse the existing project plan, dossier, journal and evidence.
 2. Keep three related views: structure, observed execution and measured cost.
    Separate containment from calls, asynchronous messages, data flow, ownership,
    waits, state/recovery and correlation. A call tree alone cannot describe them.
-3. Zoom from the user result through components, contracts, tasks/queues, functions,
+3. Show the connected whole as a readable diagram in chat, then magnify material
+   branches as ×N for as many useful steps as required. ×N is not capped at ×4
+   and is independent of evidence depth 1–5 and development level 1–5. Keep the
+   overview visible and map material attention points in the declared scope.
+   Zoom from the user result through components, contracts, tasks/queues, functions,
    actual library methods and supported runtime/OS/hardware evidence only as far
    as a material question requires. Record applicable inputs, outputs, units,
    invariants, errors, cancellation, concurrency, lifetime and recovery. Do not
@@ -1255,7 +1259,13 @@ collector. Reuse the existing project plan, dossier, journal and evidence.
    Detect and explicitly confirm a changed same-ID replacement; retain recovery.
    Check roundtrip and actual required human navigation. A reproducible viewer
    proves packaging, not the measurements or the user's product.
-8. Keep behavior checked, cost measured, mechanism supported, alternative compared,
+8. Search for redundant, over-complex, coupled or latency-producing elements.
+   Remove what is not needed; replace an inefficient mechanism when its capability
+   is required; retain complexity justified by a real contract or guarantee. Do
+   not run random probes: every action needs a question, predicted observation,
+   bounded effect and stop condition. Track product speed, boundary waits and
+   accepted delivery velocity separately using comparable time-stamped evidence.
+9. Keep behavior checked, cost measured, mechanism supported, alternative compared,
    user effect verified, prepared, installed and target-verified distinct. Preserve
    accepted partial results and concrete remaining work. Finish the investigation
    when it sufficiently supports the next authorized decision; continue that work.
