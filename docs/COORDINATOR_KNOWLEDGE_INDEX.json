@@ -4,7 +4,7 @@
   "chatgpt_chief_increment": "0.8.0rc2076: protocol-4 first-message/source/profile and own report use; published v3 delegated acceptance retained.",
   "chief_activation_increment": "0.8.0rc2075 binds starter and successor delivery, three direct Chief assistants, hired-parent supervision of native work and independent acceptance of parent results to observable run events.",
   "core_version": "0.8.0rc2002+atlas.4",
-  "current_pin_successor": "Shared hygiene source stage on rc2086: exact current PROCESS, WORKSPACE_HYGIENE and CONTEXT_BINDING pins; historical core_version remains provenance; no automatic live adoption.",
+  "current_pin_successor": "Method delivery rc2090: current PROCESS, orientation, hygiene, QA and Microscope pins; historical core_version remains provenance; no automatic live adoption.",
   "diagnostic_zero_increment": "0.8.0rc2065: temporary project diagnostics over unchanged saved levels 1–5; affected current pins only; historical provenance and separate behavior evidence retained.",
   "documents": [
     {
@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "3269bf7cbd9ac839b9d00c32df090c30ccac67e52744154ff412e3cb02b205c8",
+      "sha256": "2bbc9c38e7391019c81733c09c24d9cafdb96705947b6330402810b751b1601b",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -82,19 +82,19 @@
     {
       "id": "workspace_hygiene",
       "path": "WORKSPACE_HYGIENE.md",
-      "sha256": "f2b3603ec7387777ece36a61d7e468a320835db308d41934e90065a11fb22be8",
+      "sha256": "2f04a2311c1f68adab1f143a84a8fd7f745fe4e6ea8d84d8cb99eefe511e2afc",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "work_environment",
       "path": "WORK_ENVIRONMENT.md",
-      "sha256": "b5eb1c3bbb592ddae26007fa2ef11f59d1455840b1268f2cda7b5de384a2772b",
+      "sha256": "5bbcdcbe1e2af39dd2045948c3aea4d56884c62252d0621ea637988f03300d4c",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "qa_stand",
       "path": "QA_STAND.md",
-      "sha256": "9ecf35a7611d7ec176059a8c7ea5a0fc21c005e4d8311e4c05887f091ffd4324",
+      "sha256": "8bb36fd64e018840a93991582ef61bade7f0b8e572f2f360fd502148e95dd429",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -136,7 +136,7 @@
     {
       "id": "crystal_microscope",
       "path": "CRYSTAL_MICROSCOPE.md",
-      "sha256": "badd8f2b341d568f9ae0f4f0d9955f626206c63688dd1c8c9aaefff073c149f0",
+      "sha256": "9736cf0a1e762b503d2abdbdd73ca3f569353bb1b0b9dff512be9abe8aed0155",
       "status": "SOURCE_CONTRACT"
     },
     {

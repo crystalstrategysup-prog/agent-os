@@ -6,6 +6,7 @@ proves which bytes were supplied, never that a client read or followed them.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from . import __version__, planning
@@ -74,6 +75,29 @@ def workspace_hygiene() -> dict:
     return _hygiene_fragment(text)
 
 
+def _reading(content: str, selected: str) -> dict:
+    """Index complete Markdown units in this response, without doubling its text."""
+    # Keep the shared laws intact. Its adjacent title and revision headings
+    # form one unit. Only index subheadings in the selected additional method.
+    first = len(content) - len(selected)
+    starts = [0]
+    if first:
+        starts.append(first)
+        starts.extend(first + m.start() for m in re.finditer(r"^### ", selected, re.MULTILINE))
+    return {
+        "selected": starts.index(first),
+        "starts": starts,
+        "read": "Parse JSON first. For g = foundation_guidance or the direct object, "
+                "set i = g['reading']['selected'] for the selected method. "
+                "Use character offsets in this same response: "
+                "p = g['reading']['starts'] + [len(g['content'])]. "
+                "Print g['content'][p[i]:] for the whole method or g['content'][p[i]:p[i+1]] for one unit. "
+                "Read all required parts in order, including the shared laws and supplied policies. "
+                "A prefix, digest or MATERIALIZED does not show application. "
+                "Resume the open question on the retained revision and perform its next permitted check.",
+    }
+
+
 def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, investigation: dict | None = None) -> dict:
     """Read shared laws and the selected bounded method without side effects."""
     if method not in METHODS:
@@ -110,6 +134,7 @@ def load(method: str = DEFAULT_METHOD, *, development: dict | None = None, inves
         "content_bytes": len(encoded),
         "content": content,
         "sections": sections,
+        "reading": _reading(content, fragments[-1]),
         "authority_granted": False,
         "native_hooks": "DISABLED",
         "behavior_compliance": "NOT_PROVEN",

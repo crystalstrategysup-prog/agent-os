@@ -20,6 +20,15 @@ before building the first working whole. Diagnostic level 0 can use this map to
 refresh a dossier, then returns to the retained 1–5 choice. Loading the method
 does not enter level 0, change the saved level, or start instrumentation.
 
+For a missing receipt, start with
+`agentos microscope status --question "Where did confirmation stop?" --depth 4`.
+Without a question, status describes the module. With one, it describes the
+expected evidence. Collect linked events for the original operation separately.
+Validate a supplied profile with `agentos microscope validate profile.json`.
+Structural success leaves `claims_verified: false`. Render and extract convert
+representations. Check the events and measure any claimed timing or memory cost
+independently before drawing a conclusion.
+
 ## 1. Fix the question and the snapshot
 
 Restore the original objective, accepted partial results, current writer,

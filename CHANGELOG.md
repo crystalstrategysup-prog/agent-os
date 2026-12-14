@@ -1,3 +1,9 @@
+# 0.8.0rc2090 — Resume the next integration check
+
+- Guidance and engineering contexts index complete sections within their original text. Retained responses without the index remain readable. The new instructions preserve uncertain operations and distinguish a tool error from a product failure.
+- Work includes an executable shared example and identifies external core references by release. The approved orientation successor preserves the original laws and adds the integration, recovery and completion recipes. The causal method selects reversal for safe, necessary controlled comparisons.
+- No data migration, change to agent settings or automatic adoption by running sessions. Keep the prior release and retained method for rollback.
+
 # 0.8.0rc2089 — Verify the result handed to the next worker
 
 - `project verify-closeout` now detects a missing, changed or invalid result report for a closed task. Its read-only `result_state` separates local evidence, documentation and handoff from the pending or unrequested deployment. Existing reports keep their format. No configuration migration is required.

@@ -1,6 +1,12 @@
 # AgentOS source roadmap
 
-Current source stage: **Shared knowledge and raw-output lifecycle**, based on
+## Current method delivery stage on v0.8.0rc2089
+
+Use level 1. Check one shared example at the producer and consumer boundary. Verify full section recovery, portable links and retained evidence, then pass the exact commit to release review.
+
+## Prior scope
+
+Historical source stage: **Shared knowledge and raw-output lifecycle**, based on
 published `v0.8.0rc2086` at `2ba831ad38216e3871efe10c6db48b8567b0fb6a`.
 The current stage below authorizes source/PR delivery only. Earlier release and
 installation steps retain their original historical scope.

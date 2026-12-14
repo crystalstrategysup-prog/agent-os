@@ -1,6 +1,12 @@
 # AgentOS source dossier
 
-Current source stage: **Shared knowledge and raw-output lifecycle**, based on
+## Current method delivery stage on v0.8.0rc2089
+
+The rc2089 method delivers full bodies, but a prefix can omit the selected method. Portable hygiene references point outside the archive.
+
+## Prior scope
+
+Historical source stage: **Shared knowledge and raw-output lifecycle**, based on
 published `v0.8.0rc2086`, commit `2ba831ad38216e3871efe10c6db48b8567b0fb6a`.
 Its scope and acceptance are recorded below; earlier sections retain their
 historical bases and do not select the current release or runtime.

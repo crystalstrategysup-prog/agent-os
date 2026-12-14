@@ -234,6 +234,7 @@ Plan every task in proportion to its scope. For an ordinary question, search or 
 For substantial work, restore the original user, outcome, scope, known facts, source and acceptance. Use the project's authoritative plan and current writer. With Atlas, inspect the registered tree using `agentos atlas plan PROJECT` and select a branch with `--work WORK_ID`. If another system owns the plan, consult it through its established binding. A source-free instruction is a requirement to plan; never present it as a completed plan, a verified input or permission.
 
 1. Identify the next demonstrable user result. Cover each required part of its parent goal with a child outcome or an explicit integration check. Give shared outputs one owner and reference them across branches. Separate containment from prerequisite, resource and authority constraints. Expand the nearest uncertain or high-impact branch; retain later milestones, dependencies and the trigger for refinement. Stop splitting when a worker has a bounded action, available inputs, expected artifact or visible result, a meaningful check and a receiver.
+   Before a costly run, give the integrator one executable example at the nearest unchecked join. Compare what the producer sends with what the consumer expects at that exact step. Exercise their ordinary entry points as soon as both are available and when inputs change. Until then, test the available boundary and name the simulated side. Return fixes to that scenario and deliver its observation to the named receiver for the next decision.
 2. For Codex execution, give the worker the original goal, the selected work identity or bounded one-step outcome, accepted input references, writable scope, expected output and its named acceptance criterion. Preserve the source revision and actual available model/settings evidence. A requested setting or a newly shipped instruction is not a runtime observation. If a prerequisite is missing, name it and its owner; continue unrelated authorized work.
 3. Implement the bounded change through the normal entry point and connect it to the existing stand. Compare the expected and observed result on the agreed input and version, including its consumer or adjacent module. Return the artifact, evidence, limitations and remaining work with its next owner and action. A submission does not satisfy a dependency until accepted. To accept a parent, verify its own user scenario and coverage, including obligations of any cancelled child. A green leaf or test count alone does not establish the joined result.
 4. Resume the same plan, retained source and accepted inputs. Reconcile the original ID of an uncertain effect before taking a conflicting action. Preserve completed evidence; revise only the affected work and its dependents when scope, inputs or evidence change. Keep development levels 1–5, diagnostic 0 and per-question Microscope depth independent. No planner grants target authority, starts a collector, or substitutes for the independent acceptance decision.
@@ -961,6 +962,13 @@ The archive's existence or a child count is not product acceptance.
 
 ## Causal debugging
 
+First distinguish a tool call error, uncertain effect, failed product criterion
+or evidence gap. Check the schema for bad arguments. Reconcile UNKNOWN by its
+original ID before a conflicting action. Keep accepted results, rights and
+scope. Fix a known cause or probe the nearest uncertain boundary. Recheck the
+original scenario, reconnect the fix and resume the plan. Record the next
+owner and condition for any blocked step. Continue independent work.
+
 Select this method separately with
 `agentos workflow guidance --method causal-debugging` for a specific malfunction
 in UI, API, services, data, performance or operational constraints when causal
@@ -1089,7 +1097,15 @@ Do not infer an unmeasured reference state from assumed monotonicity or knowledg
 of the implementation. If a state cannot be tested safely, identify the observed
 states and keep the broader interaction claim partial.
 
-Demonstrate a reversible sequence: **working configuration → failure → restoration
+Match evidence to the claim. For a deterministic transformation, pinpoint the
+wrong boundary on an exact input and contract. Show a failing regression before
+the fix, then compare against an independent expectation and a material
+counterexample. This needs no artificial reversal. For an incident, link
+primary events to the original versions, states and inputs and reproduce the
+mechanism where authorized. A synthetic case alone proves only its own scope.
+
+When reversal is needed to distinguish a controlled factor and is safe and
+authorized, demonstrate a reversible sequence: **working configuration → failure → restoration
 → repeated failure**, with primary evidence for all four steps. For example,
 with two actually overlapping requests and unchanged data/authentication, a finite
 admission limit of 2 succeeds, 1 rejects the second request, 2 restores success,
@@ -1100,8 +1116,8 @@ criterion. Temporal correlation and a single successful retry are insufficient.
 
 Use only reversible, authorized effects. A failed or unknown external operation
 is not permission to replay it for this sequence: reconcile its original operation
-identity through the existing route first. When reversal cannot safely be tested,
-retain partial observations, explain the limitation and keep the causal claim
+identity through the existing route first. When a necessary reversal is unsafe or unavailable,
+use independent evidence, retain safe mitigation and keep the dependent claim
 unconfirmed. A synthetic reversal establishes only that experiment's scope;
 claiming the historical or target incident's cause requires matching evidence.
 An interrupted or stopped chat does not prove that an external process stopped.

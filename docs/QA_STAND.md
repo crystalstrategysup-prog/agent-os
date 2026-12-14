@@ -7,6 +7,12 @@ stay outside the immutable package. The worker uses Python 3.9+ on POSIX;
 Foundation uses Python 3.11+. Browser engines, Android SDK, Xcode, simulators,
 databases and physical devices are separately installed executor capabilities.
 
+To check a changed connection, run
+`agentos qa run --project ./qa --out ./qa-runs --profile light` with a bound
+adapter and inspect the scenario evidence. An unbound template stays NOT_RUN.
+At acceptance run the full agreed matrix, retaining unavailable targets and
+the owner of each outstanding check. Keep the original criterion across retries.
+
 ## Start with the agreed product and platform scope
 
 Reuse the project's existing adapter and matrix. For a new adapter, select the

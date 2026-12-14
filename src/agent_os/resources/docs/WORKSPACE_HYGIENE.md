@@ -7,13 +7,18 @@ hold with a responsible actor and a review event. Apply this at development
 levels 1–5 and diagnostic level 0. Use one record per private resource root in
 the existing task/run journal; ordinary derived files inherit that root's class.
 
+External references below are relative to the matching AgentOS source root.
+Use tag `v<VERSION>` from `BUILD.json` version, or the corresponding retained
+revision. The portable archive omits the core source, schemas and manuals.
+Use `agentos resources` for installed docs and contracts of that same version.
+
 The operational method is the marked **Workspace hygiene** section of
-[PROCESS](PROCESS.md#workspace-hygiene), available through
+PROCESS (`docs/PROCESS.md#workspace-hygiene`), available through
 `agentos workflow guidance --method workspace-hygiene`. Read its actual body
 before a material build, test, restore, package, download or cleanup operation.
 Reuse it while its relevant facts remain current. The existing
-[proportionate protection rule](PROCESS.md#proportionate-protection-of-data-and-runtime),
-[data retention policy](DATA.md#migration-and-retention) and target authority
+proportionate protection rule (`docs/PROCESS.md#proportionate-protection-of-data-and-runtime`),
+data retention policy (`docs/DATA.md#migration-and-retention`) and target authority
 remain in force.
 
 ## Current capability and limits
@@ -37,8 +42,8 @@ method must not relabel old unclassified directories as disposable.
 
 The implemented request is `agentos.resource-observation-request/v1`, distinct
 from the proposed native lifecycle schema below. The exact machine contract is
-[project-resource-observation-request-v1.schema.json](../schemas/project-resource-observation-request-v1.schema.json);
-[project_resources.observe_plan](../src/agent_os/project_resources.py) is the
+project-resource-observation-request-v1.schema.json (`schemas/project-resource-observation-request-v1.schema.json`);
+project_resources.observe_plan (`src/agent_os/project_resources.py`) is the
 shared library entry used by the CLI. Use its current help/schema for field names,
 enums and bounds instead of inventing a deletion or reservation command.
 The installed copy is `resources/contracts/project-resource-observation-request-v1.schema.json`,
@@ -197,7 +202,7 @@ operation record; the applicable authority must cover it. Reuse an existing
 applicable authorization rather than requesting the same decision again. For
 these qualified disposable inputs, absence of an import API does not require a
 perpetual raw copy or a fictional recoverable export. The scoped exception in
-[data retention](DATA.md#migration-and-retention) applies only after accepted
+data retention (`docs/DATA.md#migration-and-retention`) applies only after accepted
 knowledge and required inputs have their verified owners/destinations.
 
 Backups, required evidence, PREPARED/UNKNOWN witnesses and recovery-dependent

@@ -1,5 +1,11 @@
 # Guarded launch quality plan
 
+## Current method delivery stage on v0.8.0rc2089
+
+Verify complete UTF-8 sections through both guidance paths, the duplicate event and missing receipt counterexamples, both frozen pins and all local archive references. Keep acceptance and live adoption separate.
+
+## Prior scope
+
 Run only registered affected regression groups with bounded timeouts and source-bound receipts. Cover malformed/unknown catalog responses, pagination limits, exact model/default/alias handling, actual startup model/provider/effort changes, sanitized failures, rejected-thread reconciliation, no-work-before-probes and persistent Screen continuation.
 
 Independently verify archive CRC, complete manifest coverage, exact applied patch trees and tested source before/after. Review English public resources and packaged mirrors, schema identity and privacy. Keep synthetic peers distinct from genuine Screen/Codex evidence.

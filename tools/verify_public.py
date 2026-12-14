@@ -24,8 +24,10 @@ EXTENSION_SKILLS = {
     "src/agent_os/resources/skills/function-extractor/SKILL.md": "function-extractor",
     "modules/atlas/skills/atlas/SKILL.md": "atlas",
 }
-FROZEN_WORK_MANIFEST = ".release/work-laws-v1.json"
-FROZEN_WORK_MANIFEST_SHA256 = "86b7d47d03520c659a3203b249694ac76069410d18df270f2b6db4cad2c67637"
+PREVIOUS_WORK_MANIFEST = ".release/work-laws-v1.json"
+FROZEN_WORK_MANIFEST = ".release/work-laws-v2.json"
+FROZEN_WORK_MANIFEST_SHA256 = "f4378905bed3b932239ad63b34b0001b46605f1e33f417cb329c70ef4c6fc94b"
+PREVIOUS_WORK_MANIFEST_SHA256 = "86b7d47d03520c659a3203b249694ac76069410d18df270f2b6db4cad2c67637"
 FROZEN_WORK_DOCUMENTS = (
     ("laws", "docs/PROCESS.md", "src/agent_os/resources/docs/PROCESS.md", "solution-integrity"),
     ("orientation", "docs/WORK_ENVIRONMENT.md", "src/agent_os/resources/docs/WORK_ENVIRONMENT.md", None),
@@ -62,6 +64,12 @@ def frozen_work_laws_errors(root: Path) -> list[str]:
     An editor able to replace the guard can replace its trust anchor as well.
     """
     try:
+        previous = _frozen_read(root, PREVIOUS_WORK_MANIFEST, 4096)
+    except (OSError, ValueError):
+        return ["frozen_work_manifest_invalid:" + PREVIOUS_WORK_MANIFEST]
+    if hashlib.sha256(previous).hexdigest() != PREVIOUS_WORK_MANIFEST_SHA256:
+        return ["frozen_work_manifest_changed:" + PREVIOUS_WORK_MANIFEST]
+    try:
         raw = _frozen_read(root, FROZEN_WORK_MANIFEST, 4096)
         if hashlib.sha256(raw).hexdigest() != FROZEN_WORK_MANIFEST_SHA256:
             return ["frozen_work_manifest_changed:" + FROZEN_WORK_MANIFEST]
@@ -70,7 +78,8 @@ def frozen_work_laws_errors(root: Path) -> list[str]:
                 or set(manifest) != {"schema", "revision", "change_policy", "historical_revisions",
                                      "proof_limit", "laws", "orientation"}
                 or manifest["schema"] != "agentos.frozen-work-laws/v1"
-                or type(manifest["revision"]) is not int or manifest["revision"] != 1
+                or type(manifest["revision"]) is not int or manifest["revision"] != 2
+                or manifest["laws"] != json.loads(previous)["laws"]
                 or manifest["change_policy"] != "EXPLICIT_OWNER_DECISION_ABOUT_THIS_REVISION_REQUIRED"
                 or manifest["historical_revisions"] != "RETAIN_IMMUTABLE"
                 or not isinstance(manifest["proof_limit"], str) or not manifest["proof_limit"]):
@@ -159,7 +168,7 @@ def runtime_receipts_present(root: Path) -> bool:
 
 def verify() -> dict:
     errors = frozen_work_laws_errors(ROOT)
-    frozen_rejected = ({FROZEN_WORK_MANIFEST} | {
+    frozen_rejected = ({FROZEN_WORK_MANIFEST, PREVIOUS_WORK_MANIFEST} | {
         path for _, source, resource, _ in FROZEN_WORK_DOCUMENTS for path in (source, resource)
     }) if errors else set()
     counts = {"python": 0, "json": 0, "skills": 0, "markdown": 0}

@@ -47,6 +47,38 @@ Owner Hosts MCP, Remote Desktop Commander or the owner's existing transport may 
 procedures and a runtime probe; it does not register a new MCP server, grant
 permissions, replace the ChatGPT model, or install hooks.
 
+## Read the applicable method and resume the check
+
+For a defect, parse the complete JSON from
+`agentos workflow guidance --method causal-debugging` with the saved level
+and scope. For an assigned capsule use its own `foundation_guidance`.
+In either object `g`, read full sections from that same response:
+
+```python
+p = g["reading"]["starts"] + [len(g["content"])]
+i = g["reading"]["selected"]
+print(g["content"][p[i]:p[i + 1]])  # one unit
+# g["content"][p[i]:] contains the whole selected method.
+```
+
+Use each index in order for all required sections and read the accompanying
+policy bodies. On older retained responses use the complete `content` and
+its headings. A prefix, digest, build identity or MATERIALIZED status cannot
+show what the worker did. Restore the open question and take the next check.
+If the CLI is absent, use the same verified source revision. Core manuals are
+external to Work, under `docs/` in that release or its installed resources.
+For a published version use the matching `v<VERSION>` tag in the
+[AgentOS source repository](https://github.com/crystalstrategysup-prog/agent-os).
+
+Keep the task and scope. Distinguish a bad call (check the schema), an
+uncertain operation (inspect the original ID and actual effect), a failed
+product criterion and missing evidence. Preserve accepted results. Correct a
+known mechanism or choose the smallest check that separates alternatives at
+the first divergence. Hold conflicting actions on UNKNOWN. Another transport
+cannot expand rights. Continue independent authorized work. Reconnect and
+verify the fix in the original scenario. Update the existing record with the
+new fact and next action, dependency, owner and resumption condition.
+
 ## Reviewing Codex work on a host
 
 Use `agentos codex-evidence report` on the worker’s host and selected user home. Follow the returned ID with `show ID` to inspect the private source. For Codex outside managed launch paths, retain the local result and use `record --input FILE` to identify it as a declaration. Compare scoped results and unknowns as described in `resources/docs/CODEX_WORK_REPORTS.md`.

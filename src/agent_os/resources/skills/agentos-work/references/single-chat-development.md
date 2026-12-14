@@ -30,7 +30,49 @@ For outstanding work, follow the [branch return procedure](session-orchestration
 
 For example, A produces a versioned interface and B implements its consumer. Save A's assignment for its named worker. While A runs, an independent reviewer may prepare its fixture. Once A returns, record the exact artifact and check it from the reviewer's handle. After acceptance, make B ready, give its worker that specific interface version, and observe the first action. A reusable source hint belongs in the shared project knowledge; a successful intermediate test alone does not close the owner's goal.
 
+## Check a shared example
+
+The integrator compares the producer and consumer at the same step before an
+expensive run. Use their normal inputs as soon as both are available. Rerun
+when relevant inputs change. Return a failure to that same scenario. Record
+which boundary is still simulated and who will check the real result.
+
+This executable model compares an event stream with independent expectations.
+It simulates both views and revocation. Substitute actual observations at the
+same checkpoints for product verification. A duplicate at send 24 increases
+the raw count only. Expecting 47 visible items there fails before a full run.
+
+```python
+def check_join(sent, expected):
+    raw = 0
+    visible = set()
+    for raw, event in enumerate(sent, 1):
+        visible.add(event)
+        if raw in expected:
+            actual = (len(visible), len(visible))
+            if actual != expected[raw]:
+                raise ValueError((raw, actual, expected[raw]))
+    if raw != 48 or len(visible) != 47:
+        raise ValueError("incomplete stream")
+    return (0, len(visible))  # simulated revocation for the first view
+
+
+events = [*range(1, 24), 23, *range(24, 48)]
+views = {23: (23, 23), 24: (23, 23), 48: (47, 47)}
+assert check_join(events, views) == (0, 47)
+```
+
+These counts leave final receipt and ordering open. Preserve the views even
+if the receipt is missing. Inspect the original run and controller events.
+For timing, correlate write, request and response IDs on comparable clocks.
+A later server read cannot establish when the browser began the request.
+
 ## Reconcile the result
+
+Carry forward the goal, criterion, checked revision and environment, new
+evidence, UNKNOWN operation IDs, writer and next owner with a checkable action.
+An ended session proves neither completion nor delivery. Retain the frozen
+method until explicitly superseded for this scope. Preserve its prior revision.
 
 Use this step at handoff, at a material change of status and on resume, with the existing project record or external journal. Keep the same writer, scope and task. No additional registry is required.
 

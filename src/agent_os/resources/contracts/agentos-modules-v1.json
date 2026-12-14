@@ -2,7 +2,7 @@
   "schema": "agentos.modules/v1",
   "modules": {
     "agentos": {
-      "version": "0.8.0rc2089",
+      "version": "0.8.0rc2090",
       "pins": [
         {
           "path": "contracts/continuation-capabilities-v2.json",
@@ -158,7 +158,7 @@
         },
         {
           "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE.md",
-          "sha256": "badd8f2b341d568f9ae0f4f0d9955f626206c63688dd1c8c9aaefff073c149f0"
+          "sha256": "9736cf0a1e762b503d2abdbdd73ca3f569353bb1b0b9dff512be9abe8aed0155"
         },
         {
           "path": "skills/crystal-microscope/references/CRYSTAL_MICROSCOPE_OBSERVABILITY.md",

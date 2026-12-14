@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ".release/work-laws-v1.json"
+PREVIOUS = ".release/work-laws-v1.json"
+MANIFEST = ".release/work-laws-v2.json"
 DOCUMENTS = {
     "laws": ("docs/PROCESS.md", "src/agent_os/resources/docs/PROCESS.md"),
     "orientation": ("docs/WORK_ENVIRONMENT.md", "src/agent_os/resources/docs/WORK_ENVIRONMENT.md"),
@@ -29,7 +30,7 @@ resource_sync = load_tool("frozen_work_resource_sync", "tools/sync_resources.py"
 @pytest.fixture
 def frozen_tree(tmp_path):
     root = tmp_path / "candidate"
-    for relative in (MANIFEST, *DOCUMENTS["laws"], *DOCUMENTS["orientation"]):
+    for relative in (PREVIOUS, MANIFEST, *DOCUMENTS["laws"], *DOCUMENTS["orientation"]):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((ROOT / relative).read_bytes())
@@ -43,6 +44,13 @@ def change_document(path, kind):
     else:
         raw += b"\nUnreviewed orientation change.\n"
     path.write_bytes(raw)
+
+
+def test_previous_pin_still_required(frozen_tree):
+    previous = frozen_tree / PREVIOUS
+    assert json.loads(previous.read_bytes())["laws"] == json.loads((frozen_tree / MANIFEST).read_bytes())["laws"]
+    previous.write_bytes(previous.read_bytes() + b" ")
+    assert validator.frozen_work_laws_errors(frozen_tree) == ["frozen_work_manifest_changed:" + PREVIOUS]
 
 
 def test_actual_current_revision_and_both_packaged_copies_match():
