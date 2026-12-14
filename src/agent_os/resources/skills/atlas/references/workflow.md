@@ -189,6 +189,9 @@ criteria, and owner.
 
 ## Evidence and checks
 
+For a retained run, use its frozen Work and method body, including assigned
+`foundation_guidance`. Do not replace that snapshot with a newer release.
+The following current-source guidance applies to work without a retained pin.
 At start/resume, read the actual body from `agentos workflow guidance`, reusing
 the same current body if already returned by entry. If the CLI is unavailable,
 read **Solution integrity** and **Project development** in AgentOS `docs/PROCESS.md`, also shipped as

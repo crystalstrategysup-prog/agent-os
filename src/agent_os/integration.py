@@ -8,6 +8,7 @@ import os
 import re
 from pathlib import Path
 
+from .installation_coverage import inventory
 from .safeio import (
     GateError,
     atomic_bytes,
@@ -223,7 +224,7 @@ def install(
     )
     for source_root in source_roots:
         for src in sorted(source_root.rglob("*")):
-            if not src.is_file():
+            if not src.is_file() or "__pycache__" in src.relative_to(source_root).parts:
                 continue
             rel = src.relative_to(resources / "skills").as_posix()
             target = within(skills_home, rel)
@@ -266,7 +267,7 @@ def install(
         "activation_status": "MANUAL_WORKFLOW_NO_HOOKS",
         "native_hooks": "DISABLED",
         "hook_files_changed": False,
-        "managed_files": {**(managed if agents_only or selected is not None else {}),
+        "managed_files": {**managed,
                           **{p: sha(d) for p, d in paths.items()}},
         "agents_only": agents_only,
         "skill_selection": {
@@ -283,14 +284,13 @@ def install(
         ),
     }
     if not apply or conflicts:
+        report["installation_coverage"] = inventory(
+            resources, skills_home, agents, paths, managed, applied=False,
+        )
         return report
     report["status"] = "INSTALLED_MANUAL_WORKFLOW"
     report["at"] = now()
-    receipt_bytes = (
-        json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
-    ).encode()
     to_write = [(Path(name), data, observed[name]) for name, data in paths.items()]
-    to_write.append((receipt_path, receipt_bytes, receipt_before))
     with lock(within(user_home, "state/integration.lock")):
         if journal.exists():
             raise GateError("integration_recovery_required_replan")
@@ -299,10 +299,13 @@ def install(
         for path, _, original in to_write:
             if _current_bytes(path) != original:
                 raise GateError("integration_target_changed_replan:" + str(path))
+        if _current_bytes(receipt_path) != receipt_before:
+            raise GateError("integration_target_changed_replan:" + str(receipt_path))
         records = []
-        for path, data, original in to_write:
+
+        def record(path, data, original):
             if original == data:
-                continue
+                return
             backup_rel = None
             if original is not None:
                 backup_rel = (
@@ -325,19 +328,34 @@ def install(
                     "backup": backup_rel,
                 }
             )
-        atomic_json(
-            journal,
-            {
-                "schema": "agentos.integration-transaction/v1",
-                "codex_home": str(codex_home),
-                "skills_home": str(skills_home),
-                "files": records,
-            },
-        )
+        for path, data, original in to_write:
+            record(path, data, original)
+        transaction = {
+            "schema": "agentos.integration-transaction/v1",
+            "codex_home": str(codex_home),
+            "skills_home": str(skills_home),
+            "files": records,
+        }
+        atomic_json(journal, transaction)
         try:
             for path, data, original in to_write:
                 if original != data:
                     atomic_bytes(path, data)
+            # Observe unselected files after the selected writes. A stale
+            # neighbour affects coverage, never authorizes an extra write.
+            report["installation_coverage"] = inventory(
+                resources, skills_home, agents, paths, managed, applied=True,
+            )
+            receipt_bytes = (
+                json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+            ).encode()
+            if _current_bytes(receipt_path) != receipt_before:
+                raise GateError("integration_target_changed_replan:" + str(receipt_path))
+            record(receipt_path, receipt_bytes, receipt_before)
+            atomic_json(journal, transaction)
+            if receipt_bytes != receipt_before:
+                atomic_bytes(receipt_path, receipt_bytes)
+            to_write.append((receipt_path, receipt_bytes, receipt_before))
             for path, data, _ in to_write:
                 if _current_bytes(path) != data:
                     raise GateError("integration_readback_failed:" + str(path))
@@ -358,11 +376,23 @@ def command(argv: list[str], home: Path) -> tuple[dict, int]:
                    help="Update the managed instruction block without copying skills.")
     p.add_argument("--skill", action="append", dest="skills", metavar="NAME",
                    help="Copy only this exact shipped skill; repeat for more. Incompatible with --agents-only.")
+    p.add_argument("--require-coverage", action="store_true",
+                   help="Read-only acceptance of this managed installation and process PATH. "
+                        "Exit nonzero on unknown or incomplete coverage.")
     a = p.parse_args(argv)
+    if a.require_coverage and (a.apply or a.skills):
+        raise GateError("integration_coverage_read_only_no_selection")
     codex_home = a.codex_home
     if codex_home is None:
         env_home = os.environ.get("CODEX_HOME", "").strip()
         codex_home = Path(env_home) if env_home else Path.home() / ".codex"
     result = install(codex_home, a.skills_home, home, apply=a.apply,
-                     agents_only=a.agents_only, skills=a.skills)
+                     agents_only=a.agents_only or a.require_coverage, skills=a.skills)
+    if a.require_coverage:
+        coverage = result.get("installation_coverage")
+        if result["status"] != "PLANNED" or coverage is None:
+            return result, 2
+        # A dry-run validates existing bytes. Never accept a projected install.
+        result["status"] = coverage["status"]
+        return result, 0 if coverage["status"] == "MATCHED" else 2
     return result, 0 if result["status"] in {"PLANNED", "INSTALLED_MANUAL_WORKFLOW"} else 2

@@ -1,3 +1,9 @@
+# 0.8.0rc2091 — Verify installed skills after a selective update
+
+- Codex integration now checks all managed skills, detects stale files and duplicate registrations, and reports the launch path for the invoking process. Unselected files keep their ownership and contents.
+- Use `agentos integrate codex --require-coverage` in each intended environment. This read-only check exits nonzero when coverage is incomplete or unknown. A successful selected update still covers only the requested operation.
+- Atlas preserves retained method snapshots. Keep previous releases and owner backups. Existing sessions require separate adoption checks.
+
 # 0.8.0rc2090 — Resume the next integration check
 
 - Guidance and engineering contexts index complete sections within their original text. Retained responses without the index remain readable. The new instructions preserve uncertain operations and distinguish a tool error from a product failure.

@@ -48,13 +48,15 @@ def verify(wheel: Path, overlay: Path | None = None) -> dict:
         raise ValueError("wheel_required")
     runs = []
 
-    def run(argv):
+    def run(argv, *, path=None):
         env = {
             **os.environ,
             "PIP_NO_INDEX": "1",
             "PIP_DISABLE_PIP_VERSION_CHECK": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
         }
+        if path is not None:
+            env["PATH"] = path
         r = subprocess.run(
             [str(x) for x in argv],
             capture_output=True,
@@ -433,6 +435,18 @@ cache.write_bytes(be._code_to_timestamp_pyc(compile(payload, str(module), 'exec'
             ]
         )
         assert result["hook_trust_changed"] is False
+        # Test a real fresh PATH invocation in the fixture's own process context.
+        checked = run(
+            ["agentos", "--home", newuser, "integrate", "codex",
+             "--codex-home", t / "fixture-codex", "--skills-home", t / "fixture-skills",
+             "--require-coverage"],
+            path=str(agent.parent) + os.pathsep + os.environ.get("PATH", ""),
+        )
+        coverage = checked["installation_coverage"]
+        assert coverage["status"] == "MATCHED", coverage
+        assert coverage["phase"] == "BEFORE_APPLY"
+        assert coverage["matched"] == len(result["managed_files"])
+        assert coverage["entrypoint"]["resolved"] == str(agent.resolve())
         resources = run([agent, "resources", "--list"])
         assert (
             "skills/agentos-project-entry/SKILL.md" in resources["files"]

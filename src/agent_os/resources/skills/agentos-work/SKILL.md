@@ -34,6 +34,10 @@ The archive includes generated `BUILD.json`; that file is not a source member.
 The release label alone is not a verified build or proof of current-session
 adoption. Preserve a prior installed skill until its separately authorized
 update; this source does not install, upgrade or restart personal sessions.
+For AgentOS rollouts, a selected apply covers only that operation. For each
+managed Codex context, check the ordinary launch environment and require
+exit zero from `agentos --home USER integrate codex --require-coverage`
+with its effective homes. Verify other declared contexts separately.
 Read the actual shared method through `agentos workflow guidance --method
 external-journal`, or its marked PROCESS section in the selected core. Keep the
 saved development level/scope. Follow [external-journal.md](references/external-journal.md)

@@ -34,6 +34,13 @@ Follow `docs/UPDATE_VERIFICATION.md` across plan and apply. Match the
 installed path and hash to the qualified candidate, then verify a bounded
 dependent request through its useful result for each affected consumer.
 Keep untested consumers visible in the existing journal.
+For final acceptance of each managed context run
+`agentos --home USER integrate codex --require-coverage` with the effective
+homes. Require exit zero. The selected `files` count cannot establish coverage.
+Read `installation_coverage` from the integration in the normal launch
+environment. A selected transaction can succeed with stale managed skills.
+Check all previously managed components and actual CLI resolution per context
+before reporting rollout completion. Keep unresolved scopes explicit.
 After a core switch, refresh only changed managed AGENTS/skills; preserve a
 conflicting target rather than forcing an unchanged rewrite. Test new CLI
 processes; a fresh native client is needed only for changed client integration

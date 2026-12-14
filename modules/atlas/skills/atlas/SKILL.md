@@ -54,6 +54,9 @@ space nor authorizes deletion. No duplicate matrix or per-file report is needed.
 Read [quickstart.md](references/quickstart.md) for daily work,
 [modularity.md](references/modularity.md) for module/API/build/deployment boundaries,
 and [operations.md](references/operations.md) for exact methods and parameters.
+For a retained run, use its frozen Work and method body, including assigned
+`foundation_guidance`. Do not replace that snapshot with a newer release.
+The following current-source guidance applies to work without a retained pin.
 At start and continuation, read the body returned by the effect-free
 `agentos workflow guidance`: **Project development** is the default. If unavailable,
 read **Solution integrity** and that method section of AgentOS `docs/PROCESS.md`, or installed

@@ -90,6 +90,38 @@ supports rollback and interrupted-operation recovery; concurrent changes are
 not overwritten. Backups live under `USER/backups/integration`. Client config,
 auth, model, and trust stores are untouched.
 
+The exit code and `status` cover the requested transaction only. Read
+`installation_coverage` on every integration. A plan inspects the current
+files before proposed writes. Apply reports the observed state after writing.
+For a release check use the effective Codex and skills homes, in the user's
+ordinary shell. Check `command -v agentos`, run `agentos --version` and
+`agentos work identity`, then inspect the integration result for that context.
+It checks the current process PATH against this installation without executing
+an arbitrary PATH candidate. `MATCHED` is scoped to those files and that
+process PATH. `NOT_READY` means a concrete mismatch, `UNKNOWN` means
+insufficient evidence. Neither validates whole-installation readiness. Other shells, separately invoked roots and open
+clients require their own evidence.
+
+For final acceptance run `agentos --home USER integrate codex --require-coverage`
+in that same launch environment with the applicable `--codex-home` and
+`--skills-home`. This read-only check selects the effective AGENTS file
+and inventories the existing managed set. It exits zero only for `MATCHED`.
+A missing receipt, recovery pending, unknown ownership or a stale file leaves
+acceptance open. Use ordinary plans and explicit apply to repair; do not
+combine the check with `--apply` or `--skill`.
+
+The inventory covers selected paths and all previously managed skills,
+including new files in those skills. Optional skills without management
+history stay outside this scope. A missing or stale managed skill can be
+refreshed with an explicit `--skill NAME` after reviewing its plan.
+Reconcile conflicts, unknown paths and ownership separately. Never overwrite
+private links, add global aliases for separate contexts, or treat an
+incomplete inventory as whole-installation acceptance. A historical AGENTS
+alias is counted once only when it names the same effective instruction file.
+The same skill registered in both homes is an alias if the directory identity
+matches. Independent copies report `DUPLICATE_REGISTRATION` even with equal
+content. Resolve ownership before changing registrations.
+
 Even `--skill NAME` includes the shared file in `agents_selected`. Compare the
 proposed hash in `managed_files` with the current hash for that path, or record
 that the file will be created. Absolute resource paths in the generated block
