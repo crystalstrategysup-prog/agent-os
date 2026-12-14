@@ -1,5 +1,5 @@
 {
-  "build_id": "agentos-work-0.8.0rc2091-28c28f2951b7a584",
+  "build_id": "agentos-work-0.8.0rc2092-28c28f2951b7a584",
   "content_digest": "28c28f2951b7a58467823ac4ca4a27b58f4fbc0d0c68ba20f6b15e24153cd09a",
   "files": {
     "SKILL.md": {
@@ -41,5 +41,5 @@
   },
   "schema": "agentos.work-build/v1",
   "skill_id": "agentos-work",
-  "version": "0.8.0rc2091"
+  "version": "0.8.0rc2092"
 }

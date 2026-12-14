@@ -1617,12 +1617,12 @@
       "contract": "Export a frozen legacy prefix and the entire newer journal to an exclusive private directory."
     }
   ],
-  "distribution_version": "0.8.0rc2091",
+  "distribution_version": "0.8.0rc2092",
   "global_options": [
     "--home",
     "--user-home"
   ],
-  "release": "0.8.0rc2091",
+  "release": "0.8.0rc2092",
   "schema": "agentos.cli-contract/v1",
   "standard_exit_codes": {
     "0": "completed command or plan",
