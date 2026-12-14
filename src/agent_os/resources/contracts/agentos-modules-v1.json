@@ -19,7 +19,7 @@
       "pins": [
         {
           "path": "skills/atlas/SKILL.md",
-          "sha256": "89e2cb9f0c9076b4d07adb8f036c08e0420ccf7326ea622e030935cdd3eaea46"
+          "sha256": "8a1324c295eff752eb839e043e8fc24af4c2066cc07f628ae1b5f75a1301da85"
         },
         {
           "path": "skills/atlas/scripts/atlas.py",
