@@ -4,8 +4,8 @@
     "setuptools": "84.2.1",
     "wheel": "0.48.0"
   },
-  "sdist_sha256": "60cf060031d77e35a3eb7ae6c2ea9070ea3dec1ed3c557e1c035ad0abbcfa42b",
+  "sdist_sha256": "4987ffded99146879e4d193ecddfdb2788907b54d1787523799fbe9bff1a410c",
   "source_date_epoch": 1797206400,
   "version": "0.8.0rc2091",
-  "wheel_sha256": "8e0ade90dfeb9fff0518ef186c0a102f9f507470d04164098037391dbd654569"
+  "wheel_sha256": "d318c3895845e2a1299c944205dbd4f652a3779df060c7497537715c8a906355"
 }
