@@ -1,3 +1,9 @@
+# 0.8.0rc2098 — Hourly review and blocked goal succession
+
+- Review current role observations through the immediate supervisor and keep independent work visible.
+- Require release of the old writer and a verified successor with a fresh Goal, receipt and observed start before archival.
+- Ship hourly architect guidance, direct role ownership and a runnable succession example. Scheduling and session operations use the coordinator's existing supported routes.
+
 # 0.8.0rc2097 — Restore default guidance
 
 - Supersedes rc2096, which exceeded the maximum size of the default development section.

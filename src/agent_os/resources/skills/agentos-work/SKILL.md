@@ -51,6 +51,24 @@ Where available, use `python -m agent_os.investigation --verification-plan PLAN.
 for multi-criterion decisions. Otherwise use the same rules in the current
 journal. No new log or planner invocation is required for each small edit.
 
+## Hourly architecture and blocked goals
+
+The architect reviews the current board, observed results and affected documentation
+hourly without a native Goal, then assigns the next work to direct report leads.
+A lead supervises dispatchers and a dispatcher supervises executors. Keep independent
+work moving through the existing roles. Follow the current runtime's
+`docs/WORK_COORDINATION.md#hourly-architecture-review-and-blocked-goal-recovery`
+and use `python -m agent_os.investigation --succession-plan REQUEST.json` to review
+supplied observations. This command creates no schedule or worker.
+
+For a blocked subordinate Goal, verify whether authorized independent work exists.
+Preserve a user pause and reconcile unknown effects or writers first. Refresh the
+handover and release the former writer before allowing a successor to write.
+Give the successor a fresh active Goal retaining the original objective and remainder.
+Verify its receipt and observed work before archiving the former session. Preserve
+role identity and unresolved attempts. Repeated replacements under the same blockage
+require review by the immediate supervisor. Review guidance grants no new authority.
+
 ## Outcome delivery
 
 Start with the user-visible result and a run that could disprove readiness.
