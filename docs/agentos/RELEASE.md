@@ -23,3 +23,7 @@ Require affected registered tests, independent diff/privacy/resource review, det
 Managed target installation and owner-overlay adoption are separately checked effects with current authority, backups and pointer/readback. Existing chat adoption and business behavior remain open until observed. No installation, publication, voice loading or fleet acceptance is claimed by this plan.
 
 Sources: docs/RELEASE.md, docs/RELEASE_PACKAGE.md and docs/INSTALL_UPDATE.md. No GitHub Actions, hooks, credential or global policy changes.
+
+## Outcome delivery correction · rc2097
+
+The rc2096 default method exceeded its section size limit. Use rc2097, which links to the same instructions within the existing bound. Verify the default method itself on the built artifact before activation. Keep the preceding working release available.

@@ -1,3 +1,8 @@
+# 0.8.0rc2097 — Restore default guidance
+
+- Supersedes rc2096, which exceeded the maximum size of the default development section.
+- Keep the existing size limit, all work laws and the full outcome delivery method. Exercise the default guidance loader as part of delivery regression.
+
 # 0.8.0rc2096 — Outcome delivery
 
 - Plan the next useful attempt across independent blockers, events and worker assignments.
