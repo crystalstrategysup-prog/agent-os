@@ -1,5 +1,9 @@
 # Guarded session architecture
 
+## Adaptive coordination · rc2094
+
+Keep the journal authoritative. Derive capacity from the existing roadmap, personal queues, reservations, reviews and unknown attempts. Compare disjoint demand with reusable lanes, favor local balancing and provide a bounded decision to the Chief. Recompute on changed evidence in the current work loop. No timer, second scheduler or session mutation.
+
 ## Bounded verification · rc2093
 
 ADR: reuse the existing investigation module. Goal → named criteria with dependency keys → finite, read-only recommendations → executor → existing result journal. Avoid a background scheduler and a global retry counter. The caller owns evidence and affected dependency selection. Keep mandatory platform and release checks.

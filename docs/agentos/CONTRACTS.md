@@ -1,5 +1,9 @@
 # Guarded session contracts
 
+## Adaptive coordination · rc2094
+
+Add advisory capacity to the active sessions next/poll view for roadmaps. Preserve existing actions and event formats. Bind each recommendation to revision, visible blockers and ownership. A repeated read is never a second sample. Keep fixed team profiles, writer exclusions, qualification, authority and delivery receipts.
+
 ## Bounded verification · rc2093
 
 The optional --verification-plan JSON command in agent_os.investigation accepts agentos.verification/v1. Invalid records are blocked. The planner never performs a check, changes a client setting or accepts a release. Existing planning interfaces and retained runs keep their meaning.

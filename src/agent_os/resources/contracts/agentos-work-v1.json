@@ -1,10 +1,10 @@
 {
-  "build_id": "agentos-work-0.8.0rc2093-2df9dcabb2423402",
-  "content_digest": "2df9dcabb2423402582b63d0adaf4c6c39acd72354b8eb06dbcad488d41fa70e",
+  "build_id": "agentos-work-0.8.0rc2094-99e145b9dffcfdce",
+  "content_digest": "99e145b9dffcfdcecc0079fb6ee72c5d61fb186435439e6ab31c0bab578f7868",
   "files": {
     "SKILL.md": {
-      "bytes": 43184,
-      "sha256": "bc0e20c2157ee9563880bbf3abacb6233a1cb54a7140c38b7a219d5ebd86fd08"
+      "bytes": 46154,
+      "sha256": "f6a8e2177994e8d79af1b142658b1311a500aad5b36c73d2f7c80b490267be52"
     },
     "agents/openai.yaml": {
       "bytes": 657,
@@ -41,5 +41,5 @@
   },
   "schema": "agentos.work-build/v1",
   "skill_id": "agentos-work",
-  "version": "0.8.0rc2093"
+  "version": "0.8.0rc2094"
 }

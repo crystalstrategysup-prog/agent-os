@@ -1,5 +1,9 @@
 # Guarded launch security
 
+## Adaptive coordination · rc2094
+
+Capacity advice is untrusted for execution. Recheck current authority, original attempts, dependency acceptance, scope leases, worker capabilities, limits and supervisor orders before acting. Never treat an idle suggestion as permission to stop a session.
+
 ## Bounded verification · rc2093
 
 Evidence declarations are untrusted planning input. An unknown effect blocks replay even when its input key changes. Defer privileged actions to existing authorization checks. This release has no hooks, network collector or configuration writer.

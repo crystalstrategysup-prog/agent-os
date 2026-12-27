@@ -1,5 +1,9 @@
 # AgentOS source dossier
 
+## Adaptive coordination · rc2094
+
+rc2093 places roadmap items and shows personal queue heads. Multiple documents may describe one writer, and a ready backlog can coexist with a review backlog. The Chief needs one assessment over the same revision before changing team size.
+
 ## Bounded verification · rc2093
 
 The rc2092 implementation can compare individual runs but cannot select the next check across a goal. The new release adds a pure decision over the current criterion set. Local execution, browser instructions and actual settings remain distinct.

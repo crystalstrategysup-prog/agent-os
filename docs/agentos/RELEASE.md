@@ -1,5 +1,9 @@
 # Guarded launch release plan
 
+## Adaptive coordination · rc2094
+
+Build the rc2094 source, wheel and Work distribution on the rc2093 baseline. Submit the pinned candidate for review via the canonical repository. Keep the previous build selectable. No in-place upgrade, chat restart or live throughput claim.
+
 ## Bounded verification · rc2093
 
 Build the pinned wheel and source from the reviewed public commit. Verify clean install and isolated rollback. Update selected managed consumers and compare saved Work exports. Retain the prior pointer and prior browser packages for rollback. Never republish private variants.

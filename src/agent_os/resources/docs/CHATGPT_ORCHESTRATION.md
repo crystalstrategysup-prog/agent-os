@@ -1,5 +1,7 @@
 # ChatGPT development orchestration
 
+At dispatch, release, review and stalls, the Chief applies [adaptive staffing](WORK_COORDINATION.md#adaptive-staffing) to the current board. Preserve fixed roles and execution limits.
+
 For new effects from 0.8.0rc2084, native Astra requires the observed Chat/Pro
 surface. Ordinary Chat executes its own work on the assigned effort and the
 penultimate visible model. Terminal launch, resume, recovery and Work cannot
