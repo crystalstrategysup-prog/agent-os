@@ -547,37 +547,39 @@ that the audit was performed nor that the project works.
 
 ## Project development
 
-Use this method to advance the whole project to the user's result through
-understandable plans and working increments. It applies to ordinary development,
-features and policy work. The canonical text is this marked section of
-`docs/PROCESS.md`; read its current body through `agentos workflow guidance`,
-or directly from the selected source or installed resource when the CLI is
-unavailable. Apply the shared [Solution integrity](#solution-integrity) laws at
-every level; guidance includes their current body before this method. When
-reading the document directly, read both sections. Continue the existing project
-and writer, using the current plan.
+For development, features and policy, advance the user's goal in planned
+working increments with the current project, writer and plan. At every level
+read this canonical section and [Solution integrity](#solution-integrity)
+via `agentos workflow guidance` or, if unavailable, both sections in the
+selected source or installed `docs/PROCESS.md`.
 
-For material allocations and completion, use [Workspace hygiene](#workspace-hygiene).
-
-At development entry/resume, read **Optional external journal** through
-`agentos workflow guidance --method external-journal`, or its marked section.
-Default NONE has no external effects; retain the scoped choice.
+Use [Workspace hygiene](#workspace-hygiene) for material allocations and completion.
+At entry/resume read **Optional external journal** via
+`agentos workflow guidance --method external-journal` or its marked section.
+Retain the scoped choice. Default NONE has no external effects.
 [Operational contract](EXTERNAL_JOURNAL.md)
 
 At first engagement, read [WORK_ENVIRONMENT](WORK_ENVIRONMENT.md) once.
 Reuse the current introduction and restore relevant parts after context loss;
 the frozen laws remain the acceptance standard.
 
-Before substantial work with material uncertainty about the project's state,
-direction or dependencies, use **Project diagnostics** through
-`agentos workflow guidance --method project-diagnostics`: temporary level 0
-preserves the selected 1–5 level and returns to it after a current dossier,
-findings and next action are recorded. Resume an active pass across sessions.
-At significant milestones review changed evidence and diagnose the affected
-scope when needed; do not launch a full audit after every increment or repeat
-unchanged inventory. Explicit newer owner level choices prevail on return.
-Diagnostics clarifies the next step; it does not require fixing every finding
-before continuing, replace product acceptance or grant authority.
+Before substantial work with material uncertainty in state, direction or
+dependencies use **Project diagnostics** via
+`agentos workflow guidance --method project-diagnostics`. Resume across sessions.
+After recording a current dossier, findings and next action, return from
+temporary level 0 to the saved 1–5 level or newer explicit owner choice.
+Review milestone changes and diagnose only affected scope as needed. Avoid
+repeating unchanged inventory. Diagnostics grants no authority, requires no
+blanket fixes and cannot replace product acceptance.
+
+### Bound verification to the outcome
+
+Prefer Low on eligible models for bounded execution. Keep explicit settings,
+risk floors and required checks. Check only affected outcomes and dependencies.
+Reuse valid passes. Diagnose failure locally at Microscope depth 5, repair
+and recheck. Review the mechanism after one failed repair. Reconcile unknown
+effects before retry. Stop once all criteria have current proof. For multiple
+criteria see python -m agent_os.investigation --verification-plan PLAN.json.
 
 ### Development level: 1–5, default 1
 

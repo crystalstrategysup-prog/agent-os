@@ -1,5 +1,9 @@
 # Guarded session contracts
 
+## Bounded verification · rc2093
+
+The optional --verification-plan JSON command in agent_os.investigation accepts agentos.verification/v1. Invalid records are blocked. The planner never performs a check, changes a client setting or accepts a release. Existing planning interfaces and retained runs keep their meaning.
+
 Keep explicit schema identities and mirrored packaged resources. The existing CLI and session-discovery contracts remain compatible; a legacy launch lacking required qualification must return a clear unsupported/unknown outcome instead of dispatching work.
 
 The new request binds exact executor/version, inherited settings, workspace, required capabilities, original goal/acceptance/answers and current authority. Only configuration reads, bounded model-list pagination, thread start without override setters and exact text turns are allowed. Match canonical model identifiers; retain an unconfigured provider as unconfigured until actual startup identifies it. Never guess defaults or silently change model, provider, auth or permissions.

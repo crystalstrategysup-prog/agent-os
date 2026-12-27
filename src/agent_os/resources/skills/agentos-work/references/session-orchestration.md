@@ -194,7 +194,7 @@ independent work while its exact obligation stays open.
 Each hired Chat or Work parent coordinates a scoped roadmap and controls its
 own native workers. A hired Chat uses GPT-6.2 Astra workers with effort
 selected for each task. A hired Work parent uses GPT-6.2 Sol workers, with
-sufficient effort, normally medium or high. Delegate each substantive item
+sufficient effort, Low for bounded work where supported, higher for justified risk. Delegate each substantive item
 to its responsible native worker, record the bound `child_result`, artifact,
 activity and release, then submit the **parent's** RESULT. The Chief's three
 helpers monitor the hired parents and check their parent-level results. Return

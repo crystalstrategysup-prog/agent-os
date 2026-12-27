@@ -1,5 +1,9 @@
 # Guarded launch security
 
+## Bounded verification · rc2093
+
+Evidence declarations are untrusted planning input. An unknown effect blocks replay even when its input key changes. Defer privileged actions to existing authorization checks. This release has no hooks, network collector or configuration writer.
+
 Assets: public source/contracts, immutable release identities, selected private knowledge, current executor authority and durable task evidence. Public packages must contain no credentials, owner/host identifiers, private report routes, user overlay, transcripts or runtime/task records.
 
 Threats: premature business dispatch, guessed defaults or aliases, wrong binary/account, stale receipts, incorrect Screen/worker identity, duplicate writers, arbitrary RPC methods, leaked provider diagnostics and false acceptance. Bound requests, metadata, pagination, deadlines, tool probes and retained identities; refuse unsupported dependent actions.

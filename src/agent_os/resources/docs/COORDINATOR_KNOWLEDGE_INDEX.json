@@ -16,7 +16,7 @@
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "bdcb1da7d9a337bd2ea5f4e524c7dfaffcc88fb6236c6fe72fa2ec936290b9c4",
+      "sha256": "1276266826d65a8dd8d066316334f38afff50f4782a641d53ed7f022e481cb79",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -52,7 +52,7 @@
     {
       "id": "model_selection",
       "path": "MODEL_SELECTION.md",
-      "sha256": "df7869f46d2a9955a5df9f5eaef8b16c39bd0f2d3c517fd0ac1875e970205bfa",
+      "sha256": "4ac0b67c7a3c55fcb6ce18d635e34a80b43078bc9dcced677c6e8acd285c7902",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,7 +100,7 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "c725898d2607ff0cc84122627df65a65fe5cc0facee740a80e5a876db8205345",
+      "sha256": "5d6edd65d1adf2e1ff5dbe8428985eea6c28ec618a98ff066dd38bf197f25152",
       "status": "SOURCE_CONTRACT"
     },
     {

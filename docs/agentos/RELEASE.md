@@ -1,5 +1,9 @@
 # Guarded launch release plan
 
+## Bounded verification · rc2093
+
+Build the pinned wheel and source from the reviewed public commit. Verify clean install and isolated rollback. Update selected managed consumers and compare saved Work exports. Retain the prior pointer and prior browser packages for rollback. Never republish private variants.
+
 Prepare a versioned public patch successor of canonical 0.7.0 after exact candidate review. Keep source, distribution, CLI/MCP metadata and current documentation surfaces consistent. Historical releases/evidence remain immutable.
 
 Require affected registered tests, independent diff/privacy/resource review, deterministic offline artifacts, verified wheel payload and an isolated install/rollback rehearsal. Publish only the reviewed public allowlist through the canonical community repository. Never export the private curator archive or local task/session/host evidence. Read back the exact annotated tag, release and downloaded asset hashes.

@@ -1,5 +1,9 @@
 # Guarded session onboarding
 
+## Bounded verification · rc2093
+
+For bounded execution, read the verification decision in PROCESS and the worked example in docs/development/BOUNDED_VERIFICATION.md. Use the installed Work policy when a terminal is unavailable. Preserve assigned settings and prior run bindings.
+
 Read README.md and AGENTS.md, then only the relevant architecture, contracts and workflow documents. Ordinary questions, searches and read-only audits need no project registration. Actual changes require current documentation, explicit questions/enter, READY, exact approved checks and an honest close or checkpoint. Reuse verified answers.
 
 For session creation read docs/SESSION_LAUNCH.md and docs/SCREEN_LAUNCH.md from the verified current core. Select an exact already approved executable/version in its inherited context; configuration, model catalog, actual startup and harmless probes must agree before work. Legacy clients lacking support return an explicit gap.

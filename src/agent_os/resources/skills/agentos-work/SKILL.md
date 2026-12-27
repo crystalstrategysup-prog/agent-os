@@ -24,6 +24,33 @@ assignment requires observed Chat/Pro. Ordinary Chat works directly using the
 assigned effort and the penultimate visible model. Host launch, restart and
 recovery cannot select Astra.
 
+### Bound verification to the outcome
+
+For new bounded execution with a clear acceptance criterion, prefer Low on
+the latest eligible model when supported and permitted. Preserve explicit
+settings, required role profiles, risk floors and the development level.
+Keep architecture and independent review explicit. Never change an active
+model or claim a requested setting was applied without readback.
+
+1. Name the user-visible outcome, critical failure and mandatory checks.
+   Identify which decision the next check could change. Start with the
+   smallest affected path and its relevant integration boundary.
+2. Reuse verified passes for unchanged inputs while valid. Recheck affected
+   dependents when inputs change. Keep required fresh, release, safety and
+   user-requested checks. Do not re-save unchanged artifacts to refresh proof.
+3. At a failure, use Crystal Microscope depth 5 on that question only.
+   Find a discriminating counterexample, repair locally and check the affected
+   path. If the same criterion still fails after one repair, review the
+   mechanism or get an independent review before further edits. Carry this
+   history across builds. Higher effort requires a concrete unresolved reason.
+4. Reconcile an unknown effect without replay. Hold blocked work and continue
+   independent work. When every criterion has current evidence, stop testing,
+   deliver the result and perform required closeout. Do not add optional work.
+
+Where available, use `python -m agent_os.investigation --verification-plan PLAN.json`
+for multi-criterion decisions. Otherwise use the same rules in the current
+journal. No new log or planner invocation is required for each small edit.
+
 ## Release identity and method source
 
 This is the release-managed portable Work skill shipped with AgentOS. Read
@@ -259,8 +286,8 @@ journal's original protocol when resuming earlier runs.
 
 Each hired Chat or Work parent supervises its own native workers and chooses
 their effort for the task. Use GPT-6.2 Astra for a hired Chat's workers and
-GPT-6.2 Sol for a hired Work parent's workers, normally medium or high for
-Work. Assign independent substantive work to those workers, receive their
+GPT-6.2 Sol for a hired Work parent's workers, prefer Low for bounded
+Work when supported. Preserve required effort for planning and risk. Assign independent substantive work to those workers, receive their
 artifacts back at their own parent, then return the parent's progress or
 result to the Chief. The Chief's three assistants monitor hired parents;
 requests about a hired parent's workers go through that parent. When A

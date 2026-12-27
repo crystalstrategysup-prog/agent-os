@@ -1,6 +1,10 @@
 # AgentOS source dossier
 
-## Current method delivery stage on v0.8.0rc2089
+## Bounded verification · rc2093
+
+The rc2092 implementation can compare individual runs but cannot select the next check across a goal. The new release adds a pure decision over the current criterion set. Local execution, browser instructions and actual settings remain distinct.
+
+## Previous method delivery stage on v0.8.0rc2089
 
 The rc2089 method delivers full bodies, but a prefix can omit the selected method. Portable hygiene references point outside the archive.
 
