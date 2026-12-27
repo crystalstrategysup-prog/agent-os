@@ -1,5 +1,10 @@
 # AgentOS source roadmap
 
+## Blocked goal succession
+
+Level 1 source patch on rc2097. Define supplied observations, expose a local review through the existing investigation CLI, and verify blocked, paused, uncertain and replacement cases. Keep the previous delivery command working. A connected local example is the stage result. Live scheduling, session replacement and installation require separate observed execution.
+
+
 ## Outcome delivery · rc2096
 
 FULL scope, development level 1. One release maintainer. Define review inputs, integrate with the existing planner, run focused command and regression cases, verify wheel and Work, publish a stacked PR. Keep host activation separate. External journal NONE.
