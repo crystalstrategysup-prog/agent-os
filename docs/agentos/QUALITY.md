@@ -1,6 +1,10 @@
 # Guarded launch quality plan
 
-## Current method delivery stage on v0.8.0rc2089
+## Bounded verification · rc2093
+
+Exercise successful stopping, changed inputs, missing or stale evidence, independent work beside an uncertain effect, targeted repair, repeat failure and critical protections. A passed test is not authority to publish. Verify updated runtime and exported Work identity separately.
+
+## Previous method delivery stage on v0.8.0rc2089
 
 Verify complete UTF-8 sections through both guidance paths, the duplicate event and missing receipt counterexamples, both frozen pins and all local archive references. Keep acceptance and live adoption separate.
 

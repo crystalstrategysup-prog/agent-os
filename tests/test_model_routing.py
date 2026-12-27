@@ -74,7 +74,7 @@ def benefit(baseline="high"):
 @pytest.mark.parametrize(
     ("mode", "complexity", "role", "profile", "level"),
     [
-        ("implementation", "medium", "root", "coordinator", "medium"),
+        ("implementation", "medium", "root", "coordinator", "low"),
         ("implementation", "medium", "worker", "worker", "low"),
         ("classification", "low", "worker", "fast", "low"),
         ("review", "medium", "verifier", "reviewer", "medium"),
@@ -186,7 +186,7 @@ def test_no_automatic_family_switch_or_saved_profile_authority(inputs, family):
 
 def test_escalation_reason_and_measurable_acceptance_required(inputs):
     assert (
-        plan(inputs, role="root", escalation_reason=None)["selection_reason"]
+        plan(inputs, role="root", mode="planning", escalation_reason=None)["selection_reason"]
         == "ESCALATION_REASON_REQUIRED"
     )
     assert (
@@ -194,7 +194,7 @@ def test_escalation_reason_and_measurable_acceptance_required(inputs):
         == "QUALITY_ACCEPTANCE_REQUIRED"
     )
     assert (
-        plan(inputs, role="root", requested={"reasoning_effort": "L"})[
+        plan(inputs, role="root", mode="planning", requested={"reasoning_effort": "L"})[
             "selection_reason"
         ]
         == "BELOW_TASK_MINIMUM"

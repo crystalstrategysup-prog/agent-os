@@ -1,6 +1,10 @@
 # AgentOS source roadmap
 
-## Current method delivery stage on v0.8.0rc2089
+## Bounded verification · rc2093
+
+Level 1, FULL source scope. One source writer owns the decision, Work guidance and release pins. Verify the decision on a changed dependency and an unchanged neighbor, then verify package identity, install, read back each available client and record gaps. Use local receipts only. External journal NONE.
+
+## Previous method delivery stage on v0.8.0rc2089
 
 Use level 1. Check one shared example at the producer and consumer boundary. Verify full section recovery, portable links and retained evidence, then pass the exact commit to release review.
 

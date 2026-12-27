@@ -110,8 +110,8 @@ its owner and next action. Three cards or unused reports do not qualify adoption
 Each hired Chat or Work session owns its scoped roadmap. That parent assigns,
 monitors and receives from its own native workers. Chat delegates substantive
 work to GPT-6.2 Astra and chooses reasoning effort for each assignment. Work
-delegates it to GPT-6.2 Sol and chooses sufficient effort, normally medium or
-high. A worker reports its activity, result artifact and release to that same
+delegates it to GPT-6.2 Sol and chooses sufficient effort, Low for bounded execution
+when supported, higher for justified risk. A worker reports its activity, result artifact and release to that same
 parent. The parent verifies its scope and reports its own progress/RESULT to
 the Chief. Direct native control always runs through the owning session.
 Route instructions downward through the hired parent and return its results
@@ -230,7 +230,7 @@ provider-wide defaults, pricing, concurrency or guaranteed runtime identity.
 | --- | --- | --- | --- |
 | Main Chief | Chat, Pro selection read back | Three direct GPT-6.2 Astra assistants at Ultra for roadmap, controls and independent acceptance of parent results | Record only exposed child controls |
 | Hired Chat | Select Pro in its composer | Its own GPT-6.2 Astra workers; select reasoning effort for the task | Preserve the observed Chat setting |
-| Explicitly requested Work | Latest available Sol, medium normally, high for a justified difficult task | Own GPT-6.2 Sol workers, normally medium or high reasoning | Standard by default. Fast or Ultrafast requires the owner's explicit choice of that speed for this scope |
+| Explicitly requested Work | Latest available Sol, Low for bounded execution if supported, medium for planning, high for justified risk | Own GPT-6.2 Sol workers, Low for bounded work when permitted | Standard by default. Fast or Ultrafast requires the owner's explicit choice of that speed for this scope |
 | Terminal Codex CLI | Latest available Sol from the selected terminal's catalog, Astra only for a rare justified need | A bounded leaf can execute directly. A manager delegates independent substantive work where useful | Standard by default. Select Fast or Ultrafast only on the owner's explicit instruction |
 | Exceptional Work architecture | Astra only for a justified exceptional scoped assignment | Prefer Sol children within the Work effort ceiling | Standard, without acceleration |
 

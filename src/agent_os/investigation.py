@@ -280,6 +280,56 @@ def stage(*, tool, input_key, versions, repeat_reason=None, emit):
         emit(row)
 
 
+def criterion_plan(request):
+    """Plan checks for a supplied, complete criterion set. No execution or acceptance."""
+    if (type(request) is not dict or set(request) != {"schema", "criteria"}
+            or request["schema"] != "agentos.verification/v1"
+            or type(request["criteria"]) is not list or not 1 <= len(request["criteria"]) <= 256):
+        raise GateError("invalid_verification_plan")
+
+    def valid_key(value):
+        return type(value) is str and re.fullmatch("[a-f0-9]{64}", value)
+
+    seen = set()
+    rows = []
+    for item in request["criteria"]:
+        if type(item) is not dict or set(item) != {
+            "id", "input_key", "last_key", "outcome", "fresh", "failed_repairs"
+        }:
+            raise GateError("invalid_criterion")
+        name, current, last = item["id"], item["input_key"], item["last_key"]
+        state, fresh, failures = item["outcome"], item["fresh"], item["failed_repairs"]
+        if (type(name) is not str or not re.fullmatch("[a-zA-Z0-9_.-]{1,80}", name)
+                or name in seen or not valid_key(current)
+                or type(fresh) is not bool or type(failures) is not int or failures < 0
+                or type(state) is not str or state not in OUTCOMES | {"NEW"}
+                or (last is not None and not valid_key(last))
+                or (state == "NEW") != (last is None)
+                or (state == "NEW" and failures)):
+            raise GateError("invalid_criterion")
+        seen.add(name)
+
+        # Never let a changed dependency or clock erase an uncertain effect.
+        if state == "UNKNOWN":
+            action = "RECONCILE"
+        elif state == "BLOCKED":
+            action = "HOLD"
+        elif state == "NEW" or current != last:
+            action = "CHECK"
+        elif state == "FAIL":
+            action = "REVIEW" if failures else "REPAIR"
+        elif not fresh:
+            action = "CHECK"
+        else:
+            action = "SATISFIED"
+        rows.append({"id": name, "action": action,
+                     "microscope_depth": 5 if action in {"REPAIR", "REVIEW"} else None})
+
+    return {"schema": "agentos.verification-plan/v1",
+            "status": "STOP" if all(r["action"] == "SATISFIED" for r in rows) else "OPEN",
+            "criteria": rows, "execution_authorized": False}
+
+
 def current_environment():
     return {'python': sys.version, 'platform': platform.platform(), 'executable': sys.executable}
 
@@ -295,14 +345,19 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--update-plan', type=Path)
     mode.add_argument('--approach-plan', type=Path)
+    mode.add_argument('--verification-plan', type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.approach_plan is not None:
+        if args.verification_plan is not None:
+            result = criterion_plan(read_json_input(args.verification_plan))
+        elif args.approach_plan is not None:
             result = approach_decision(read_json_input(args.approach_plan))
         else:
             result = verification_plan(read_json_input(args.update_plan))
     except (GateError, ValueError, OSError):
         error = 'invalid_approach_plan' if args.approach_plan is not None else 'invalid_update_verification_plan'
+        if args.verification_plan is not None:
+            error = 'invalid_verification_plan'
         print(json.dumps({'status': 'BLOCKED', 'error': error}))
         return 2
     print(json.dumps(result, sort_keys=True))

@@ -1,5 +1,9 @@
 # Guarded session architecture
 
+## Bounded verification · rc2093
+
+ADR: reuse the existing investigation module. Goal → named criteria with dependency keys → finite, read-only recommendations → executor → existing result journal. Avoid a background scheduler and a global retry counter. The caller owns evidence and affected dependency selection. Keep mandatory platform and release checks.
+
 The public foundation remains host-neutral and separate from the private user overlay. Current source is the 0.7.1 candidate built on the canonical 0.7.0 baseline, including the reviewed guarded-launch correction. Publication and live adoption require separate verification.
 
 Provider-neutral session admission validates an explicit request, original goal, known answers, current authority, required capabilities and target gates. A Codex adapter reads inherited configuration and the complete bounded model catalog on one App Server stdio connection before thread creation. Actual startup readback and harmless tool evidence precede original work. GNU Screen owns a persistent worker and the same connection/thread; it does not detach after an immediate business command.

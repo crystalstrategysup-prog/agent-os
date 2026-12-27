@@ -1,3 +1,9 @@
+# 0.8.0rc2093 — Bounded verification
+
+- Plan checks per acceptance criterion, stop after current evidence, reconcile uncertain effects and review a failed local repair.
+- Prefer Low for bounded execution on supported routes. Explicit profiles, review and risk floors remain in force. No client configuration migration.
+- The Work skill and development method carry the same decision rule. See [usage and limitations](docs/development/BOUNDED_VERIFICATION.md).
+
 # 0.8.0rc2091 — Verify installed skills after a selective update
 
 - Codex integration now checks all managed skills, detects stale files and duplicate registrations, and reports the launch path for the invoking process. Unselected files keep their ownership and contents.

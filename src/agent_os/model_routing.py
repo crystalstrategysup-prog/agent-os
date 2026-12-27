@@ -209,7 +209,7 @@ def route_task(
         "high"
         if complexity in {"high", "critical"}
         else "low"
-        if execution and (role == "worker" or complexity == "low")
+        if execution and (role != "verifier" or complexity == "low")
         else "medium"
     )
     request = {} if requested is None else requested

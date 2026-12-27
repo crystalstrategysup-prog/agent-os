@@ -54,6 +54,12 @@ latest ranks refuse. The pure validator cannot authenticate its supplied records
 
 ## Effort and acceptance
 
+For new execution with explicit criteria, Low applies to both the root doing
+bounded work and its workers at low or medium complexity. Planning, independent
+review, high-risk work and fixed profiles retain their effort floors. A failed
+check calls for focused investigation before changing effort. See the bounded
+verification section in PROCESS. CLI plans do not alter client configuration.
+
 | Report code | Full setting | Initial task basis |
 |---|---|---|
 | L | low | Bounded execution/read/build/edit with a clear plan, tools and measurable checks. |
