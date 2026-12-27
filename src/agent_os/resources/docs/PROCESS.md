@@ -581,6 +581,13 @@ and recheck. Review the mechanism after one failed repair. Reconcile unknown
 effects before retry. Stop once all criteria have current proof. For multiple
 criteria see python -m agent_os.investigation --verification-plan PLAN.json.
 
+Use [outcome delivery](WORK_COORDINATION.md#outcome-delivery) for the earliest
+safe integrated attempt. Collect independent blockers together. Select a lead
+per component and verify goal and actual effort on reassignment. Rehearse
+scheduled work in isolation where feasible, preserving the live check. For a
+reusable method demonstrate a distinct second use of the same recipe. The
+optional --delivery-plan in agent_os.investigation reviews supplied evidence.
+
 ### Development level: 1–5, default 1
 
 The level sets a development mode, not completion percentage. The user may change

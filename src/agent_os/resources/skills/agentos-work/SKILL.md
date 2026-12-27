@@ -51,6 +51,55 @@ Where available, use `python -m agent_os.investigation --verification-plan PLAN.
 for multi-criterion decisions. Otherwise use the same rules in the current
 journal. No new log or planner invocation is required for each small edit.
 
+## Outcome delivery
+
+Start with the user-visible result and a run that could disprove readiness.
+Use the current board. At each material change record the last useful attempt,
+the first failing boundary, the next safe attempt and who owns it. Inspect
+independent prerequisites together, including live dependencies, rights and
+rollback. Request missing decisions early. A failure stops its dependent
+effects. Continue disjoint work, then try the nearest integrated path again.
+Track elapsed time to that attempt separately from actual execution and waits.
+
+Choose leadership per component. Honor owner selections, fixed settings,
+available capabilities and risk floors. These are roles, never automatic
+switches or permission to launch. Reassess as the cost of an error changes.
+
+- Standard. Low can lead and execute a well-defined task alone.
+- Handoff. Ultra prepares architecture, interfaces, roadmap, owners, dependencies,
+  acceptance and board. After an acknowledged transfer, a Low lead controls
+  staffing, integration, debugging and checks. Release the architect from the
+  daily loop. Return for final review after the working result and repairs.
+- Critical. Keep the selected expert in control through delivery when explicitly
+  chosen or justified by impact, poor reversibility, late detection or downstream
+  dependencies. Prefer eligible Low workers for bounded assignments. A risky
+  core does not determine the effort of every later consumer.
+
+Give each assignment a goal, measurable outcome and stop condition before
+execution. Reuse an appropriate active goal. Use native Goal where required,
+available and authorized, otherwise the existing task or assignment. Preserve
+paused and unrelated goals. At reassignment compare requested effort with the
+worker's own current turn, including reused workers. Flag unknown or mismatched
+effort before more work. Preserve existing results and reconcile active writers
+before any replacement. Never silently change settings.
+
+For a scheduled event, try the real handler with injected time and isolated
+data when safe. Include an adjacent boundary and a duplicate when material.
+Keep live scheduler evidence separate. After rehearsal use the next actual
+receipt or log, continuing ready work without holding the team in a sleep loop.
+Keep mandatory checks. For an extra repeat identify a changed input, unresolved
+risk or a bounded reliability question with a stopping rule. Reuse fresh evidence
+for unaffected paths. A critical path can warrant repeated checks.
+
+When the deliverable is a reusable method, preserve the source, adjustable
+parameters with units and limits, fixed rules, dependencies and reproduction
+steps. Demonstrate a second materially different use of the same recipe without
+copying its implementation. Compare both outputs with their references and
+record changes, effort and remaining limits. For example, drive a light trail
+from two different movements by varying its anchors, timing and falloff. Check
+the silhouette in motion on both. One polished example leaves reuse unproved.
+A one-off task requires no second example or extra architecture.
+
 ## Current board evidence
 
 Keep a stable title and one current build field on the existing board. On

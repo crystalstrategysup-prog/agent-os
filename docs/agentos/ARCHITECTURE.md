@@ -1,5 +1,9 @@
 # Guarded session architecture
 
+## Outcome delivery · rc2096
+
+Use the existing investigation command to combine criterion freshness with leadership, worker assignments, isolated event replay and reusable output evidence. Pure local decisions on supplied data. No scheduler, automatic tests, new writer or settings mutation.
+
 ## Current board evidence · rc2095
 
 Derive a bounded advisory from the registered stage text, reuse existing reads and expose conflicts in project responses. Keep approval, technical checks and product acceptance separate. Do not scan unrelated files or launch workers.

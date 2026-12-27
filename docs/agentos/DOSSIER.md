@@ -1,5 +1,9 @@
 # AgentOS source dossier
 
+## Outcome delivery · rc2096
+
+A passing sample can hide a missing reusable method. Serial discovery can defer independent prerequisites. A reused worker may still be on an earlier setting.
+
 ## Current board evidence · rc2095
 
 A reviewed stage can contain an old board title alongside new delivery rows. The structural digest checks bytes only. A child can also inherit a parent snapshot before working with a different setting.

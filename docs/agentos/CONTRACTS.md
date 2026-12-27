@@ -1,5 +1,9 @@
 # Guarded session contracts
 
+## Outcome delivery · rc2096
+
+The optional --delivery-plan reads agentos.delivery/v1. Each lane names a unique criterion in the existing verification plan. Worker settings are reported independently. A second configuration of the same recipe requires its own proof. Unknown effects and missing observations stay open.
+
 ## Current board evidence · rc2095
 
 Optional board_review indicates a label disagreement and carries only build labels. It grants no authority. Execution settings require a worker-specific turn. Missing or copied settings remain unknown.
