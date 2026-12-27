@@ -1,5 +1,9 @@
 # Guarded launch quality plan
 
+## Adaptive coordination · rc2094
+
+Check independent work against overlapping scopes, dependencies, idle workers, delayed review, uncertain attempts, pause and repeated reads. Compare actual journal transitions and validate Work, package references, installation and rollback separately.
+
 ## Bounded verification · rc2093
 
 Exercise successful stopping, changed inputs, missing or stale evidence, independent work beside an uncertain effect, targeted repair, repeat failure and critical protections. A passed test is not authority to publish. Verify updated runtime and exported Work identity separately.

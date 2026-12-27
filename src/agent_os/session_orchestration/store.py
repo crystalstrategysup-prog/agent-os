@@ -18,7 +18,7 @@ from ..handoff_store import (
     sync_directory,
 )
 from ..safeio import GateError, digest, identifier, sha
-from . import bootstrap_reference, codex_lanes, courier, ctq, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
+from . import capacity, bootstrap_reference, codex_lanes, courier, ctq, chief, chief_profile, chief_profile_review, feedback, reassignment, results, stall, supervision, supervisor_orders
 from .children import qualify_new_spawn
 from .execution import go_packet, reserves_parent, strict
 from .lifecycle import reduce_event
@@ -195,6 +195,8 @@ def queue(state, now, events=(), *, original_bindings=False):
             if lane['claim_available']:
                 actions.append({'action': 'claim_next_ctq_item', 'parent_id': lane['parent_id'],
                                 'queue_id': key, 'item_id': lane['worker_cursor']['next_item']})
+    if 'roadmap' in state:
+        view['capacity'] = capacity.assess(state, view, events)
     return view
 
 
@@ -371,6 +373,7 @@ class RunStore:
         if parent is not None:
             identifier(parent)
             require(parent in state['parents'], 'unknown_id')
+            result.pop('capacity', None)
             own = {key for key, task in state['tasks'].items() if task['parent_id'] == parent}
             if 'open_feedback' in result:
                 result['open_feedback'] = [issue for issue in result['open_feedback']
@@ -779,6 +782,8 @@ class RunStore:
                 result['continuation'] = {'revision': state['revision'], 'goal_status': progress['goal_status'],
                                           'actions': progress['actions'], 'cursor': progress['result_cursor'],
                                           'unread_results': progress['unread_results'], 'supervision': progress['supervision']}
+                if 'capacity' in progress:
+                    result['continuation']['capacity'] = progress['capacity']
                 if 'lanes' in progress:
                     result['continuation']['lanes'] = progress['lanes']
             return result

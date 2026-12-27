@@ -1,3 +1,9 @@
+# 0.8.0rc2094 — Adaptive coordination
+
+- Show disjoint ready work, personal queue moves, review pressure and uncertain attempts on the current roadmap.
+- Give the Chief and Work a rule for reassessing team size at work transitions. Preserve existing execution limits and ownership.
+- See [adaptive staffing](docs/WORK_COORDINATION.md#adaptive-staffing). No background scheduler or automatic launch.
+
 # 0.8.0rc2093 — Bounded verification
 
 - Plan checks per acceptance criterion, stop after current evidence, reconcile uncertain effects and review a failed local repair.

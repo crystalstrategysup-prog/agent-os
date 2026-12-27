@@ -51,6 +51,51 @@ Where available, use `python -m agent_os.investigation --verification-plan PLAN.
 for multi-criterion decisions. Otherwise use the same rules in the current
 journal. No new log or planner invocation is required for each small edit.
 
+## Adaptive staffing
+
+The Chief owns staffing throughout the job. Use the current board even for a
+small team. At entry, map architecture and roadmap sections to outcomes with
+one owner, inputs, acceptance, dependencies and an exclusive write scope. One
+specification can support several independent jobs. Several specifications
+sharing a writer may yield only one. Missing interfaces need design first.
+
+Reassess the affected branches at assignment, return, release, review, a
+changed dependency or deadline, and a stall. Read the current revision once.
+Use the Chief's capacity view where available, otherwise use the same rule
+with the existing board and journal. No extra polling or duplicate report.
+
+1. Keep a qualified successor ready for each busy worker when possible.
+   Hand off released, independent work immediately while its predecessor is
+   reviewed. Keep dependent consumers held until acceptance. Reconcile unknown
+   sends, children and writers in place. Never stop other clear branches for
+   one unresolved branch.
+2. Compare independent waiting work, confirmed idle workers, the oldest
+   release waiting for a decision, review arrivals vs decisions, and time
+   spent waiting for integration. If two returns await review, or a decision
+   misses its agreed deadline, check that queue first. Route evidence to
+   qualified independent reviewers, separate integration from dispatch, or
+   repair a shared contract. Do not add producers to a congested stage.
+3. Reuse a matching free worker. Move an unstarted job from an overloaded
+   queue when ownership and limits allow. If demand still exceeds capacity
+   across two distinct work transitions and review keeps up, try one extra
+   permitted slot. When confirmed idle capacity persists across two such
+   transitions with no ready successor, stop refilling one surplus slot.
+   Drain only after release, results, remaining obligations and handoff are
+   secured. A reread is not a transition. Never close a chat on this signal.
+4. Start with up to three direct execution streams as a planning hypothesis
+   where permitted. Prefer existing authorized native workers. If the Chief
+   cannot decide returns before another batch arrives, group independent
+   branches under an authorized session lead with its own queue and acceptance
+   boundary. Delegate roadmap upkeep, contract checks and evidence review
+   within the actual profile. Keep fixed Chief helpers and the independent
+   supervisor in their assigned roles. Count them against applicable limits.
+   The Chief still owns cross-branch decisions and final acceptance. No implied
+   wakeup, new session permission or model change.
+5. Act in the same cycle within authority. Record only changed decisions on
+   the board with revision, reason, owner, next trigger and effect. Compare
+   accepted outcomes per comparable interval and oldest wait after the change.
+   Reverse an ineffective trial safely. Keep unmeasured intervals unknown.
+
 ## Release identity and method source
 
 This is the release-managed portable Work skill shipped with AgentOS. Read

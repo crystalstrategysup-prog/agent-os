@@ -10,13 +10,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "d01ed11f9be35fc23e41b511b8b4026b652791cbff67c478f0cef3259b954bb0",
+      "sha256": "6fc973c7235b820e5fb6dc7a412b76e925bd3cbd816caa607cb236df93289780",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "1276266826d65a8dd8d066316334f38afff50f4782a641d53ed7f022e481cb79",
+      "sha256": "53b8af53a6a47322abb23f1c19798bdf20aa7c4a56ea24abbc3bb072ede8d3b4",
       "status": "SOURCE_CONTRACT"
     },
     {
@@ -100,7 +100,7 @@
     {
       "id": "chatgpt_orchestration",
       "path": "CHATGPT_ORCHESTRATION.md",
-      "sha256": "5d6edd65d1adf2e1ff5dbe8428985eea6c28ec618a98ff066dd38bf197f25152",
+      "sha256": "2c2b6a34607c7e511647250074c2956c524817aa28771630f5be7ec2fc09ec76",
       "status": "SOURCE_CONTRACT"
     },
     {

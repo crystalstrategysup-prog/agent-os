@@ -1,5 +1,9 @@
 # AgentOS source roadmap
 
+## Adaptive coordination · rc2094
+
+Level 1, FULL. One maintainer owns the release. Baseline and scope reviewed. Implement the assessment after existing scheduling, connect the Chief and Work instructions to it, test changed board states, then package from the reviewed tree and verify installation before Git delivery. No parallel writer or external journal needed.
+
 ## Bounded verification · rc2093
 
 Level 1, FULL source scope. One source writer owns the decision, Work guidance and release pins. Verify the decision on a changed dependency and an unchanged neighbor, then verify package identity, install, read back each available client and record gaps. Use local receipts only. External journal NONE.

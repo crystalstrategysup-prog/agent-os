@@ -1,5 +1,9 @@
 # Guarded session onboarding
 
+## Adaptive coordination · rc2094
+
+Use the existing board and the adaptive staffing section of WORK_COORDINATION.md. In Work, follow the equivalent portable instructions. Record changed decisions and review their effect on the next material change.
+
 ## Bounded verification · rc2093
 
 For bounded execution, read the verification decision in PROCESS and the worked example in docs/development/BOUNDED_VERIFICATION.md. Use the installed Work policy when a terminal is unavailable. Preserve assigned settings and prior run bindings.

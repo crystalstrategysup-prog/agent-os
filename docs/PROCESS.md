@@ -769,12 +769,13 @@ For capacity, temporary-copy release conditions and owned cleanup, apply
 
 ### Internal progress, handoff and coordination
 
-For an internal step in the same retained working stand, keep a compact record:
-changed connection, sufficient check/result, remaining stub or error, and next
-authorized action. Continue within the current assignment. This is not a call
-to `project close` or `project checkpoint`; those terminal operations retain
-their existing accepted-handoff requirements. A long report and a rebuilt full
-archive are not prerequisites for every internal step.
+Record internal changes, checks, gaps and next actions briefly. Continue
+without a full report or archive per step. Terminal project close/checkpoint
+still requires the accepted handoff.
+
+At dispatch, return, review and stalls, the Chief applies [adaptive staffing](WORK_COORDINATION.md#adaptive-staffing).
+Balance independent work against review backlog. Reuse workers before adding
+one. Drain sustained idle capacity only after safe release.
 
 Reuse an accepted available base and retain changed/added/deleted files and
 relevant new evidence as a delta. Pin the base and delta identities and their
