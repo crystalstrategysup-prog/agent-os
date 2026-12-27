@@ -1,5 +1,9 @@
 # Guarded session contracts
 
+## Current board evidence · rc2095
+
+Optional board_review indicates a label disagreement and carries only build labels. It grants no authority. Execution settings require a worker-specific turn. Missing or copied settings remain unknown.
+
 ## Adaptive coordination · rc2094
 
 Add advisory capacity to the active sessions next/poll view for roadmaps. Preserve existing actions and event formats. Bind each recommendation to revision, visible blockers and ownership. A repeated read is never a second sample. Keep fixed team profiles, writer exclusions, qualification, authority and delivery receipts.

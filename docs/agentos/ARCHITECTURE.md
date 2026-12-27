@@ -1,5 +1,9 @@
 # Guarded session architecture
 
+## Current board evidence · rc2095
+
+Derive a bounded advisory from the registered stage text, reuse existing reads and expose conflicts in project responses. Keep approval, technical checks and product acceptance separate. Do not scan unrelated files or launch workers.
+
 ## Adaptive coordination · rc2094
 
 Keep the journal authoritative. Derive capacity from the existing roadmap, personal queues, reservations, reviews and unknown attempts. Compare disjoint demand with reusable lanes, favor local balancing and provide a bounded decision to the Chief. Recompute on changed evidence in the current work loop. No timer, second scheduler or session mutation.

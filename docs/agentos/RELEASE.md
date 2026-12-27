@@ -1,5 +1,9 @@
 # Guarded launch release plan
 
+## Current board evidence · rc2095
+
+Reproducible rc2095 on rc2095. Keep the previous wheel selectable. Review on a separate branch. No installation to managed targets or chat updates.
+
 ## Adaptive coordination · rc2094
 
 Build the rc2094 source, wheel and Work distribution on the rc2093 baseline. Submit the pinned candidate for review via the canonical repository. Keep the previous build selectable. No in-place upgrade, chat restart or live throughput claim.

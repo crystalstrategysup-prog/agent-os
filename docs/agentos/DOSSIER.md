@@ -1,5 +1,9 @@
 # AgentOS source dossier
 
+## Current board evidence · rc2095
+
+A reviewed stage can contain an old board title alongside new delivery rows. The structural digest checks bytes only. A child can also inherit a parent snapshot before working with a different setting.
+
 ## Adaptive coordination · rc2094
 
 rc2093 places roadmap items and shows personal queue heads. Multiple documents may describe one writer, and a ready backlog can coexist with a review backlog. The Chief needs one assessment over the same revision before changing team size.

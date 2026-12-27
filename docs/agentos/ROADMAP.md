@@ -1,5 +1,9 @@
 # AgentOS source roadmap
 
+## Current board evidence · rc2095
+
+Level 1. Release maintainer owns analysis, stage advisory, focused integration tests and Work packaging. Review changed paths before publishing a pinned branch. No external journal or rollout.
+
 ## Adaptive coordination · rc2094
 
 Level 1, FULL. One maintainer owns the release. Baseline and scope reviewed. Implement the assessment after existing scheduling, connect the Chief and Work instructions to it, test changed board states, then package from the reviewed tree and verify installation before Git delivery. No parallel writer or external journal needed.
