@@ -1,5 +1,9 @@
 # Guarded launch quality plan
 
+## Current board evidence · rc2095
+
+Test mixed and matching labels, stable headings, history, comparisons and unchanged gates. Verify installed candidate and Work payload against source.
+
 ## Adaptive coordination · rc2094
 
 Check independent work against overlapping scopes, dependencies, idle workers, delayed review, uncertain attempts, pause and repeated reads. Compare actual journal transitions and validate Work, package references, installation and rollback separately.

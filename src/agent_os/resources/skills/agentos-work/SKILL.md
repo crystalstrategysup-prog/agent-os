@@ -51,6 +51,29 @@ Where available, use `python -m agent_os.investigation --verification-plan PLAN.
 for multi-criterion decisions. Otherwise use the same rules in the current
 journal. No new log or planner invocation is required for each small edit.
 
+## Current board evidence
+
+Keep a stable title and one current build field on the existing board. On
+dispatch, delivery, changed verification, blockage or release, the responsible
+writer updates the affected row before reporting. Show the current owner,
+next action, delivered build, last verified build and pending acceptance
+separately. Keep older evidence in the journal. A board can legitimately show
+a newer build than the one verified. A failed archive remains a separate open
+delivery issue even when the build passes.
+
+On return compare the board with the actual artifact and decision. Resolve
+conflicting labels from evidence. If unresolved, mark the disputed fact
+unknown and keep the next owner visible. Follow document review rules for
+changed files and retain applicable checks. Do not rerun unrelated product
+scenarios to correct a label.
+
+Record a requested worker setting separately from actual execution. Use
+evidence from that worker's own task turn after dispatch. A parent's setting,
+inherited initial context, startup configuration or a role name cannot prove
+the child's working effort. Keep it unknown if attribution is missing.
+Compare workloads only with comparable inputs and outcomes. Count a lead
+performing integration separately from delegated executors.
+
 ## Adaptive staffing
 
 The Chief owns staffing throughout the job. Use the current board even for a

@@ -1,5 +1,9 @@
 # Guarded session onboarding
 
+## Current board evidence · rc2095
+
+Use the current board guidance in WORK_COORDINATION.md. Reconcile material changes on the same board and retain independent acceptance evidence.
+
 ## Adaptive coordination · rc2094
 
 Use the existing board and the adaptive staffing section of WORK_COORDINATION.md. In Work, follow the equivalent portable instructions. Record changed decisions and review their effect on the next material change.

@@ -21,6 +21,7 @@ from pathlib import Path
 
 from . import __version__, planning
 from . import task_metadata as tm
+from .board_coherence import review_stage
 from .doc_catalog import DOCS, FEATURES, TYPES, select
 from .safeio import (
     GateError,
@@ -867,13 +868,14 @@ def register_document(
         }
         project["documents"][doc_id] = record
         atomic_json(project_file(root), project)
-    return record
+    return {**record, **review_stage(content)} if doc_id == "stage" else record
 
 
 def document_check(root: Path, task: dict) -> dict:
     project = load_project(root)
     errors = []
     current = {}
+    advisory = {}
     for doc_id in task["selection"]["required"]:
         record = project["documents"].get(doc_id)
         if not record:
@@ -881,8 +883,11 @@ def document_check(root: Path, task: dict) -> dict:
             continue
         try:
             path = within(root, record["path"], allow_missing=False)
-            nonempty(path.read_text(encoding="utf-8"), "document_body", 512 * 1024)
-            current[doc_id] = sha(path.read_bytes())
+            raw = path.read_bytes()
+            body = nonempty(raw.decode("utf-8"), "document_body", 512 * 1024)
+            current[doc_id] = sha(raw)
+            if doc_id == "stage" and record.get("task_id") == task["id"]:
+                advisory = review_stage(body)
             if current[doc_id] != record["sha256"] or record.get("status") != "current":
                 errors.append("unreviewed_change:" + doc_id)
             if doc_id == "stage" and record.get("task_id") != task["id"]:
@@ -892,6 +897,7 @@ def document_check(root: Path, task: dict) -> dict:
     return {
         "status": "PASS" if not errors else "BLOCKED",
         "errors": errors,
+        **advisory,
         "document_hashes": current,
         "documents_digest": digest(current),
     }
@@ -962,6 +968,10 @@ def _ready_task_bytes(task: dict, root: Path | None = None) -> bytes:
     return data
 
 
+def _board_fields(result: dict) -> dict:
+    return {"board_review": result["board_review"]} if "board_review" in result else {}
+
+
 def ready(root: Path, task_id: str, reviewer: str) -> dict:
     root = root_path(root)
     _require_entry_recovered(root)
@@ -975,7 +985,7 @@ def ready(root: Path, task_id: str, reviewer: str) -> dict:
         _answers(task["answers"])
         docs = document_check(root, task)
         if docs["status"] != "PASS":
-            return {"status": "BLOCKED", "errors": docs["errors"]}
+            return {"status": "BLOCKED", "errors": docs["errors"], **_board_fields(docs)}
         source = source_snapshot(root)
         from .source_selection import require_source_write_paths
 
@@ -996,6 +1006,7 @@ def ready(root: Path, task_id: str, reviewer: str) -> dict:
     return {
         "status": "READY",
         "task_id": task_id,
+        **_board_fields(docs),
         "note": "Structural gate; no external authority granted.",
     }
 
@@ -1009,8 +1020,10 @@ def check_ready(root: Path, task_id: str) -> dict:
         errors.append("readiness_required")
     elif task["ready"]["policy_digest"] != _policy_digest(project, task):
         errors.append("scope_changed_reenter_required")
-    errors += document_check(root, task)["errors"]
+    docs = document_check(root, task)
+    errors += docs["errors"]
     return {
+        **_board_fields(docs),
         "status": "PASS" if not errors else "BLOCKED",
         "errors": errors,
         "task_id": task_id,
@@ -1232,6 +1245,7 @@ def run_check(root: Path, task_id: str, check_id: str) -> dict:
         status = "PASS" if code == 0 and before["sha256"] == after["sha256"] else "FAIL"
         receipt = {
             "schema": "agentos.check-receipt/v1",
+            **_board_fields(gate),
             "id": receipt_id,
             "check_id": check_id,
             "task_id": task_id,
@@ -1332,6 +1346,7 @@ def assess(root: Path, task_id: str, *, _closed: bool = False) -> dict:
     return {
         "status": "PASS" if not errors else "BLOCKED",
         "errors": errors,
+        **_board_fields(gate),
         "changed_files": changed,
         "out_of_scope": out_of_scope,
         "source_sha256": snapshot["sha256"],

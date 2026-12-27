@@ -1,3 +1,9 @@
+# 0.8.0rc2095 — Current board evidence
+
+- Surface conflicting build labels on the registered stage during the existing project workflow.
+- Separate delivery, verification and acceptance. Attribute worker effort to the worker's own turn.
+- See [current board evidence](docs/WORK_COORDINATION.md#current-board-evidence).
+
 # 0.8.0rc2094 — Adaptive coordination
 
 - Show disjoint ready work, personal queue moves, review pressure and uncertain attempts on the current roadmap.
