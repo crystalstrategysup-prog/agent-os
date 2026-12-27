@@ -10,13 +10,13 @@
     {
       "id": "work_coordination",
       "path": "WORK_COORDINATION.md",
-      "sha256": "268e28cb245d0a764e55d42799bc53a1a35fe7b60b4800a1fee30c9350a7f4d9",
+      "sha256": "87ec73c4cc57d051504713f9c0332b38c6226ba7f59e7222ff98d0358c702b97",
       "status": "SOURCE_CONTRACT"
     },
     {
       "id": "process",
       "path": "PROCESS.md",
-      "sha256": "53b8af53a6a47322abb23f1c19798bdf20aa7c4a56ea24abbc3bb072ede8d3b4",
+      "sha256": "5b5b87101697e95ad4f7ddd9f193ec52018eb3170e0bd2ca45998d6f13e0edd6",
       "status": "SOURCE_CONTRACT"
     },
     {

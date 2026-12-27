@@ -16,6 +16,94 @@ new writer or alter actual target gates.
 Its single index is `COORDINATOR_KNOWLEDGE_INDEX.json`; private display name and
 preferences belong only in the external owner overlay.
 
+## Outcome delivery
+
+Start with the user-visible result and a run that could disprove readiness.
+Use the current board. At each material change record the last useful attempt,
+the first failing boundary, the next safe attempt and who owns it. Inspect
+independent prerequisites together, including live dependencies, rights and
+rollback. Request missing decisions early. A failure stops its dependent
+effects. Continue disjoint work, then try the nearest integrated path again.
+Track elapsed time to that attempt separately from actual execution and waits.
+
+Choose leadership per component. Honor owner selections, fixed settings,
+available capabilities and risk floors. These are roles, never automatic
+switches or permission to launch. Reassess as the cost of an error changes.
+
+- Standard. Low can lead and execute a well-defined task alone.
+- Handoff. Ultra prepares architecture, interfaces, roadmap, owners, dependencies,
+  acceptance and board. After an acknowledged transfer, a Low lead controls
+  staffing, integration, debugging and checks. Release the architect from the
+  daily loop. Return for final review after the working result and repairs.
+- Critical. Keep the selected expert in control through delivery when explicitly
+  chosen or justified by impact, poor reversibility, late detection or downstream
+  dependencies. Prefer eligible Low workers for bounded assignments. A risky
+  core does not determine the effort of every later consumer.
+
+Give each assignment a goal, measurable outcome and stop condition before
+execution. Reuse an appropriate active goal. Use native Goal where required,
+available and authorized, otherwise the existing task or assignment. Preserve
+paused and unrelated goals. At reassignment compare requested effort with the
+worker's own current turn, including reused workers. Flag unknown or mismatched
+effort before more work. Preserve existing results and reconcile active writers
+before any replacement. Never silently change settings.
+
+For a scheduled event, try the real handler with injected time and isolated
+data when safe. Include an adjacent boundary and a duplicate when material.
+Keep live scheduler evidence separate. After rehearsal use the next actual
+receipt or log, continuing ready work without holding the team in a sleep loop.
+Keep mandatory checks. For an extra repeat identify a changed input, unresolved
+risk or a bounded reliability question with a stopping rule. Reuse fresh evidence
+for unaffected paths. A critical path can warrant repeated checks.
+
+When the deliverable is a reusable method, preserve the source, adjustable
+parameters with units and limits, fixed rules, dependencies and reproduction
+steps. Demonstrate a second materially different use of the same recipe without
+copying its implementation. Compare both outputs with their references and
+record changes, effort and remaining limits. For example, drive a light trail
+from two different movements by varying its anchors, timing and falloff. Check
+the silhouette in motion on both. One polished example leaves reuse unproved.
+A one-off task requires no second example or extra architecture.
+
+### Optional delivery planner
+
+Run `python -m agent_os.investigation --delivery-plan PLAN.json` in the
+installed environment. This is a read-only decision aid, never a launcher.
+For a minimal example use this script to write PLAN.json.
+
+```python
+import json
+from pathlib import Path
+ids = ["recipe", "walk", "sprint", "midnight"]
+criteria = [dict(id=k, input_key=str(i)*64, last_key="0"*64 if i == 0 else None,
+                 outcome="PASS" if i == 0 else "NEW", fresh=True, failed_repairs=0)
+            for i, k in enumerate(ids)]
+lanes = {k: dict(requires=["recipe"] if k in ("walk", "sprint") else [],
+                 event="rehearsable" if k == "midnight" else "none", worker=None)
+         for k in ids}
+lanes["walk"]["worker"] = dict(requested="low", observed="low", goal=True)
+plan = dict(schema="agentos.delivery/v1", leadership="handoff", criteria=criteria,
+            lanes=lanes, reuse=dict(recipe="recipe", first="walk", variant="sprint"))
+Path("PLAN.json").write_text(json.dumps(plan), encoding="utf-8")
+```
+
+Expected candidates are walk, sprint and an isolated midnight rehearsal.
+The recipe stays current. Replace example keys with real verification input
+keys covering upstream revisions, artifacts, environment and contract. Use the
+existing verification criteria format. A PASS on a live criterion must have
+actual live evidence. Mark an unobserved event rehearsable, rehearsed or
+live_only. Only the first proposes simulation. A rehearsal does not update a
+live criterion to PASS. Use none for ordinary checks. Worker null means no
+delegation. An assigned worker needs requested effort, observed effort or
+null, and goal (boolean indicating a verified assignment goal). Leadership
+is standard, handoff or critical during implementation. Set reuse to null
+unless assessing a shared recipe and two different input keys. The two
+variant lanes must directly depend on the recipe. The caller checks the
+actual recipe identity, material differences, evidence and exclusive scopes.
+Review all lanes for holds, unknown effects and mismatches. Candidates are
+dependency-ready, not necessarily safe to execute concurrently. No output
+certifies acceptance, access, speedup or an actual model switch.
+
 ## Current board evidence
 
 Keep a stable title and one current build field on the existing board. On

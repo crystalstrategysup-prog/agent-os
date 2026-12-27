@@ -1,5 +1,9 @@
 # Guarded launch security
 
+## Outcome delivery · rc2096
+
+No host access, new permissions, hooks, credentials, live events or automatic model changes. Input claims are untrusted. A simulation cannot certify an actual scheduled event.
+
 ## Current board evidence · rc2095
 
 Treat stage text as untrusted input. No execution or additional access. Keep raw evidence and identities out of distributed packages.

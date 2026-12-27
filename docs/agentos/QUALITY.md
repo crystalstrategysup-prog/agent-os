@@ -1,5 +1,9 @@
 # Guarded launch quality plan
 
+## Outcome delivery · rc2096
+
+Exercise a blocked lane beside a ready one, changed dependencies, uncertain effects, real event vs rehearsal, reused worker mismatch, critical leadership, two distinct variants and malformed requests. Verify installation and portable guidance separately.
+
 ## Current board evidence · rc2095
 
 Test mixed and matching labels, stable headings, history, comparisons and unchanged gates. Verify installed candidate and Work payload against source.

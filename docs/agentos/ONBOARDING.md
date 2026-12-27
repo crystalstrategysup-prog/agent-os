@@ -1,5 +1,9 @@
 # Guarded session onboarding
 
+## Outcome delivery · rc2096
+
+See WORK_COORDINATION.md for outcome delivery. Start with the earliest useful end-to-end attempt. Use the optional planner when several dependencies or goals compete.
+
 ## Current board evidence · rc2095
 
 Use the current board guidance in WORK_COORDINATION.md. Reconcile material changes on the same board and retain independent acceptance evidence.

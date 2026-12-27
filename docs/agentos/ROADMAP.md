@@ -1,5 +1,9 @@
 # AgentOS source roadmap
 
+## Outcome delivery · rc2096
+
+FULL scope, development level 1. One release maintainer. Define review inputs, integrate with the existing planner, run focused command and regression cases, verify wheel and Work, publish a stacked PR. Keep host activation separate. External journal NONE.
+
 ## Current board evidence · rc2095
 
 Level 1. Release maintainer owns analysis, stage advisory, focused integration tests and Work packaging. Review changed paths before publishing a pinned branch. No external journal or rollout.

@@ -346,9 +346,13 @@ def main(argv=None):
     mode.add_argument('--update-plan', type=Path)
     mode.add_argument('--approach-plan', type=Path)
     mode.add_argument('--verification-plan', type=Path)
+    mode.add_argument('--delivery-plan', type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.verification_plan is not None:
+        if args.delivery_plan is not None:
+            from .delivery_review import delivery_plan
+            result = delivery_plan(read_json_input(args.delivery_plan))
+        elif args.verification_plan is not None:
             result = criterion_plan(read_json_input(args.verification_plan))
         elif args.approach_plan is not None:
             result = approach_decision(read_json_input(args.approach_plan))
@@ -358,6 +362,8 @@ def main(argv=None):
         error = 'invalid_approach_plan' if args.approach_plan is not None else 'invalid_update_verification_plan'
         if args.verification_plan is not None:
             error = 'invalid_verification_plan'
+        if args.delivery_plan is not None:
+            error = 'invalid_delivery_plan'
         print(json.dumps({'status': 'BLOCKED', 'error': error}))
         return 2
     print(json.dumps(result, sort_keys=True))

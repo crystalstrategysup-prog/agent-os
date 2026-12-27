@@ -1,3 +1,9 @@
+# 0.8.0rc2096 — Outcome delivery
+
+- Plan the next useful attempt across independent blockers, events and worker assignments.
+- Separate critical ownership from a design handoff and a reusable method from its first example.
+- See [outcome delivery and the optional CLI](docs/WORK_COORDINATION.md#outcome-delivery).
+
 # 0.8.0rc2095 — Current board evidence
 
 - Surface conflicting build labels on the registered stage during the existing project workflow.

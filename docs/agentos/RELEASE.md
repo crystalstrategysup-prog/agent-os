@@ -1,5 +1,9 @@
 # Guarded launch release plan
 
+## Outcome delivery · rc2096
+
+Publish the rc2096 wheel, source and Work artifacts on rc2095 through a reviewed branch. Keep the prior release available for rollback. No automatic upgrades or browser mutation.
+
 ## Current board evidence · rc2095
 
 Reproducible rc2095 on rc2095. Keep the previous wheel selectable. Review on a separate branch. No installation to managed targets or chat updates.
