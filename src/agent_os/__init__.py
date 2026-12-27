@@ -1,3 +1,3 @@
 """Public AgentOS foundation. User data never belongs in this package."""
 
-__version__ = "0.8.0rc2096"
+__version__ = "0.8.0rc2097"

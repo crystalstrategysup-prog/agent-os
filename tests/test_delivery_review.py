@@ -105,3 +105,11 @@ def test_invalid_plan(plan, fault, capsys):
     assert json.loads(capsys.readouterr().out)["error"] == "invalid_delivery_plan"
     with pytest.raises(GateError):
         delivery_plan(plan)
+
+
+def test_default_guidance_includes_the_delivery_route():
+    from agent_os.engineering_guidance import load
+
+    result = load()
+    assert "--delivery-plan" in result["content"]
+    assert "WORK_COORDINATION.md#outcome-delivery" in result["content"]
