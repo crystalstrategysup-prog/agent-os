@@ -1,5 +1,10 @@
 # AgentOS source dossier
 
+## Blocked goal succession
+
+A blocked subordinate goal can stop independent work when supervisors treat a local dependency as a project-wide hold. The review must distinguish useful available work, protected pauses and unresolved effects, then route recovery through the immediate supervisor. Preserve the stable role and task history across session changes.
+
+
 ## Outcome delivery · rc2096
 
 A passing sample can hide a missing reusable method. Serial discovery can defer independent prerequisites. A reused worker may still be on an earlier setting.

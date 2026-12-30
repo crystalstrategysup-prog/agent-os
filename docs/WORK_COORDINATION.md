@@ -16,6 +16,58 @@ new writer or alter actual target gates.
 Its single index is `COORDINATOR_KNOWLEDGE_INDEX.json`; private display name and
 preferences belong only in the external owner overlay.
 
+## Hourly architecture review and blocked Goal recovery
+
+An architect can review hourly without a native Goal. Read the current board revision, actual session activity and returned evidence, then update affected documentation and the next work queue. Give bounded assignments to direct report leads. The lead does the same for dispatchers and each dispatcher for executors. Keep available independent work moving when another task is blocked. A timer or acknowledgement alone does not prove this review occurred. This contract creates no timer.
+
+Use `python -m agent_os.investigation --succession-plan REQUEST.json` for a local decision from supplied observations. The review cannot launch a session, change a Goal, acquire a write scope or establish live adoption. Verify current observations and target authority before acting on a decision.
+
+When a direct report has a blocked Goal, first determine whether the original obstacle still prevents useful work. Preserve a user pause. Missing observations, a busy writer or uncertain effects require reconciliation before replacement. If independent authorized work is available, the immediate supervisor refreshes the role documentation and handover, quiesces the former session and reconciles its pending effects, then releases or transfers its write ownership through the supported route before allowing a successor to write. Preserve the permanent role identity, original goal, accepted results, remaining work and original uncertain attempts.
+
+Launch the distinct successor through the current session-launch contract with a fresh active Goal, measurable acceptance and an explicit stop condition. Require recipient receipt and observed start on the assigned scope. Archive the former session only after checked handover. Keep its evidence readable and do not delete sessions or task history. Replacing a session must not replay an unknown operation or bypass a persistent external obstacle. A failed launch leaves the supervisor responsible for the pending role and the next recovery action.
+
+### Hourly succession example
+
+Save this supplied observation as `REQUEST.json`, then run the review command above. The architect's last review was one hour earlier. The lead can continue an independent task while a separate task waits on an external dependency. Session names are illustrative and grant no launch authority.
+
+```json
+{
+  "schema": "agentos.succession/v1",
+  "now": 7200,
+  "architect_last_review": 3600,
+  "roles": [
+    {
+      "id": "architecture",
+      "kind": "architect",
+      "parent": null,
+      "session": "architecture-session",
+      "goal": "none",
+      "activity": "idle",
+      "effects": "clear",
+      "ready": [],
+      "blocked": [],
+      "blockage": null
+    },
+    {
+      "id": "development",
+      "kind": "lead",
+      "parent": "architecture",
+      "session": "development-old",
+      "goal": "blocked",
+      "activity": "idle",
+      "effects": "clear",
+      "ready": [
+        "local-dialog"
+      ],
+      "blocked": [
+        "external-release"
+      ],
+      "blockage": "release-window"
+    }
+  ]
+}
+```
+
 ## Outcome delivery
 
 Start with the user-visible result and a run that could disprove readiness.

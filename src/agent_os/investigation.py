@@ -347,9 +347,13 @@ def main(argv=None):
     mode.add_argument('--approach-plan', type=Path)
     mode.add_argument('--verification-plan', type=Path)
     mode.add_argument('--delivery-plan', type=Path)
+    mode.add_argument('--succession-plan', type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.delivery_plan is not None:
+        if args.succession_plan is not None:
+            from .goal_succession import succession_plan
+            result = succession_plan(read_json_input(args.succession_plan))
+        elif args.delivery_plan is not None:
             from .delivery_review import delivery_plan
             result = delivery_plan(read_json_input(args.delivery_plan))
         elif args.verification_plan is not None:
@@ -364,6 +368,8 @@ def main(argv=None):
             error = 'invalid_verification_plan'
         if args.delivery_plan is not None:
             error = 'invalid_delivery_plan'
+        if args.succession_plan is not None:
+            error = 'invalid_succession_plan'
         print(json.dumps({'status': 'BLOCKED', 'error': error}))
         return 2
     print(json.dumps(result, sort_keys=True))
